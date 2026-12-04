@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Possible Worlds on a Finite Machine · Lectures on Logic and Lean</title>
+  <meta name="description" content="I once thought modality was quantification in disguise, and that once the disguise was removed there was nothing left to study. Kripke's semantics showed I was half right: necessity is quantification over worlds, and there was a great deal left. The lecture builds that subject in Lean.">
+  <meta name="author" content="Bertrand Russell">
+  <link rel="canonical" href="https://drewarrowood.github.io/russell-essays/possible-worlds-on-a-finite-machine/">
+  <meta property="og:title" content="Possible Worlds on a Finite Machine · Lectures on Logic and Lean">
+  <meta property="og:description" content="I once thought modality was quantification in disguise, and that once the disguise was removed there was nothing left to study. Kripke's semantics showed I was half right: necessity is quantification over worlds, and there was a great deal left. The lecture builds that subject in Lean.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://drewarrowood.github.io/russell-essays/possible-worlds-on-a-finite-machine/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400;1,8..60,500&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="lecture-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar">
+    <a class="brand" href="../">Lectures on Logic and Lean</a>
+    <span>Bertrand Russell</span>
+  </header>
+  <nav class="pager" aria-label="Lecture">
+    <a class="prev" href="../the-logic-inside-the-logic/"><span class="dir">Previous</span><span class="title">The Logic Inside the Logic</span></a>
+    <a class="home" href="../">Contents</a>
+    <a class="next" href="../what-lean-cannot-do/"><span class="dir">Next</span><span class="title">What Lean Cannot Do</span></a>
+  </nav>
+  <main id="main" class="lecture-wrap">
+    <article class="lecture">
+      <h1>Possible Worlds on a Finite Machine</h1>
+<h3>A lecture on modal logic formalized in Lean</h3>
+<p><em>Bertrand Russell</em></p>
+<p>I should start by declaring an interest, and it isn&rsquo;t a creditable one. For most of my life I thought modal logic was a confusion. In the lectures on logical atomism of 1918 I said, roughly, that &ldquo;necessary&rdquo;, &ldquo;possible&rdquo; and &ldquo;impossible&rdquo; are not properties of propositions at all. They are properties of propositional functions. A function is necessary when it is true for every value, possible when it is true for some, and impossible when it is true for none. On that view, modality is quantification in disguise, and the disguise should be removed.</p>
+<p>C. I. Lewis had already objected, from 1912 on, that the material implication of <em>Principia</em> was too weak to be what anyone means by &ldquo;implies&rdquo;. He built a &ldquo;strict implication&rdquo; to put the necessity back in, and with Langford in 1932 he set out the systems S1 to S5. I thought this was fussing. Quine, later, thought it was worse than fussing.</p>
+<p>Then, from the late 1950s, Kripke, together with Kanger and Hintikka, supplied a semantics. It turned modal logic from a collection of rival axiom lists into a branch of mathematics with theorems. I notice, with a mixture of embarrassment and satisfaction, that the semantics they found is very close to my old analysis. Necessity is quantification after all: quantification over <em>worlds</em>, restricted by a relation. I was half right, and the wrong half was the half I was proudest of, the claim that once you had seen through modality there was nothing left to study. There was a great deal left.</p>
+<p>Tonight I want to build that subject inside Lean, the proof assistant, in the same manner as in my essay on first-order logic: syntax as an inductive type, semantics as a structure, proof as an inductive family, and the metatheorems as theorems.</p>
+<h2>1. The language, the worlds, and the standard translation</h2>
+<p>The modal language adds one operator to propositional logic: □, read &ldquo;necessarily&rdquo;. Its dual, ◇, &ldquo;possibly&rdquo;, is defined as &ldquo;not necessarily not&rdquo;. The formulas are atoms p, q, r, falsity, implication, and □ applied to a formula. Everything else is an abbreviation.</p>
+<p>A <em>Kripke frame</em> is a set of worlds W with a binary relation R on it, called accessibility. A <em>model</em> adds a valuation saying which atoms are true at which worlds. Truth is then defined at a world, and the only new clause is the one for the box. □φ is true at w when φ is true at every world v such that w R v. Possibility is the dual: ◇φ is true at w when φ is true at some world accessible from w.</p>
+<p>The relation is the clever part. Leibniz&rsquo;s &ldquo;true in all possible worlds&rdquo; is the special case in which every world sees every other. Restricting R lets one formalism cover many subjects:</p>
+<ul>
+<li><strong>Knowledge.</strong> Accessible worlds are those the agent cannot rule out.</li>
+<li><strong>Time.</strong> Accessible worlds are the later moments.</li>
+<li><strong>Provability.</strong> Accessible worlds are the extensions of a theory.</li>
+<li><strong>Programs.</strong> Accessible worlds are the states a program can reach.</li>
+</ul>
+<p>The <em>standard translation</em> makes the debt to my 1918 analysis exact. Each modal formula becomes a first-order formula with one free variable, standing for the current world. An atom p becomes P(x), with one unary predicate for each atom. Implication translates to implication. And □φ becomes &ldquo;for all y, if R(x, y) then the translation of φ at y&rdquo;. The modal box is a bounded universal quantifier over worlds. My mistake was not the reduction. It was thinking the reduction made the subject trivial. The modal language is a well-behaved <em>fragment</em> of first-order logic. It is decidable where the whole is not, and it has a theory of its own that the whole does not share. A fragment can be more interesting than the whole precisely because it is smaller.</p>
+<h2>2. Syntax: an inductive type with no binders</h2>
+<p>In the first-order essay, most of the work went into variable binding: capture-avoiding substitution, de Bruijn indices, and shifting lemmas. Modal logic has a pleasant surprise. It has no variable binders at all. The box binds an implicit world, but that world never appears in the syntax. So the type is simple:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">inductive</span><span class="w"> </span><span class="n">MForm</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="w"> </span><span class="kn">where</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">atom</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Nat</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">MForm</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">bot</span><span class="w">  </span><span class="o">:</span><span class="w"> </span><span class="n">MForm</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">imp</span><span class="w">  </span><span class="o">:</span><span class="w"> </span><span class="n">MForm</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">MForm</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">MForm</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">box</span><span class="w">  </span><span class="o">:</span><span class="w"> </span><span class="n">MForm</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">MForm</span>
+
+<span class="kn">namespace</span><span class="w"> </span><span class="n">MForm</span>
+<span class="kn">def</span><span class="w"> </span><span class="n">neg</span><span class="w"> </span><span class="o">(</span><span class="n">φ</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">MForm</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">MForm</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">imp</span><span class="w"> </span><span class="n">φ</span><span class="w"> </span><span class="n">bot</span>
+<span class="kn">def</span><span class="w"> </span><span class="n">dia</span><span class="w"> </span><span class="o">(</span><span class="n">φ</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">MForm</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">MForm</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">neg</span><span class="w"> </span><span class="o">(</span><span class="n">box</span><span class="w"> </span><span class="o">(</span><span class="n">neg</span><span class="w"> </span><span class="n">φ</span><span class="o">))</span>
+<span class="kn">end</span><span class="w"> </span><span class="n">MForm</span>
+</code></pre></div>
+</div>
+
+<p>Substitution is now harmless. Replacing an atom by a formula never captures anything, because there is nothing to capture. The swamp drains.</p>
+<p>It comes back the moment we write the standard translation into the first-order syntax of the earlier essay. The language there gets one binary relation symbol R and one unary symbol for each atom. The pleasant fact is that de Bruijn indices fit the translation exactly. Let the translation of φ have one free variable, index 0, standing for the current world. Then the translation of □φ is</p>
+<p>all (imp (R (var 1) (var 0)) (ST φ))</p>
+<p>Under the new quantifier, the new world is index 0 and the old world has become index 1. The translation of φ already refers to index 0, which is now the new world, exactly as it should. No shifting is needed. If you choose your conventions well, the machine rewards you. If you choose them badly, it will make you prove forty lemmas about it.</p>
+<h2>3. Frames, models, and forcing</h2>
+<p>The semantics is three short definitions:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">structure</span><span class="w"> </span><span class="n">Frame</span><span class="w"> </span><span class="kn">where</span>
+<span class="w">  </span><span class="n">W</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span>
+<span class="w">  </span><span class="n">R</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">W</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">W</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span>
+
+<span class="kn">structure</span><span class="w"> </span><span class="n">KModel</span><span class="w"> </span><span class="kn">extends</span><span class="w"> </span><span class="n">Frame</span><span class="w"> </span><span class="kn">where</span>
+<span class="w">  </span><span class="n">V</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Nat</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">W</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span>
+
+<span class="kn">def</span><span class="w"> </span><span class="n">forces</span><span class="w"> </span><span class="o">(</span><span class="n">M</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">KModel</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">M</span><span class="bp">.</span><span class="n">W</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">MForm</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="bp">_</span><span class="o">,</span><span class="w"> </span><span class="bp">.</span><span class="n">bot</span><span class="w">     </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">False</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">w</span><span class="o">,</span><span class="w"> </span><span class="bp">.</span><span class="n">atom</span><span class="w"> </span><span class="n">n</span><span class="w">  </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">M</span><span class="bp">.</span><span class="n">V</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="n">w</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">w</span><span class="o">,</span><span class="w"> </span><span class="bp">.</span><span class="n">imp</span><span class="w"> </span><span class="n">φ</span><span class="w"> </span><span class="n">ψ</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">forces</span><span class="w"> </span><span class="n">M</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="n">φ</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">forces</span><span class="w"> </span><span class="n">M</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="n">ψ</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">w</span><span class="o">,</span><span class="w"> </span><span class="bp">.</span><span class="n">box</span><span class="w"> </span><span class="n">φ</span><span class="w">   </span><span class="bp">=&gt;</span><span class="w"> </span><span class="bp">∀</span><span class="w"> </span><span class="n">v</span><span class="o">,</span><span class="w"> </span><span class="n">M</span><span class="bp">.</span><span class="n">R</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">forces</span><span class="w"> </span><span class="n">M</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="n">φ</span>
+</code></pre></div>
+</div>
+
+<p>The relation is called <em>forcing</em> by tradition, borrowed from Cohen&rsquo;s set theory, where it plays a similar role. A formula is <em>valid on a frame</em> when it is forced at every world under every valuation. It is <em>valid in a class of frames</em> when it is valid on each frame in the class.</p>
+<p>As in the first-order case, forcing lands in <code>Prop</code>, not in <code>Bool</code>. A frame may have infinitely many worlds, and &ldquo;at every accessible world&rdquo; can&rsquo;t be computed in general. Section 7 will show that for modal logic this restriction can be got round in a way that fails for first-order logic, and that is the main technical fact of the subject.</p>
+<p>There is one subtlety I should flag. <em>Validity on a frame</em> quantifies over all valuations, which means all assignments of sets of worlds to the atoms. That is a second-order quantifier over subsets of W. Validity <em>in a model</em> fixes the valuation and is first-order. The difference between the two is the whole of correspondence theory, which I come to in section 5.</p>
+<h2>4. The logic K, as an inductive family</h2>
+<p>The minimal normal modal logic is called K, after Kripke. It has:</p>
+<ul>
+<li>all propositional tautologies;</li>
+<li>the distribution axiom, □(φ → ψ) → (□φ → □ψ), also called K;</li>
+<li>modus ponens;</li>
+<li>necessitation: if φ is a theorem, then so is □φ.</li>
+</ul>
+<p>Necessitation applies only to theorems, not to hypotheses. From the hypothesis p you may not infer □p. Forgetting this is the classic beginner&rsquo;s error, and Lean will refuse to let you make it, because the rule is stated on the family of <em>theorems</em>, not on derivations from assumptions.</p>
+<p>I&rsquo;ll take a logic to be K plus a set of extra axioms, so that one definition covers T, S4, S5 and the rest:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">inductive</span><span class="w"> </span><span class="n">Proves</span><span class="w"> </span><span class="o">(</span><span class="n">Ax</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">MForm</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">MForm</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="w"> </span><span class="kn">where</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">ax1</span><span class="w">  </span><span class="o">:</span><span class="w"> </span><span class="n">Proves</span><span class="w"> </span><span class="n">Ax</span><span class="w"> </span><span class="o">(</span><span class="bp">.</span><span class="n">imp</span><span class="w"> </span><span class="n">φ</span><span class="w"> </span><span class="o">(</span><span class="bp">.</span><span class="n">imp</span><span class="w"> </span><span class="n">ψ</span><span class="w"> </span><span class="n">φ</span><span class="o">))</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">ax2</span><span class="w">  </span><span class="o">:</span><span class="w"> </span><span class="n">Proves</span><span class="w"> </span><span class="n">Ax</span><span class="w"> </span><span class="o">(</span><span class="bp">.</span><span class="n">imp</span><span class="w"> </span><span class="o">(</span><span class="bp">.</span><span class="n">imp</span><span class="w"> </span><span class="n">φ</span><span class="w"> </span><span class="o">(</span><span class="bp">.</span><span class="n">imp</span><span class="w"> </span><span class="n">ψ</span><span class="w"> </span><span class="n">χ</span><span class="o">))</span><span class="w"> </span><span class="o">(</span><span class="bp">.</span><span class="n">imp</span><span class="w"> </span><span class="o">(</span><span class="bp">.</span><span class="n">imp</span><span class="w"> </span><span class="n">φ</span><span class="w"> </span><span class="n">ψ</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="bp">.</span><span class="n">imp</span><span class="w"> </span><span class="n">φ</span><span class="w"> </span><span class="n">χ</span><span class="o">)))</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">ax3</span><span class="w">  </span><span class="o">:</span><span class="w"> </span><span class="n">Proves</span><span class="w"> </span><span class="n">Ax</span><span class="w"> </span><span class="o">(</span><span class="bp">.</span><span class="n">imp</span><span class="w"> </span><span class="o">(</span><span class="bp">.</span><span class="n">neg</span><span class="w"> </span><span class="o">(</span><span class="bp">.</span><span class="n">neg</span><span class="w"> </span><span class="n">φ</span><span class="o">))</span><span class="w"> </span><span class="n">φ</span><span class="o">)</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">k</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">Proves</span><span class="w"> </span><span class="n">Ax</span><span class="w"> </span><span class="o">(</span><span class="bp">.</span><span class="n">imp</span><span class="w"> </span><span class="o">(</span><span class="bp">.</span><span class="n">box</span><span class="w"> </span><span class="o">(</span><span class="bp">.</span><span class="n">imp</span><span class="w"> </span><span class="n">φ</span><span class="w"> </span><span class="n">ψ</span><span class="o">))</span><span class="w"> </span><span class="o">(</span><span class="bp">.</span><span class="n">imp</span><span class="w"> </span><span class="o">(</span><span class="bp">.</span><span class="n">box</span><span class="w"> </span><span class="n">φ</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="bp">.</span><span class="n">box</span><span class="w"> </span><span class="n">ψ</span><span class="o">)))</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">extra</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Ax</span><span class="w"> </span><span class="n">φ</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">Proves</span><span class="w"> </span><span class="n">Ax</span><span class="w"> </span><span class="n">φ</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">mp</span><span class="w">   </span><span class="o">:</span><span class="w"> </span><span class="n">Proves</span><span class="w"> </span><span class="n">Ax</span><span class="w"> </span><span class="o">(</span><span class="bp">.</span><span class="n">imp</span><span class="w"> </span><span class="n">φ</span><span class="w"> </span><span class="n">ψ</span><span class="o">)</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">Proves</span><span class="w"> </span><span class="n">Ax</span><span class="w"> </span><span class="n">φ</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">Proves</span><span class="w"> </span><span class="n">Ax</span><span class="w"> </span><span class="n">ψ</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">nec</span><span class="w">  </span><span class="o">:</span><span class="w"> </span><span class="n">Proves</span><span class="w"> </span><span class="n">Ax</span><span class="w"> </span><span class="n">φ</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">Proves</span><span class="w"> </span><span class="n">Ax</span><span class="w"> </span><span class="o">(</span><span class="bp">.</span><span class="n">box</span><span class="w"> </span><span class="n">φ</span><span class="o">)</span>
+</code></pre></div>
+</div>
+
+<p>The first three are the usual Hilbert axioms for classical propositional logic, with falsity and implication as primitives. The axioms are schemes: φ, ψ and χ range over all formulas. So I don&rsquo;t need a separate rule of uniform substitution, though one could state and prove it as a theorem about this system.</p>
+<p>I have again put provability in <code>Prop</code>. For soundness and completeness that is enough. If you wanted to count derivations, or translate them into sequent calculus, you would need a version in <code>Type</code>, for the reasons I gave in the first-order essay.</p>
+<p><strong>Soundness of K</strong> is an induction on derivations. The case for axiom K is the observation that if every accessible world satisfies φ → ψ and every accessible world satisfies φ, then every accessible world satisfies ψ. Necessitation is sound because a theorem is forced at every world of every model, and so in particular at every accessible one. The propositional axioms are sound because forcing treats implication classically. Axiom 3, double negation, needs excluded middle in Lean at that step. Once again, a classical object logic costs a classical metatheory.</p>
+<h2>5. Correspondence: axioms and the shapes of frames</h2>
+<p>Now the part of modal logic that I think a philosopher should most envy. Particular axioms correspond to particular properties of the accessibility relation:</p>
+<ul>
+<li><strong>T</strong>, □φ → φ: what is necessary is true. It is valid on every <em>reflexive</em> frame.</li>
+<li><strong>4</strong>, □φ → □□φ: what is necessary is necessarily necessary. It is valid on every <em>transitive</em> frame.</li>
+<li><strong>B</strong>, φ → □◇φ: what is true is necessarily possible. It is valid on every <em>symmetric</em> frame.</li>
+<li><strong>5</strong>, ◇φ → □◇φ: what is possible is necessarily possible. It is valid on every <em>euclidean</em> frame, where if w sees u and w sees v, then u sees v.</li>
+</ul>
+<p>In Lean, each of these soundness directions is a short theorem. For T:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">T_sound</span><span class="w"> </span><span class="o">(</span><span class="n">M</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">KModel</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">hR</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∀</span><span class="w"> </span><span class="n">w</span><span class="o">,</span><span class="w"> </span><span class="n">M</span><span class="bp">.</span><span class="n">R</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="n">w</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">w</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">M</span><span class="bp">.</span><span class="n">W</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">φ</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">MForm</span><span class="o">)</span><span class="w"> </span><span class="o">:</span>
+<span class="w">    </span><span class="n">forces</span><span class="w"> </span><span class="n">M</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="o">(</span><span class="bp">.</span><span class="n">imp</span><span class="w"> </span><span class="o">(</span><span class="bp">.</span><span class="n">box</span><span class="w"> </span><span class="n">φ</span><span class="o">)</span><span class="w"> </span><span class="n">φ</span><span class="o">)</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">intro</span><span class="w"> </span><span class="n">h</span>
+<span class="w">  </span><span class="n">exact</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="o">(</span><span class="n">hR</span><span class="w"> </span><span class="n">w</span><span class="o">)</span>
+</code></pre></div>
+</div>
+
+<p>If φ holds at every world w sees, and w sees itself, then φ holds at w. That is the entire proof. The proofs for 4 and B are only a little longer. For 4, compose two steps of the relation. For B, given φ at w and a world v that w sees, symmetry gives a world, w itself, that v sees and where φ holds.</p>
+<p>The converse directions are more interesting. Suppose T is valid on a frame, under <em>every</em> valuation. Then the frame is reflexive. The proof chooses a valuation that makes the atom p true exactly at the worlds w can see. Then □p holds at w, so by T p holds at w, and so w sees itself. This is a <em>frame</em> validity argument, so it needs the second-order quantifier over valuations I mentioned. In Lean that quantifier is no trouble: a valuation is just a function to <code>Prop</code>, and we write down the one we want. No choice principle is needed, because the valuation is defined outright.</p>
+<p>The general theory is less tidy, and I should be honest about it. Some modal axioms correspond to no first-order frame condition at all. The McKinsey axiom, □◇p → ◇□p, is the standard example. The Löb axiom of provability logic, □(□p → p) → □p, corresponds to transitivity together with the absence of infinite ascending chains, and that is not expressible in first-order logic. The Sahlqvist theorem picks out a large, syntactically recognisable class of formulas that do have first-order correspondents, computed by a known algorithm. In general, frame validity is second-order, and modal axioms are a way of saying second-order things about relations in a first-order-looking language. That was precisely the kind of distinction my 1918 analysis was too coarse to see.</p>
+<h2>6. Completeness by canonical models</h2>
+<p>Soundness says that what K proves is valid on all frames. Completeness says the converse: whatever is valid on all frames, K proves. The standard proof constructs a <em>canonical model</em>, and its structure will be familiar from the Henkin proof in the first-order essay.</p>
+<ul>
+<li><strong>Worlds.</strong> The worlds are the <em>maximal consistent sets</em> of formulas: sets that prove no contradiction and contain, for every formula, either it or its negation.</li>
+<li><strong>Accessibility.</strong> Γ R Δ holds when every formula φ with □φ in Γ is itself in Δ. What Γ says is necessary, Δ makes true.</li>
+<li><strong>Valuation.</strong> An atom is true at Γ when it belongs to Γ.</li>
+</ul>
+<p>The <em>truth lemma</em> says that φ is forced at Γ exactly when φ is a member of Γ. It is proved by induction on φ. The only hard case is the box. If □φ is not in Γ, we need some accessible Δ that omits φ. To get one, take the set of all ψ with □ψ in Γ, add ¬φ, check that the result is consistent, and extend it to a maximal consistent set.</p>
+<p>That last step is Lindenbaum&rsquo;s lemma again, and it is where the foundational cost lies.</p>
+<ul>
+<li><strong>For a countable stock of atoms,</strong> which is what we have, since atoms are indexed by natural numbers, the formulas can be enumerated. The extension goes one formula at a time, adding each formula or its negation, whichever keeps the set consistent. Consistency here is in fact decidable for K, as section 7 will show. Without that result in hand, though, the case split is an appeal to excluded middle, and no choice principle is needed.</li>
+<li><strong>For an uncountable stock of atoms,</strong> there is no enumeration to follow, and you need Zorn&rsquo;s lemma or the ultrafilter lemma.</li>
+</ul>
+<p>So canonical-model completeness for a countable language is provable without choice. Lean&rsquo;s library has choice anyway, but the formalization lets you see that it was not needed.</p>
+<p>In Lean the canonical model&rsquo;s world type is a subtype: <code>{Γ : Set MForm // MaxCons Γ}</code>. That type lives in <code>Type</code>, as worlds must, and its points are sets of formulas, which are predicates on formulas. So the construction moves between universes as the first-order one did, building worlds out of propositions about syntax.</p>
+<p>The canonical model also serves the extensions. A logic is <em>canonical</em> when its own canonical frame satisfies the corresponding frame condition. T, 4, B and 5 are all canonical. For example, if a logic contains T, its canonical relation is reflexive, because every maximal consistent set containing □φ also contains φ. So completeness for T, S4 and S5 follows by the same construction, plus one short lemma per axiom. Sahlqvist&rsquo;s theorem says, in effect, that this always works for his class of formulas.</p>
+<h2>7. The decision problem: filtration and the finite model property</h2>
+<p>First-order validity is undecidable. Modal validity in K is decidable, and the reason is a construction called <em>filtration</em>.</p>
+<p>Fix a formula φ and let Σ be the set of its subformulas, a finite set of size n. Given any model, call two worlds <em>equivalent</em> when they agree on every formula in Σ. There are at most 2ⁿ equivalence classes. Build a new model whose worlds are these classes. Give it an accessibility relation that is the smallest relation that still respects the boxes in Σ, and a valuation that copies the old one on atoms in Σ. Then prove the <em>filtration lemma</em>: every formula in Σ is true at a world of the old model exactly when it is true at that world&rsquo;s class in the new one.</p>
+<p>Two consequences follow.</p>
+<ul>
+<li><strong>The finite model property.</strong> If φ fails somewhere, it fails in a model with at most 2ⁿ worlds.</li>
+<li><strong>Decidability.</strong> To decide whether φ is a theorem, enumerate all models up to that size and check φ in each. On a finite model, forcing is computable. The <code>Prop</code> from section 3 becomes decidable, and a <code>Bool</code> can be computed in its place.</li>
+</ul>
+<p>This is the shift I promised. In first-order logic, truth in a model stays an assertion. In modal logic, for any one formula, it can be brought down to a calculation, because the formula can see only finitely much of any model.</p>
+<p>The brute-force procedure is wasteful, of course. Ladner showed in 1977 that satisfiability for K is PSPACE-complete, while for S5 it is only NP-complete, no harder than propositional logic. Tableau methods do much better in practice than enumerating models. For the logician, though, the point is the bound, not the speed.</p>
+<p>Formalizing filtration in Lean is satisfying and fiddly. The subformula set is a <code>Finset</code>. The quotient is a quotient type, or a subtype of functions from Σ to <code>Bool</code>. The finiteness of the quotient comes from Mathlib&rsquo;s <code>Fintype</code> machinery, and the final decision procedure is an instance of <code>Decidable</code>. Here, more than anywhere in modal logic, Lean&rsquo;s distinction between <code>Prop</code> and <code>Bool</code> does real philosophical work. The whole content of the decidability theorem is that one particular <code>Prop</code> admits a <code>Bool</code> in its place.</p>
+<h2>8. A worked example: knowledge as S5</h2>
+<p>Take a single agent and read □φ as &ldquo;the agent knows φ&rdquo;, which I&rsquo;ll write Kφ. S5 adds three axioms to K:</p>
+<ul>
+<li><strong>T</strong>, Kφ → φ: what is known is true. This is the least controversial principle in epistemology. I&rsquo;ll observe that it is about <em>knowledge</em>, not belief. My own example of the stopped clock, which shows the right time by luck, is a case of true belief that is not knowledge, and nothing in T touches it. T says that knowledge implies truth, not that truth plus belief gives knowledge.</li>
+<li><strong>4</strong>, Kφ → KKφ: positive introspection. If you know, you know that you know. This is doubtful for people and plausible for databases.</li>
+<li><strong>5</strong>, ¬Kφ → K¬Kφ: negative introspection. If you don&rsquo;t know, you know that you don&rsquo;t. For human beings this is surely false. Most of what I don&rsquo;t know, I don&rsquo;t know that I don&rsquo;t know. Hintikka&rsquo;s <em>Knowledge and Belief</em> of 1962 accepted 4 but not 5. S5 is the logic of an idealized agent who has perfect access to the limits of his own information.</li>
+</ul>
+<p><strong>Frames.</strong> S5 is sound and complete for frames whose relation is an <em>equivalence relation</em>. Reflexive, transitive and symmetric together give euclidean, and the three facts are short lemmas. Each world&rsquo;s equivalence class is the set of situations the agent cannot tell apart from it, which is exactly the right picture of information. In Lean, the frame condition can be stated with Mathlib&rsquo;s <code>Equivalence</code>, and the four soundness lemmas from section 5 assemble into soundness for S5.</p>
+<p><strong>A derivation.</strong> S5 is often axiomatized with T and 5 alone, and B is then a theorem. Here is the derivation, written as a philosopher would read it and a machine would check it.</p>
+<ol>
+<li>From T, at the formula ¬p: K¬p → ¬p.</li>
+<li>Contraposing, with the propositional axioms and modus ponens: p → ¬K¬p, which is to say p → ◇p. What is true is possible, in the epistemic sense, since the agent cannot have ruled it out.</li>
+<li>From 5, at the formula p: ◇p → K◇p.</li>
+<li>Chaining 2 and 3: p → K◇p.</li>
+</ol>
+<p>That last formula is B. In the <code>Proves</code> family, it is a term built from <code>extra</code> (twice, for the instances of T and 5), the propositional axioms (for the contraposition and the chaining), and <code>mp</code>. About a dozen lines once the propositional lemmas are proved. The derivation has an epistemic moral too. If knowledge is factive and the agent has negative introspection, then whatever is true, the agent knows it to be possible. An agent who knows the edges of his own ignorance can never be blindsided, in the sense of having ruled out what actually happens. I&rsquo;m doubtful that such agents exist, and the derivation shows exactly which axiom to blame.</p>
+<p><strong>Semantically,</strong> the same fact is a three-line proof on equivalence frames. If p holds at w, and w sees v, then by symmetry v sees w, which is a world where p holds, so ◇p holds at v. Since that holds for every v that w sees, K◇p holds at w. The syntactic derivation and the semantic proof meet through soundness and completeness, and Lean checks that they meet.</p>
+<p><strong>Several agents.</strong> For a group of agents one indexes the box, with one relation for each agent, and adds <em>common knowledge</em> as the reflexive and transitive closure of the union of their relations. Mathlib has the transitive closure of a relation ready-made. The muddy children puzzle, the standard showcase, becomes a finite model in which an announcement deletes worlds. That move is <em>public announcement logic</em>, which I&rsquo;ll mention without building.</p>
+<h2>What is in Mathlib, and what must be built</h2>
+<p>I&rsquo;ll be specific, because claims about libraries go out of date faster than claims about logic.</p>
+<p><strong>Mathlib provides the ingredients, as far as I know.</strong> It has relations and their properties (reflexive, symmetric, transitive, equivalence), transitive and reflexive-transitive closures, <code>Set</code>, <code>Finset</code> and <code>Fintype</code> for finite structures, quotient types, encodings for countable types, and Zorn&rsquo;s lemma. Its model theory covers first-order languages, structures and satisfaction, so the target of the standard translation is there.</p>
+<p><strong>Mathlib does not, to my knowledge, contain a modal logic library.</strong> There is no type of modal formulas, no Kripke semantics, no canonical models and no filtration. These live in separate community projects. The Lean 4 project called Foundation formalizes a range of modal and provability logics with Kripke completeness results. Bruno Bentzen published a Henkin-style completeness proof for S5 in Lean 3. I haven&rsquo;t checked either project&rsquo;s current coverage line by line, so treat this as a pointer, not a citation.</p>
+<p><strong>What must be built from scratch, for the lecture as given:</strong></p>
+<ul>
+<li>the formula type;</li>
+<li>frames, models and forcing;</li>
+<li>the proof family;</li>
+<li>the soundness lemmas;</li>
+<li>maximal consistent sets and the canonical model;</li>
+<li>the truth lemma;</li>
+<li>the subformula closure and filtration;</li>
+<li>the decision procedure.</li>
+</ul>
+<p>I would estimate a few thousand lines in all, most of them in the canonical model and the filtration, and almost none in the semantics, which is the part philosophers argue about.</p>
+<h2>Conclusion</h2>
+<p>I spent many years saying that modality was either quantification or nonsense. The formalization shows it is quantification, and that this was the beginning of the subject, not the end. The box is a bounded quantifier, but the bound, the accessibility relation, carries a whole theory. Axioms fix the shapes of relations. Canonical models show those shapes are forced. Filtration shows that each formula sees only a finite part of any world-structure, so the logic is decidable where first-order logic is not.</p>
+<p>C. I. Lewis was right that something was missing from material implication, and Kripke was right about what it was. I was right only about the form of the answer, which is the less important half. It is a pleasure, even at this distance, to watch a machine check the half I got wrong.</p>
+    </article>
+  </main>
+  <nav class="pager" aria-label="Lecture">
+    <a class="prev" href="../the-logic-inside-the-logic/"><span class="dir">Previous</span><span class="title">The Logic Inside the Logic</span></a>
+    <a class="home" href="../">Contents</a>
+    <a class="next" href="../what-lean-cannot-do/"><span class="dir">Next</span><span class="title">What Lean Cannot Do</span></a>
+  </nav>
+  <p class="lecture-foot">Lecture IV of VII · 3,937 words · <a href="https://github.com/drewarrowood/russell-essays/blob/main/2026-12-03-possible-worlds-on-a-finite-machine.md">2026-12-03-possible-worlds-on-a-finite-machine.md</a></p>
+  <footer class="site-footer">
+    <p>Bertrand Russell · 3 December 2026 · Written for Drew Arrowood · <a href="https://github.com/drewarrowood/russell-essays">Source on GitHub</a></p>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "\\[", right: "\\]", display: true},
+            {left: "$", right: "$", display: false},
+            {left: "\\(", right: "\\)", display: false}
+          ],
+          throwOnError: false,
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+        });
+      }
+    });
+  </script>
+</body>
+</html>

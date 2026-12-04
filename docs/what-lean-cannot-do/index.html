@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What Lean Cannot Do · Lectures on Logic and Lean</title>
+  <meta name="description" content="A man who praises a machine all evening owes his audience an account of where its powers stop. These are not limits of the present software, but of what a proof checker is: it trusts its axioms, it cannot certify itself, and some of the hopes I once had for a complete formal system are gone for good.">
+  <meta name="author" content="Bertrand Russell">
+  <link rel="canonical" href="https://drewarrowood.github.io/russell-essays/what-lean-cannot-do/">
+  <meta property="og:title" content="What Lean Cannot Do · Lectures on Logic and Lean">
+  <meta property="og:description" content="A man who praises a machine all evening owes his audience an account of where its powers stop. These are not limits of the present software, but of what a proof checker is: it trusts its axioms, it cannot certify itself, and some of the hopes I once had for a complete formal system are gone for good.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://drewarrowood.github.io/russell-essays/what-lean-cannot-do/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400;1,8..60,500&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="lecture-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar">
+    <a class="brand" href="../">Lectures on Logic and Lean</a>
+    <span>Bertrand Russell</span>
+  </header>
+  <nav class="pager" aria-label="Lecture">
+    <a class="prev" href="../possible-worlds-on-a-finite-machine/"><span class="dir">Previous</span><span class="title">Possible Worlds on a Finite Machine</span></a>
+    <a class="home" href="../">Contents</a>
+    <a class="next" href="../two-ways-to-look-for-a-proof/"><span class="dir">Next</span><span class="title">Two Ways to Look for a Proof</span></a>
+  </nav>
+  <main id="main" class="lecture-wrap">
+    <article class="lecture">
+      <h1>What Lean Cannot Do</h1>
+<p><em>The last address of the evening, 3 December 2026</em></p>
+<p>I have spent tonight praising a machine, and a man who praises a machine all evening owes his audience an account of where its powers stop. I don&rsquo;t mean the limits of the present software, which are matters of engineering and will be gone in five years. I mean the limits that come with the kind of thing Lean is: a program that checks whether a string of symbols is a correct derivation in a particular formal system, dependent type theory with a few axioms added. Some of these limits I once hoped to abolish. I was wrong to hope so, and it seems only fair to say where, since the machine will not say it for me.</p>
+<h2>1. The kernel believes what it is told</h2>
+<p>Every formal system begins with things it does not prove. Lean&rsquo;s kernel takes three axioms on trust, besides the rules of the type theory itself. The first is propositional extensionality: two propositions that imply each other are equal. The second is <code>Quot.sound</code>, which lets you form a quotient, so that equivalent things really become equal, and from which function extensionality follows. The third is <code>Classical.choice</code>: from the bare fact that a type is inhabited, you may produce an inhabitant.</p>
+<p>Excluded middle is not among them. It is a theorem, <code>Classical.em</code>, derived from choice by an argument of Diaconescu&rsquo;s. I find that instructive. People argue about excluded middle as though it were the boldest assumption in classical mathematics. In fact it falls out of choice once you also have extensionality, so the real commitment is choice, and the law of excluded middle is its shadow.</p>
+<p>What does it mean for the kernel to &ldquo;trust&rdquo; these axioms? Only that it will accept any derivation that uses them. It has no opinion about whether they are true. A proof that uses choice is, strictly, a proof that the conclusion follows from choice. Lean is scrupulous about this, and I give it full credit: the command <code>#print axioms</code> will tell you exactly which axioms a theorem depends on. That is more honesty than most mathematicians manage in print. But a list of premises is not a justification of them. When Whitehead and I needed the axiom of reducibility, we wrote it down plainly and could not defend it, and I said later that it had no place in logic. Writing an assumption down makes it visible. It does not make it true. The machine makes the first easy and leaves the second exactly where it was.</p>
+<p>There is one more act of trust, which people forget. The kernel itself is a program, and so is the compiler that runs it. If you use <code>native_decide</code>, you add an axiom saying, in effect, that the compiled code computes what the kernel would have computed, and you are trusting the compiler. Even without it, you trust the kernel&rsquo;s implementation. This summer the community found real kernel bugs, one of which let someone &ldquo;disprove&rdquo; the Collatz conjecture, which no one should believe has been disproved. Those bugs were fixed. They also show that &ldquo;checked by Lean&rdquo; means checked by a particular program on a particular day, and that independent checkers, which re-verify the same proof with separately written code, are not pedantry. They are the point. The careful certification of the recent large Lean proof of the Riemann hypothesis was done that way, by several checkers replaying the export, and that is why it deserves to be taken seriously.</p>
+<h2>2. Proofs that cannot be looked at</h2>
+<p>In Lean, any two proofs of the same proposition are equal, and the kernel sees no difference between them. This is called proof irrelevance, and it is built in. It is also why, with a few narrow exceptions, you cannot use a proof of a proposition to compute data. You cannot take a proof that some number exists and pull the number out of it, unless the proposition is the special kind that has at most one proof anyway.</p>
+<p>This was a deliberate choice, and a good one. It keeps definitions small, makes the classical axioms harmless to computation, and lets the library treat propositions as mere facts. But consider what it costs. Once a theorem is proved, the route by which it was proved is invisible to the rest of the system. Every proof of Fermat&rsquo;s last theorem is the same proof as far as the kernel is concerned. The derivation that took Wiles seven years and the derivation a future machine might find in an afternoon are equal objects.</p>
+<p>A mathematician does not treat proofs that way. We care very much which proof we have. One proof explains and another merely compels. One generalises and another is a dead end. One uses the theorem&rsquo;s real reason and another uses an accident of the case. Frege put his judgement stroke at the front of a formula to mark that it is asserted. Lean has, in effect, a judgement stroke and nothing else: it records that something is proved and throws away how. The proof term still exists, of course, and a person can read it, or more often the tactic script that produced it. But the logic itself has decided that the difference between two proofs does not matter, and every piece of mathematics built on top of that logic inherits the decision. If you want to reason about proofs as objects, you have to build a second system to do it.</p>
+<h2>3. Checked is not understood</h2>
+<p>A checked proof is not a grasped one. That sounds like a platitude, and I want to say exactly what is wrong with the opposite view, because I held a version of it.</p>
+<p>When I was young I believed that once the logical analysis was complete, understanding would be a matter of following the steps. Principia was written partly in that belief. But nobody has ever understood a theorem by following a thousand pages of steps. You understand it when you see why the steps had to go that way, which ones are doing the work, and what would break if you changed the hypotheses. Lean can confirm that every step is legal. It cannot tell you which steps matter. A seventeen-million-line proof that passes every checker is a certificate. It is not yet an explanation, and it may never become one.</p>
+<p>There is a harder point. The machine checks that your proof proves your statement. It cannot check that your statement is the theorem you meant. If I formalise &ldquo;every even number greater than two is the sum of two primes&rdquo; and slip up in the definition of a prime, Lean will cheerfully certify a proof of something else. Lean&rsquo;s defenders know this, which is why serious projects publish the formal statement separately and ask humans to check that it matches the informal one. That check is done by people reading definitions. It is the same kind of check a referee does. The machine has moved the place where judgement is needed, from the proof to the statement, and made it much smaller. It has not abolished it, and it cannot, because the question is whether a formula says what a human being intended, and the intention is not in the formula.</p>
+<h2>4. Incompleteness in the large</h2>
+<p>Lean is strong. Mario Carneiro&rsquo;s analysis puts its consistency strength in the neighbourhood of ZFC with countably many inaccessible cardinals, which is far more than anyone needs for ordinary mathematics. That strength means Gödel&rsquo;s theorems apply to it in full. If Lean&rsquo;s logic is consistent, there are statements in the language of arithmetic that it can neither prove nor refute. It cannot prove its own consistency. Add that as an axiom and you get a stronger system with its own unprovable statement, and so on without end.</p>
+<p>My friend Gödel, who is listening, will forgive me if I say what this does and does not mean. It does not mean that Lean is defective, or that mathematicians are constantly running into undecidable statements. Almost nothing anyone wants to prove is of that kind. It does mean that the hope I shared with Hilbert, of a single formal system in which all mathematical truth could be derived and which could certify its own soundness, is dead, and it was Gödel who killed it in 1931. No improvement in the software will bring it back. A machine that checks proofs in a fixed system inherits the system&rsquo;s blind spots exactly.</p>
+<p>Something follows that people find less comfortable. Lean cannot vouch for itself. Our confidence that it is consistent rests on arguments made outside it: set-theoretic models, a long record of use with no contradiction, and the belief that large cardinals are coherent. Those are good reasons. But they are reasons, not proofs in the system, and a careful person should call them that.</p>
+<h2>5. The library is an editor&rsquo;s book</h2>
+<p>Most of what Lean &ldquo;knows&rdquo; is not in Lean at all. It is in Mathlib, a library of something like two million lines written by hundreds of people. Every definition in it is a choice somebody made, and the choices are not neutral.</p>
+<p>Take the most notorious case. In Mathlib, dividing by zero gives zero. Subtracting a larger natural number from a smaller one gives zero. The square root of a negative real number is zero. Students find these conventions outrageous, and the library&rsquo;s maintainers have good reasons for them: total functions are far easier to work with, and every theorem that matters carries the hypothesis that the denominator is not zero anyway. I think they are right. But notice that the decision was argued out by people, on the basis of convenience and taste, and the kernel never examined it. The same is true of thousands of less visible decisions: which of five equivalent definitions of a manifold to take as primary, how general to make each theorem, which typeclass hierarchy to build, what to name things so that the next person can find them.</p>
+<p>These choices shape what is easy to prove, and so what gets proved. A library is a theory of what matters, written by its editors, and reviewers enforce its standards. That is not a criticism. Every great textbook works that way, and so did Principia, whose notation and order of presentation were judgements Whitehead and I made, not things logic dictated. The point is only that a formal library is not the same as mathematics. It is one community&rsquo;s edition of mathematics, and like any edition it reflects what its editors took to be central.</p>
+<h2>6. What happens outside the kernel</h2>
+<p>Finally, consider everything a working mathematician does before there is anything to check.</p>
+<p>The kernel enters at the end. Before it come guessing a conjecture from three examples, noticing that a problem in number theory looks like a problem in geometry, deciding that a lemma is worth trying because it would make the rest fall out, and abandoning a line of attack because it feels wrong before anyone could say why. None of that is derivation. It is closer to what a naturalist does in the field. Poincaré said that the important thing in mathematics is choosing which combinations to look at, and that the choice is made by something like aesthetic sensibility. I used to think that was romantic nonsense. I now think he was describing the part of the work that logic leaves untouched.</p>
+<p>Machines are beginning to do some of this. Search programs now find proofs that no person found, and the large Riemann proof was found with heavy machine help. I don&rsquo;t want to make the old mistake of announcing what machines will never do, because that sort of prediction has a poor record. But notice where that new ability lives. It is not in the kernel. It is in the search programs and language models that propose candidate proofs, and those are exactly as fallible, as hard to inspect, and as dependent on taste and training as a human mathematician. The kernel&rsquo;s virtue is that it does not guess. The moment you want guessing, you have left the kernel behind.</p>
+<h2>What remains</h2>
+<p>So here is my account of the machine, stated as plainly as I can. Lean can tell you, with a reliability no human referee can match, that a given statement follows from given axioms by given rules. It cannot tell you that the axioms are true, that the statement is the one you meant, that the proof explains anything, that the system is consistent, that the library&rsquo;s definitions are wise, or which theorem is worth proving next.</p>
+<p>That is not a small achievement. It is precisely the achievement Whitehead and I wanted and could not complete by hand: to separate the question &ldquo;does this follow?&rdquo; from every other question, and to answer it beyond reasonable doubt. What I did not see then is that the other questions are most of mathematics. I thought that if the logical part could be made certain, the rest would be a matter of psychology, and not very interesting. I had it the wrong way round. The logical part is the part a machine can now do. What remains is the part that needs a mind, and nobody has yet given a formal account of it, I least of all.</p>
+<p>A man who spends his youth trying to reduce mathematics to logic, and his old age watching a machine succeed at the reduction, is entitled to one observation: success taught me more than failure did, because it shows exactly what the reduction leaves out.</p>
+    </article>
+  </main>
+  <nav class="pager" aria-label="Lecture">
+    <a class="prev" href="../possible-worlds-on-a-finite-machine/"><span class="dir">Previous</span><span class="title">Possible Worlds on a Finite Machine</span></a>
+    <a class="home" href="../">Contents</a>
+    <a class="next" href="../two-ways-to-look-for-a-proof/"><span class="dir">Next</span><span class="title">Two Ways to Look for a Proof</span></a>
+  </nav>
+  <p class="lecture-foot">Lecture V of VII · 2,282 words · <a href="https://github.com/drewarrowood/russell-essays/blob/main/2026-12-03-what-lean-cannot-do.md">2026-12-03-what-lean-cannot-do.md</a></p>
+  <footer class="site-footer">
+    <p>Bertrand Russell · 3 December 2026 · Written for Drew Arrowood · <a href="https://github.com/drewarrowood/russell-essays">Source on GitHub</a></p>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "\\[", right: "\\]", display: true},
+            {left: "$", right: "$", display: false},
+            {left: "\\(", right: "\\)", display: false}
+          ],
+          throwOnError: false,
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+        });
+      }
+    });
+  </script>
+</body>
+</html>

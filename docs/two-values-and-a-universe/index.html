@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Two Values and a Universe · Lectures on Logic and Lean</title>
+  <meta name="description" content="Boole treated logic as an algebra of two values. Lean has both a two-element type, Bool, and a universe of propositions, Prop; the interesting part is the exact gap between calculation and judgement.">
+  <meta name="author" content="Bertrand Russell">
+  <link rel="canonical" href="https://drewarrowood.github.io/russell-essays/two-values-and-a-universe/">
+  <meta property="og:title" content="Two Values and a Universe · Lectures on Logic and Lean">
+  <meta property="og:description" content="Boole treated logic as an algebra of two values. Lean has both a two-element type, Bool, and a universe of propositions, Prop; the interesting part is the exact gap between calculation and judgement.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://drewarrowood.github.io/russell-essays/two-values-and-a-universe/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400;1,8..60,500&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="lecture-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar">
+    <a class="brand" href="../">Lectures on Logic and Lean</a>
+    <span>Bertrand Russell</span>
+  </header>
+  <nav class="pager" aria-label="Lecture">
+    <a class="prev" href="../barbara-in-the-machine/"><span class="dir">Previous</span><span class="title">Barbara in the Machine</span></a>
+    <a class="home" href="../">Contents</a>
+    <a class="next" href="../the-logic-inside-the-logic/"><span class="dir">Next</span><span class="title">The Logic Inside the Logic</span></a>
+  </nav>
+  <main id="main" class="lecture-wrap">
+    <article class="lecture">
+      <h1>Two Values and a Universe</h1>
+<h3>Boolean logic in Lean, and what the machine keeps apart</h3>
+<p><em>Bertrand Russell</em></p>
+<p>Boole published <em>The Laws of Thought</em> in 1854. In it he noticed that a class symbol x obeys a law that no ordinary number obeys except 0 and 1: x times x equals x. From that one observation came the idea that logic is a kind of algebra with two values. A proof assistant like Lean takes this idea seriously and then complicates it in an instructive way, because it has <em>two</em> things that might be called &ldquo;the truth values&rdquo;. One is a small type of data called <code>Bool</code>. The other is a whole universe of propositions called <code>Prop</code>. Most of what is interesting about Boolean logic in Lean lies in the relation between them.</p>
+<h2>1. Bool is just an inductive type</h2>
+<p>In Lean, <code>Bool</code> is not built into the logic. It is declared in the core library like any other inductive type:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">inductive</span><span class="w"> </span><span class="n">Bool</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="w"> </span><span class="kn">where</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">false</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Bool</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">true</span><span class="w">  </span><span class="o">:</span><span class="w"> </span><span class="n">Bool</span>
+</code></pre></div>
+</div>
+
+<p>That is the whole definition. An inductive type is a closed list of constructors, and this one has two, each taking no arguments. Two things follow from that, and the kernel, the small trusted checker at Lean&rsquo;s centre, enforces both.</p>
+<ul>
+<li><strong>Every Boolean is one of the two.</strong> To prove something about an arbitrary <code>b : Bool</code>, it is enough to prove it for <code>true</code> and for <code>false</code>. That is the induction principle the declaration generates, and it is all that &ldquo;case analysis&rdquo; means.</li>
+<li><strong>The two are distinct.</strong> <code>true = false</code> is refutable. No axiom is needed, because constructors of an inductive type are provably distinct.</li>
+</ul>
+<p>Nothing about <code>Bool</code> is metaphysical. It is a type with two inhabitants, on exactly the same footing as a type of days of the week with seven.</p>
+<h2>2. The operations are programs</h2>
+<p>The Boolean operations are ordinary functions defined by pattern matching. In essence, the core library says:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">def</span><span class="w"> </span><span class="n">not</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Bool</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">Bool</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">true</span><span class="w">  </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">false</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">false</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">true</span>
+
+<span class="kn">def</span><span class="w"> </span><span class="n">and</span><span class="w"> </span><span class="o">(</span><span class="n">x</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Bool</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Bool</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="k">match</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">with</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">false</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">false</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">true</span><span class="w">  </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">y</span>
+
+<span class="kn">def</span><span class="w"> </span><span class="n">or</span><span class="w"> </span><span class="o">(</span><span class="n">x</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Bool</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Bool</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="k">match</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">with</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">true</span><span class="w">  </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">true</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">false</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">y</span>
+</code></pre></div>
+</div>
+
+<p>These are written <code>!b</code>, <code>a &amp;&amp; b</code> and <code>a || b</code>. Notice that <code>and</code> and <code>or</code> look only at their first argument and, when that settles the matter, never inspect the second. That is &ldquo;short-circuit&rdquo; evaluation, and it is a fact about computation, not about truth. The algebra is indifferent to the order of evaluation, and the program is not. Lean keeps both facts in view.</p>
+<p>The laws of Boolean algebra are then <em>theorems</em> about these programs: commutativity, associativity, distribution, De Morgan&rsquo;s laws, idempotence (Boole&rsquo;s x times x equals x, which here says <code>a &amp;&amp; a = a</code>), and complementation (<code>a &amp;&amp; !a = false</code>, <code>a || !a = true</code>). Each is proved by splitting into cases, since there are only finitely many cases to check.</p>
+<h2>3. Decidable equality and <code>decide</code></h2>
+<p>Now the bridge between data and propositions. A proposition in Lean is a type in <code>Prop</code>, and proving it means constructing an inhabitant of that type. A proposition is <em>decidable</em> when there is a program that settles it. Lean says this with a class:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">class</span><span class="w"> </span><span class="kn">inductive</span><span class="w"> </span><span class="n">Decidable</span><span class="w"> </span><span class="o">(</span><span class="n">p</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span><span class="w"> </span><span class="kn">where</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">isFalse</span><span class="w"> </span><span class="o">(</span><span class="n">h</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">¬</span><span class="n">p</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Decidable</span><span class="w"> </span><span class="n">p</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">isTrue</span><span class="w">  </span><span class="o">(</span><span class="n">h</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">p</span><span class="o">)</span><span class="w">  </span><span class="o">:</span><span class="w"> </span><span class="n">Decidable</span><span class="w"> </span><span class="n">p</span>
+</code></pre></div>
+</div>
+
+<p>A value of <code>Decidable p</code> is either a proof of <code>p</code> or a proof of its negation, packaged with a tag saying which. A type has <em>decidable equality</em> when every equation <code>a = b</code> between its elements is decidable. <code>Bool</code> has it, as do the natural numbers and finite lists of either.</p>
+<p>From this comes a function <code>decide</code>, which turns a decidable proposition into a Boolean by reading off the tag. There is also a tactic of the same name. Given a closed decidable goal, the <code>decide</code> tactic asks the kernel to <em>evaluate</em> the decision procedure. If the result is <code>isTrue h</code>, the goal is closed by <code>h</code>. So for</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">example</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="o">(</span><span class="bp">!</span><span class="o">(</span><span class="n">true</span><span class="w"> </span><span class="bp">&amp;&amp;</span><span class="w"> </span><span class="n">false</span><span class="o">))</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="o">(</span><span class="bp">!</span><span class="n">true</span><span class="w"> </span><span class="bp">||</span><span class="w"> </span><span class="bp">!</span><span class="n">false</span><span class="o">)</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">decide</span>
+</code></pre></div>
+</div>
+
+<p>the proof is a computation the kernel runs and checks. Philosophically, that is the most important line in this article. For decidable propositions, proof can be replaced by calculation, and the machine&rsquo;s acceptance of the calculation counts as proof.</p>
+<h2>4. Excluded middle: free in Bool, an axiom in Prop</h2>
+<p>For Booleans, excluded middle is a theorem that needs no axiom at all:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">bool_em</span><span class="w"> </span><span class="o">(</span><span class="n">b</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Bool</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">true</span><span class="w"> </span><span class="bp">∨</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">false</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">cases</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="bp">&lt;;&gt;</span><span class="w"> </span><span class="n">simp</span>
+</code></pre></div>
+</div>
+
+<p>Case analysis does the work, because the type was built with exactly two constructors.</p>
+<p>For propositions it is different. Lean&rsquo;s core logic is constructive, and <code>p ∨ ¬p</code> is not provable for an arbitrary <code>p : Prop</code> from the type theory alone. Lean supplies it as <code>Classical.em</code>, derived from the axiom of choice (<code>Classical.choice</code>) by Diaconescu&rsquo;s argument, together with propositional extensionality. Using choice, Lean also defines <code>Classical.propDecidable</code>, which makes <em>every</em> proposition decidable. But that definition is marked noncomputable. It asserts a decision exists, and it gives no procedure.</p>
+<p>Here is the precise sense in which Bool and Prop agree and differ. With the classical axioms you can prove that every proposition is equal to <code>True</code> or to <code>False</code>, so up to equality <code>Prop</code> has just two elements, exactly like <code>Bool</code>. What you cannot do is <em>compute</em> which one. The classical mathematician gets a two-valued world of propositions, and pays for it with the loss of the procedure that <code>Bool</code> gives for nothing.</p>
+<h2>5. Lindenbaum and Tarski: where the algebra comes from</h2>
+<p>Why should logic be an algebra at all? Take the formulas of classical propositional logic in some set of variables. Call two formulas equivalent when each is provable from the other. The equivalence classes form a Boolean algebra, the Lindenbaum–Tarski algebra. Its operations are the connectives, its top element is the class of theorems, and its bottom element is the class of refutable formulas.</p>
+<p>Three facts make the connection with <code>Bool</code> exact.</p>
+<ul>
+<li><strong>With n variables, the algebra is the free Boolean algebra on n generators.</strong> It has 2 to the power 2 to the power n elements, one for each truth function of n arguments.</li>
+<li><strong>A valuation is a map into Bool.</strong> Every homomorphism from that algebra to the two-element algebra corresponds to an assignment of truth values to the variables, and every assignment arises this way.</li>
+<li><strong>Completeness becomes an algebraic statement.</strong> A formula is a theorem exactly when its class is the top element, and that holds exactly when every homomorphism into the two-element algebra sends it to <code>true</code>. Stone&rsquo;s representation theorem generalises the point: every Boolean algebra embeds in an algebra of sets, so the two-element algebra is enough to detect every distinction.</li>
+</ul>
+<p>For intuitionistic logic the same construction yields a Heyting algebra instead, in which <code>a || !a</code> need not be the top element. In Lean the two cases sit side by side. Mathlib, Lean&rsquo;s large mathematical library, has a general class of Boolean algebras of which <code>Bool</code> is an instance, and it makes <code>Prop</code> an instance too, using the classical axioms. So the abstract structure is one, and its two most familiar carriers are different kinds of thing.</p>
+<h2>6. Two universes, two kinds of content</h2>
+<p>The kernel draws the line clearly.</p>
+<ul>
+<li><strong><code>Bool</code> lives in <code>Type</code>.</strong> It is a type of data, like any other. Its elements can be stored, compared, passed to functions, and returned. A function may examine a Boolean and do different things in its two cases.</li>
+<li><strong><code>Prop</code> is a separate universe, the bottom one, and it is impredicative.</strong> A proposition may quantify over all propositions, including itself, without climbing to a higher universe. I note in passing that the ramified hierarchy of <em>Principia</em> was built to forbid exactly that, and that I would once have objected. It turned out to be harmless here.</li>
+<li><strong><code>Prop</code> has proof irrelevance.</strong> Any two proofs of the same proposition are, for the kernel, definitionally equal. A proof of <code>p</code> carries the information <em>that</em> <code>p</code>, and nothing about <em>how</em>.</li>
+</ul>
+<p>Proof irrelevance has a consequence that philosophers should savour. You cannot, in general, pattern-match on a proof to produce data. Given a proof of <code>p ∨ q</code>, Lean will not let you compute a Boolean telling you which side holds. The restriction on eliminating from <code>Prop</code> into <code>Type</code> exists for exactly this reason. If it didn&rsquo;t, two &ldquo;equal&rdquo; proofs could yield different Booleans, and proof irrelevance would be inconsistent. So a proposition is a mere assertion, while a Boolean is an answer. <code>Decidable</code> is the device that pairs the two: an answer together with a proof that the answer is right.</p>
+<h2>7. A worked example</h2>
+<p>Here is De Morgan&rsquo;s law for Booleans, proved two ways.</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">not_and_eq</span><span class="w"> </span><span class="o">(</span><span class="n">a</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Bool</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="o">(</span><span class="bp">!</span><span class="o">(</span><span class="n">a</span><span class="w"> </span><span class="bp">&amp;&amp;</span><span class="w"> </span><span class="n">b</span><span class="o">))</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="o">(</span><span class="bp">!</span><span class="n">a</span><span class="w"> </span><span class="bp">||</span><span class="w"> </span><span class="bp">!</span><span class="n">b</span><span class="o">)</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">cases</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="bp">&lt;;&gt;</span><span class="w"> </span><span class="n">cases</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="bp">&lt;;&gt;</span><span class="w"> </span><span class="n">rfl</span>
+</code></pre></div>
+</div>
+
+<p><code>cases a</code> splits the goal into the case <code>a = false</code> and the case <code>a = true</code>. <code>cases b</code> splits each again, giving four goals. In each goal the functions compute away completely. For example, with <code>a = true</code> and <code>b = false</code>, the left side reduces to <code>!false</code>, which is <code>true</code>, and the right side reduces to <code>false || true</code>, which is also <code>true</code>. So each goal is closed by <code>rfl</code>, which asserts that both sides compute to the same value. The whole proof is a truth table, checked by the kernel row by row.</p>
+<p>The propositional version is not proved the same way:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">not_and_iff</span><span class="w"> </span><span class="o">(</span><span class="n">p</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">¬</span><span class="o">(</span><span class="n">p</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="n">q</span><span class="o">)</span><span class="w"> </span><span class="bp">↔</span><span class="w"> </span><span class="o">(</span><span class="bp">¬</span><span class="n">p</span><span class="w"> </span><span class="bp">∨</span><span class="w"> </span><span class="bp">¬</span><span class="n">q</span><span class="o">)</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">constructor</span>
+<span class="w">  </span><span class="bp">·</span><span class="w"> </span><span class="n">intro</span><span class="w"> </span><span class="n">h</span>
+<span class="w">    </span><span class="n">by_cases</span><span class="w"> </span><span class="n">hp</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">p</span>
+<span class="w">    </span><span class="bp">·</span><span class="w"> </span><span class="n">right</span><span class="bp">;</span><span class="w"> </span><span class="n">intro</span><span class="w"> </span><span class="n">hq</span><span class="bp">;</span><span class="w"> </span><span class="n">exact</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="bp">⟨</span><span class="n">hp</span><span class="o">,</span><span class="w"> </span><span class="n">hq</span><span class="bp">⟩</span>
+<span class="w">    </span><span class="bp">·</span><span class="w"> </span><span class="n">left</span><span class="bp">;</span><span class="w"> </span><span class="n">exact</span><span class="w"> </span><span class="n">hp</span>
+<span class="w">  </span><span class="bp">·</span><span class="w"> </span><span class="n">rintro</span><span class="w"> </span><span class="o">(</span><span class="n">hnp</span><span class="w"> </span><span class="bp">|</span><span class="w"> </span><span class="n">hnq</span><span class="o">)</span><span class="w"> </span><span class="bp">⟨</span><span class="n">hp</span><span class="o">,</span><span class="w"> </span><span class="n">hq</span><span class="bp">⟩</span>
+<span class="w">    </span><span class="bp">·</span><span class="w"> </span><span class="n">exact</span><span class="w"> </span><span class="n">hnp</span><span class="w"> </span><span class="n">hp</span>
+<span class="w">    </span><span class="bp">·</span><span class="w"> </span><span class="n">exact</span><span class="w"> </span><span class="n">hnq</span><span class="w"> </span><span class="n">hq</span>
+</code></pre></div>
+</div>
+
+<p>The right-to-left direction is constructive. The left-to-right direction uses <code>by_cases</code>, which for an arbitrary proposition calls on excluded middle. So this is a classical theorem, and Lean records that dependence among its axioms. The Boolean version needed nothing. The two proofs differ by exactly the difference between this section and the last: in <code>Bool</code> you split on data, and in <code>Prop</code> you split on an axiom.</p>
+<h2>8. Frege&rsquo;s stroke and the two-element algebra</h2>
+<p>Last, a philosophical note.</p>
+<p><strong>Frege distinguished asserting from naming.</strong> In the <em>Begriffsschrift</em> of 1879 he prefixed a vertical judgement stroke to a horizontal content stroke. The horizontal stroke presents a content, and the vertical stroke asserts it. By the 1890s, in &ldquo;On Sense and Reference&rdquo; and the <em>Grundgesetze</em>, he had decided that a sentence <em>refers</em> to one of two objects, the True or the False, and that the judgement stroke advances from the thought to its truth value. Assertion was an act, not a function. No amount of computing with the True and the False could replace it.</p>
+<p><strong>We kept the sign and lost the doctrine.</strong> Whitehead and I took Frege&rsquo;s assertion sign into <em>Principia</em>, where it is the familiar ⊢. Modern logic mostly discarded his two objects and replaced them with a two-element algebra, in which truth values are not things but the elements of a structure, defined up to isomorphism. I once doubted Frege&rsquo;s True and False as entities, and I don&rsquo;t regret that doubt.</p>
+<p><strong>Lean has both halves.</strong> It has the algebra, in <code>Bool</code>, as data you compute with. It also has something very like Frege&rsquo;s stroke. To write <code>theorem t : p := proof</code> and have the kernel accept it is to make a judgement that <code>p</code> is proved, and that judgement is not itself an element of any type. Calculation lives in <code>Bool</code>, and assertion lives in the kernel&rsquo;s acceptance of a proof. <code>decide</code> is the narrow bridge, built only for decidable propositions, by which a calculation is allowed to count as an assertion.</p>
+<p>So the Boolean reduction of logic to two values is correct as algebra. As an account of logic it is incomplete, for the reason Frege gave: a value is not yet a judgement. What Lean adds, and what neither Boole nor Frege could have foreseen, is that the gap between the two can be made exact. You can say which propositions are allowed to cross it and by what procedure, and you can check that procedure line by line.</p>
+    </article>
+  </main>
+  <nav class="pager" aria-label="Lecture">
+    <a class="prev" href="../barbara-in-the-machine/"><span class="dir">Previous</span><span class="title">Barbara in the Machine</span></a>
+    <a class="home" href="../">Contents</a>
+    <a class="next" href="../the-logic-inside-the-logic/"><span class="dir">Next</span><span class="title">The Logic Inside the Logic</span></a>
+  </nav>
+  <p class="lecture-foot">Lecture II of VII · 2,099 words · <a href="https://github.com/drewarrowood/russell-essays/blob/main/2026-12-03-two-values-and-a-universe.md">2026-12-03-two-values-and-a-universe.md</a></p>
+  <footer class="site-footer">
+    <p>Bertrand Russell · 3 December 2026 · Written for Drew Arrowood · <a href="https://github.com/drewarrowood/russell-essays">Source on GitHub</a></p>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "\\[", right: "\\]", display: true},
+            {left: "$", right: "$", display: false},
+            {left: "\\(", right: "\\)", display: false}
+          ],
+          throwOnError: false,
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+        });
+      }
+    });
+  </script>
+</body>
+</html>

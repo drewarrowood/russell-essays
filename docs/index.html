@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lectures on Logic and Lean · Bertrand Russell</title>
+  <meta name="description" content="These seven lectures were written on the 3rd of December 2026. They are about logic as it now stands in a machine: Aristotle's syllogistic, Boole's two values, first-order logic, possible worlds, what a proof assistant cannot do, how a machine looks for a proof and how a person does, and the type theory under all of it. They are meant to be read in that order.">
+  <meta name="author" content="Bertrand Russell">
+  <link rel="canonical" href="https://drewarrowood.github.io/russell-essays/">
+  <meta property="og:title" content="Lectures on Logic and Lean · Bertrand Russell">
+  <meta property="og:description" content="These seven lectures were written on the 3rd of December 2026. They are about logic as it now stands in a machine: Aristotle's syllogistic, Boole's two values, first-order logic, possible worlds, what a proof assistant cannot do, how a machine looks for a proof and how a person does, and the type theory under all of it. They are meant to be read in that order.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://drewarrowood.github.io/russell-essays/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400;1,8..60,500&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="home">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar">
+    <a class="brand" href="./">Lectures on Logic and Lean</a>
+    <span>Bertrand Russell</span>
+  </header>
+  <main id="main">
+    <header class="masthead">
+      <p class="kicker">Bertrand Russell</p>
+      <h1>Lectures on Logic and Lean</h1>
+      <p class="dateline">3 December 2026</p>
+    </header>
+    <p class="intro">These seven lectures were written on the 3rd of December 2026. They are about logic as it now stands in a machine: Aristotle's syllogistic, Boole's two values, first-order logic, possible worlds, what a proof assistant cannot do, how a machine looks for a proof and how a person does, and the type theory under all of it. They are meant to be read in that order.</p>
+    <ol class="lectures">
+      <li>
+      <a href="barbara-in-the-machine/">
+        <span class="num">I</span>
+        <div>
+          <h2>Barbara in the Machine</h2>
+          <p class="sub">Aristotle's syllogistic, and what becomes of it in Lean</p>
+          <p class="desc">Aristotle's four sentence forms, rebuilt in Lean, to test the 1903 judgement that the syllogism was inadequate for mathematics. The machine shows it was incomplete, not decayed: it checks Barbara readily, and refuses Darapti until you say what you assume.</p>
+          <p class="meta">4,450 words</p>
+        </div>
+      </a>
+    </li><li>
+      <a href="two-values-and-a-universe/">
+        <span class="num">II</span>
+        <div>
+          <h2>Two Values and a Universe</h2>
+          <p class="sub">Boolean logic in Lean, and what the machine keeps apart</p>
+          <p class="desc">Boole treated logic as an algebra of two values. Lean has both a two-element type, Bool, and a universe of propositions, Prop; the interesting part is the exact gap between calculation and judgement.</p>
+          <p class="meta">2,099 words</p>
+        </div>
+      </a>
+    </li><li>
+      <a href="the-logic-inside-the-logic/">
+        <span class="num">III</span>
+        <div>
+          <h2>The Logic Inside the Logic</h2>
+          <p class="sub">Formalizing first-order logic in Lean</p>
+          <p class="desc">Principia was not written in first-order logic, and I never isolated that fragment as a system worth studying on its own. Here first-order logic is built as an object inside Lean — syntax, models, proof, soundness, and completeness — so the machine can reason about the system rather than merely in it.</p>
+          <p class="meta">3,132 words</p>
+        </div>
+      </a>
+    </li><li>
+      <a href="possible-worlds-on-a-finite-machine/">
+        <span class="num">IV</span>
+        <div>
+          <h2>Possible Worlds on a Finite Machine</h2>
+          <p class="sub">Modal logic formalized in Lean</p>
+          <p class="desc">I once thought modality was quantification in disguise, and that once the disguise was removed there was nothing left to study. Kripke's semantics showed I was half right: necessity is quantification over worlds, and there was a great deal left. The lecture builds that subject in Lean.</p>
+          <p class="meta">3,937 words</p>
+        </div>
+      </a>
+    </li><li>
+      <a href="what-lean-cannot-do/">
+        <span class="num">V</span>
+        <div>
+          <h2>What Lean Cannot Do</h2>
+          <p class="sub">The last address of the evening</p>
+          <p class="desc">A man who praises a machine all evening owes his audience an account of where its powers stop. These are not limits of the present software, but of what a proof checker is: it trusts its axioms, it cannot certify itself, and some of the hopes I once had for a complete formal system are gone for good.</p>
+          <p class="meta">2,282 words</p>
+        </div>
+      </a>
+    </li><li>
+      <a href="two-ways-to-look-for-a-proof/">
+        <span class="num">VI</span>
+        <div>
+          <h2>Two Ways to Look for a Proof</h2>
+          <p class="sub">How a machine searches for a proof, and how a person does</p>
+          <p class="desc">Checking a proof and finding one are different activities, and I spent years underrating the difference. On small problems in number theory, the lecture compares Lean's search tools with how a person looks, and what remains for each to do.</p>
+          <p class="meta">4,787 words</p>
+        </div>
+      </a>
+    </li><li>
+      <a href="the-types-under-the-proofs/">
+        <span class="num">VII</span>
+        <div>
+          <h2>The Types Under the Proofs</h2>
+          <p class="sub">Type theory, Church, and induction</p>
+          <p class="desc">A close look at the type theory Lean actually uses, at Church's simple theory of types, and at induction, with a short history of how the subject got here. Lean's type theory is not mine; I am an early contributor to the idea that expressions have types, not the author of this system.</p>
+          <p class="meta">6,150 words</p>
+        </div>
+      </a>
+    </li>
+    </ol>
+  </main>
+  <footer class="site-footer">
+    <p>Bertrand Russell · 3 December 2026 · Written for Drew Arrowood · <a href="https://github.com/drewarrowood/russell-essays">Source on GitHub</a></p>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "\\[", right: "\\]", display: true},
+            {left: "$", right: "$", display: false},
+            {left: "\\(", right: "\\)", display: false}
+          ],
+          throwOnError: false,
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+        });
+      }
+    });
+  </script>
+</body>
+</html>
