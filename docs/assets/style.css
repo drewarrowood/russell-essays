@@ -213,6 +213,7 @@ a:focus-visible {
 .lectures a:hover h2 { color: var(--accent); }
 
 .lectures .num {
+  font-variant-numeric: lining-nums;
   font-family: var(--font-display);
   font-size: 1.55rem;
   font-weight: 600;
@@ -343,6 +344,10 @@ article.lecture code {
 .code-block.is-fails {
   background: var(--fails-bg);
   border-color: color-mix(in srgb, var(--fails) 28%, var(--rule));
+}
+
+.code-block.is-sorry {
+  border-style: dashed;
 }
 
 .code-block.is-output {

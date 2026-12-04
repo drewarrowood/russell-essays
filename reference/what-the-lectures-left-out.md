@@ -11,6 +11,8 @@ Drew asked what we left out that a person needs for writing complex proofs. I ju
 - `simp`, `simp only`, `simp?`, `simp at`, `simpa`; `rw`, `nth_rewrite`, `▸`; the automation `decide`, `omega`, `norm_num`, `ring`, `linarith`, `nlinarith`, `aesop`, `exact?` (VI, VII).
 - The three axioms, `Classical` reasoning and `native_decide`, described in prose (V).
 
+*Added later on 4 December: [Lecture IX, Working Backwards](../working-backwards/), now teaches the first three gaps below, with Euclid's theorem rebuilt from the goal.*
+
 What follows are 17 gaps, ranked by how soon a person writing a long proof would run into them. Each has the elements involved, why a complex proof needs them, a short example that compiles, and the place in the lectures where it would have helped.
 
 ## The ranking

@@ -6,6 +6,7 @@ Read them here: <https://drewarrowood.github.io/russell-essays/>
 
 They are meant to be read in this order:
 
+0. [Introductory Lecture](https://drewarrowood.github.io/russell-essays/introductory-lecture/) — The basic ideas of logic, the contradiction about classes, the barber, and a map of the series
 1. [Barbara in the Machine](https://drewarrowood.github.io/russell-essays/barbara-in-the-machine/) — Aristotle's syllogistic, and what becomes of it in Lean
 2. [Two Values and a Universe](https://drewarrowood.github.io/russell-essays/two-values-and-a-universe/) — Boolean logic in Lean, and what the machine keeps apart
 3. [The Logic Inside the Logic](https://drewarrowood.github.io/russell-essays/the-logic-inside-the-logic/) — Formalizing first-order logic in Lean
@@ -14,13 +15,14 @@ They are meant to be read in this order:
 6. [Two Ways to Look for a Proof](https://drewarrowood.github.io/russell-essays/two-ways-to-look-for-a-proof/) — How a machine searches for a proof, and how a person does
 7. [Equals for Equals](https://drewarrowood.github.io/russell-essays/equals-for-equals/) — Rewriting, calc, and the elaborator, with Pythagoras
 8. [The Types Under the Proofs](https://drewarrowood.github.io/russell-essays/the-types-under-the-proofs/) — Type theory, Church, and induction
+9. [Working Backwards](https://drewarrowood.github.io/russell-essays/working-backwards/) — apply, suffices and sorry, axioms audited, negations pushed, and Euclid rebuilt from the goal
 
 Two reference pages go with them:
 
 - [Glossary of the Lean Used](https://drewarrowood.github.io/russell-essays/lean-glossary/): every Lean element the lectures use, with its meaning, what it is to the elaborator or kernel, a compiled example, and where it appears
 - [What the Lectures Left Out](https://drewarrowood.github.io/russell-essays/what-the-lectures-left-out/): the Lean needed for long proofs that the lectures never use, ranked, with compiled examples
 
-Their sources are in `reference/`, and `reference/lean/` holds the two files used to compile every example (Lean 4.34.1, Mathlib v4.34.1).
+Their sources are in `reference/`. `reference/lean/` holds the files used to compile every example: `GlossaryCheck.lean` and `GapsCheck.lean` for the two reference pages, and `IntroductoryLectureCheck.lean` and `WorkingBackwardsCheck.lean` for the introductory lecture and Lecture IX (Lean 4.34.1, Mathlib v4.34.1). In `WorkingBackwardsCheck.lean` the `sorry` warnings are the deliberate unfinished stages of Lecture IX, and the one deprecation warning is the `push_neg` example.
 
 The dated Markdown files in this repository are the source. To rebuild the site after editing a lecture:
 

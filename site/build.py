@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 ASSETS = DOCS / "assets"
 STYLE_SRC = Path(__file__).resolve().parent / "style.css"
+SLIDES_DIR = Path("/workspace/russell-essays-slides")
 
 SITE_TITLE = "Lectures on Logic and Lean"
 SITE_AUTHOR = "Bertrand Russell"
@@ -49,6 +50,21 @@ MD = markdown.Markdown(
 FORMATTER = HtmlFormatter(cssclass="highlight", wrapcode=True, nowrap=False)
 
 LECTURES = [
+    {
+        "slug": "introductory-lecture",
+        "file": "2026-12-04-introductory-lecture.md",
+        "num": "0",
+        "label": "Introductory lecture",
+        "slides": False,
+        "subtitle": "Logic, the contradiction about classes, the barber, and a map of the series",
+        "description": (
+            "Propositions, connectives and quantifiers; validity against truth; "
+            "classes and the contradiction of 1901; the barber, who is not a "
+            "genuine paradox, and the old answer that the barber is a woman; "
+            "descriptions and types in brief; what a proof checker does; and a "
+            "map of the lectures that follow."
+        ),
+    },
     {
         "slug": "barbara-in-the-machine",
         "file": "2026-12-03-barbara-in-the-machine.md",
@@ -142,6 +158,18 @@ LECTURES = [
             "author of this system."
         ),
     },
+    {
+        "slug": "working-backwards",
+        "file": "2026-12-04-working-backwards.md",
+        "subtitle": "apply, suffices and sorry, axioms audited, negations pushed, and Euclid rebuilt",
+        "description": (
+            "Proofs are found backwards and published forwards. The lecture "
+            "teaches the tactics that let a Lean proof follow the reasoning from "
+            "the goal, writing a proof in stages with sorry and auditing it with "
+            "#print axioms, and pushing negations inward, then rebuilds Euclid's "
+            "theorem from Lecture VI one stage at a time."
+        ),
+    },
 ]
 
 REFERENCES = [
@@ -170,15 +198,37 @@ REFERENCES = [
 ]
 
 INTRO = (
-    "These eight lectures were written on the 3rd and 4th of December 2026. They are "
-    "about logic as it now stands in a machine: Aristotle's syllogistic, Boole's "
-    "two values, first-order logic, possible worlds, what a proof assistant "
-    "cannot do, how a machine looks for a proof and how a person does, how "
-    "the machine reads a line and replaces equals by equals, and the "
-    "type theory under all of it. They are meant to be read in that order."
+    "These lectures were written on the 3rd and 4th of December 2026. They are "
+    "about logic as it now stands in a machine. An introductory lecture sets out "
+    "the basic ideas and the contradiction about classes. Then come Aristotle's "
+    "syllogistic, Boole's two values, first-order logic, possible worlds, what a "
+    "proof assistant cannot do, how a machine looks for a proof and how a person "
+    "does, how the machine reads a line and replaces equals by equals, the type "
+    "theory under all of it, and how to write a long proof backwards from the "
+    "goal. They are meant to be read in that order."
 )
 
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
+
+
+def lec_num(lectures, i: int) -> str:
+    """Display number: the introductory lecture is 0, the rest I, II, ..."""
+    lec = lectures[i]
+    if "num" in lec:
+        return lec["num"]
+    offset = sum(1 for l in lectures[:i] if "num" in l)
+    return ROMAN[i - offset]
+
+
+def slides_href(lectures, i: int, prefix: str) -> str | None:
+    lec = lectures[i]
+    if not lec.get("slides", True):
+        return None
+    offset = sum(1 for l in lectures[:i] if "num" in l)
+    path = f"slides/{i - offset + 1:02d}-{lec['slug']}/"
+    if SLIDES_DIR.exists() and not (SLIDES_DIR / f"{i - offset + 1:02d}-{lec['slug']}").exists():
+        return None
+    return prefix + path
 
 
 def esc(s: str) -> str:
@@ -202,7 +252,7 @@ def word_count(text: str) -> int:
 
 
 def lexer_for(lang: str):
-    key = {"lean": "lean4", "lean-fails": "lean4", "text": "text"}.get(lang, lang)
+    key = {"lean": "lean4", "lean-fails": "lean4", "lean-sorry": "lean4", "text": "text"}.get(lang, lang)
     if not key:
         return TextLexer()
     try:
@@ -222,6 +272,9 @@ def render_code(lang: str, code: str) -> str:
     if lang == "lean-fails":
         classes.append("is-fails")
         label = "Does not compile"
+    elif lang == "lean-sorry":
+        classes.append("is-sorry")
+        label = "Deliberate stage: compiles with sorry"
     elif lang == "text":
         classes.append("is-output")
         label = "Output"
@@ -334,18 +387,19 @@ def pager(lectures, i: int) -> str:
 def build_index(lectures, references=()) -> str:
     items = []
     for i, lec in enumerate(lectures):
+        sh = slides_href(lectures, i, "")
+        slides_html = f'\n      <p class="meta slides-link"><a href="{sh}">Slides for this lecture</a></p>' if sh else ""
         items.append(
             f"""<li>
       <a href="{lec['slug']}/">
-        <span class="num">{ROMAN[i]}</span>
+        <span class="num">{lec_num(lectures, i)}</span>
         <div>
           <h2>{esc(lec['title'])}</h2>
           <p class="sub">{esc(lec['subtitle'])}</p>
           <p class="desc">{esc(lec['description'])}</p>
           <p class="meta">{lec['words']:,} words</p>
         </div>
-      </a>
-      <p class="meta slides-link"><a href="slides/{i+1:02d}-{lec['slug']}/">Slides for this lecture</a></p>
+      </a>{slides_html}
     </li>"""
         )
     body = f"""{site_bar("./")}
@@ -377,7 +431,10 @@ def build_index(lectures, references=()) -> str:
 def build_lecture(lectures, i: int) -> str:
     lec = lectures[i]
     article = md_to_html(lec["text"])
-    n = f"Lecture {ROMAN[i]} of {ROMAN[len(lectures)-1]}"
+    numbered = [l for l in lectures if "num" not in l]
+    n = lec.get("label") or f"Lecture {lec_num(lectures, i)} of {ROMAN[len(numbered)-1]}"
+    sh = slides_href(lectures, i, "../")
+    slides_part = f' \u00b7 <a href="{sh}">Slides</a>' if sh else ""
     body = f"""{site_bar("../")}
   {pager(lectures, i)}
   <main id="main" class="lecture-wrap">
@@ -386,7 +443,7 @@ def build_lecture(lectures, i: int) -> str:
     </article>
   </main>
   {pager(lectures, i)}
-  <p class="lecture-foot">{n} \u00b7 {lec['words']:,} words \u00b7 <a href="../slides/{i+1:02d}-{lec['slug']}/">Slides</a> \u00b7 <a href="{REPO_BLOB}/{lec['file']}">{esc(lec['file'])}</a></p>
+  <p class="lecture-foot">{n} \u00b7 {lec['words']:,} words{slides_part} \u00b7 <a href="{REPO_BLOB}/{lec['file']}">{esc(lec['file'])}</a></p>
   {site_footer()}
 """
     return page_shell(
@@ -520,7 +577,7 @@ def main() -> None:
         d.mkdir()
         (d / "index.html").write_text(build_lecture(lectures, i), encoding="utf-8")
         print(f"wrote {lec['slug']} ({lec['words']} words, title={lec['title']})")
-    SLIDES_SRC = Path("/workspace/russell-essays-slides")
+    SLIDES_SRC = SLIDES_DIR
     if SLIDES_SRC.exists():
         for sub in SLIDES_SRC.iterdir():
             if sub.is_dir() and (sub.name == "assets" or sub.name[:2].isdigit()):

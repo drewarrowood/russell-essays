@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Working Backwards · Lectures on Logic and Lean</title>
+  <meta name="description" content="Proofs are found backwards and published forwards. The lecture teaches the tactics that let a Lean proof follow the reasoning from the goal, writing a proof in stages with sorry and auditing it with #print axioms, and pushing negations inward, then rebuilds Euclid's theorem from Lecture VI one stage at a time.">
+  <meta name="author" content="Bertrand Russell">
+  <link rel="canonical" href="https://drewarrowood.github.io/russell-essays/working-backwards/">
+  <meta property="og:title" content="Working Backwards · Lectures on Logic and Lean">
+  <meta property="og:description" content="Proofs are found backwards and published forwards. The lecture teaches the tactics that let a Lean proof follow the reasoning from the goal, writing a proof in stages with sorry and auditing it with #print axioms, and pushing negations inward, then rebuilds Euclid's theorem from Lecture VI one stage at a time.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://drewarrowood.github.io/russell-essays/working-backwards/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400;1,8..60,500&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="lecture-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar">
+    <a class="brand" href="../">Lectures on Logic and Lean</a>
+    <span>Bertrand Russell</span>
+  </header>
+  <nav class="pager" aria-label="Lecture">
+    <a class="prev" href="../the-types-under-the-proofs/"><span class="dir">Previous</span><span class="title">The Types Under the Proofs</span></a>
+    <a class="home" href="../">Contents</a>
+    <span class="next disabled"></span>
+  </nav>
+  <main id="main" class="lecture-wrap">
+    <article class="lecture">
+      <h1>Working Backwards</h1>
+<p><em>A lecture on writing a long proof in Lean from the goal backwards: <code>apply</code>, <code>refine</code>, <code>use</code>, <code>specialize</code> and <code>suffices</code>; building a proof in stages with <code>sorry</code> and auditing it with <code>#print axioms</code>; and handling negations with <code>push Not</code>, <code>by_contra!</code> and <code>contrapose!</code>. Euclid&rsquo;s theorem from Lecture VI is rebuilt step by step. Delivered by the Bertrand Russell likeness for Drew Arrowood, 4 December 2026.</em></p>
+<p><em>A note on the code: every <code>lean</code> block below was compiled on its own, after <code>import Mathlib</code>, against Lean 4.34.1 and Mathlib v4.34.1 on 4 December 2026, and every one succeeds. One of them prints a deprecation warning, which is the point of showing it, and I quote the warning. Blocks marked <code>lean-sorry</code> are deliberate unfinished stages: each compiles with the warning <code>declaration uses `sorry`</code> and nothing else. Output in <code>text</code> blocks is what Lean printed. Goal states were printed by inserting <code>trace_state</code> at the point described and then removing it again.</em></p>
+<h2>The order of a proof and the order of the reasoning</h2>
+<p>When I read the Lean proofs in the earlier lectures again, I noticed something I had not intended. They all run forwards. Each one gathers facts with <code>have</code>, puts them together, and closes the goal at the end with <code>exact</code>. That is the order of the finished term, which the kernel checks, and it is a perfectly good order for reading a proof. It is a poor order for writing one, and it is almost never the order in which anybody thought of it.</p>
+<p>The Greek geometers knew this. Pappus, in the seventh book of his <em>Collection</em>, distinguishes two methods. In <em>analysis</em> you assume the thing sought as if it were done, and ask what it would follow from, and what that would follow from, until you reach something already known. In <em>synthesis</em> you reverse the chain and write it out from the known to the sought. I am paraphrasing him from memory, not quoting. His point, which every working mathematician confirms, is that the proof is found by analysis and published as synthesis, and the reader of the synthesis is left to wonder how anyone thought of it.</p>
+<p>Euclid&rsquo;s theorem in Lecture VI is an example. That proof builds four <code>have</code>s, one after another, before the reader learns what they are for, and the plan, which is to show that some prime would have to divide 1, appears only in the last two lines. The <a href="../what-the-lectures-left-out/">list of what the lectures left out</a> put this first among the gaps. This lecture deals with the first three items on that list: the tactics that let a proof follow the reasoning backwards from the goal; the habit of writing a proof in stages, with holes marked, and auditing the result; and the handling of negations, which is where backwards reasoning most often gets stuck.</p>
+<h2>Part one: working from the goal</h2>
+<h3>Reading a goal</h3>
+<p>Everything in this lecture depends on reading the <em>tactic state</em>, which Lean displays beside the proof as you write it. It has two parts. Above the turnstile ⊢ are the hypotheses, each with a name and a type: these are what you may use. Below it is the goal: this is what you must produce. Here is the state at the start of a small proof:</p>
+<div class="code-block is-output"><div class="code-label">Output</div><div class="highlight"><pre><span></span><code>p q r : Prop
+hqr : q → r
+hpq : p → q
+hp : p
+⊢ r
+</code></pre></div>
+</div>
+
+<p>There are three propositions, two implications, a proof of p, and the goal r. A forwards proof would combine <code>hpq</code> and <code>hp</code> to get q, then combine that with <code>hqr</code> to get r. A backwards proof starts from r and asks what would give it.</p>
+<h3>apply</h3>
+<p><code>apply h</code> says: the goal is the conclusion of <code>h</code>, so it is enough to prove the hypotheses of <code>h</code>. The goal is replaced by those hypotheses.</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">example</span><span class="w"> </span><span class="o">(</span><span class="n">p</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">hqr</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">r</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">hpq</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">q</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">hp</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">p</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">apply</span><span class="w"> </span><span class="n">hqr</span>
+<span class="w">  </span><span class="n">apply</span><span class="w"> </span><span class="n">hpq</span>
+<span class="w">  </span><span class="n">exact</span><span class="w"> </span><span class="n">hp</span>
+</code></pre></div>
+</div>
+
+<p>After <code>apply hqr</code>, the goal r has become q, because <code>hqr</code> turns a proof of q into a proof of r:</p>
+<div class="code-block is-output"><div class="code-label">Output</div><div class="highlight"><pre><span></span><code>p q r : Prop
+hqr : q → r
+hpq : p → q
+hp : p
+⊢ q
+</code></pre></div>
+</div>
+
+<p>After <code>apply hpq</code>, the goal is p, and <code>exact hp</code> closes it. The proof reads exactly as one would say it: to get r it is enough to get q, and to get q it is enough to get p, which we have.</p>
+<p>When the lemma you apply has several hypotheses, <code>apply</code> leaves several goals, one for each hypothesis it could not fill in from the goal itself. It can also leave something stranger:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">example</span><span class="w"> </span><span class="o">(</span><span class="n">a</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ℕ</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">hab</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="bp">∣</span><span class="w"> </span><span class="n">b</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">hbc</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="bp">∣</span><span class="w"> </span><span class="n">c</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="bp">∣</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">apply</span><span class="w"> </span><span class="n">Nat</span><span class="bp">.</span><span class="n">dvd_trans</span>
+<span class="w">  </span><span class="bp">·</span><span class="w"> </span><span class="n">exact</span><span class="w"> </span><span class="n">hab</span>
+<span class="w">  </span><span class="bp">·</span><span class="w"> </span><span class="n">exact</span><span class="w"> </span><span class="n">hbc</span>
+</code></pre></div>
+</div>
+
+<p>After <code>apply Nat.dvd_trans</code>, Lean printed three goals:</p>
+<div class="code-block is-output"><div class="code-label">Output</div><div class="highlight"><pre><span></span><code>case h₁
+a b c : ℕ
+hab : a ∣ b
+hbc : b ∣ c
+⊢ a ∣ ?b
+
+case h₂
+a b c : ℕ
+hab : a ∣ b
+hbc : b ∣ c
+⊢ ?b ∣ c
+
+case b
+a b c : ℕ
+hab : a ∣ b
+hbc : b ∣ c
+⊢ ℕ
+</code></pre></div>
+</div>
+
+<p>The lemma says that a ∣ m and m ∣ c give a ∣ c, for some middle term m. The goal does not say what m is, so Lean has left it as a <em>metavariable</em>, <code>?b</code>, and added a third goal, of type ℕ, asking for its value. Here the first <code>exact hab</code> settles the matter: it unifies <code>?b</code> with <code>b</code>, which also answers the third goal. But this is the one real hazard of <code>apply</code>. It fills in what it can, and leaves the rest in a form that is easy to misread.</p>
+<h3>refine with ?_</h3>
+<p><code>refine</code> is the controlled version. You give it a term with holes, marked <code>?_</code>, and each hole becomes a new goal, in the order the holes appear. Nothing is left implicit unless you leave it implicit.</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">example</span><span class="w"> </span><span class="o">(</span><span class="n">n</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ℕ</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∃</span><span class="w"> </span><span class="n">m</span><span class="o">,</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="bp">&lt;</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="bp">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">refine</span><span class="w"> </span><span class="bp">⟨</span><span class="mi">2</span><span class="w"> </span><span class="bp">*</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="bp">+</span><span class="w"> </span><span class="mi">2</span><span class="o">,</span><span class="w"> </span><span class="bp">?_</span><span class="o">,</span><span class="w"> </span><span class="bp">?_⟩</span>
+<span class="w">  </span><span class="bp">·</span><span class="w"> </span><span class="n">omega</span>
+<span class="w">  </span><span class="bp">·</span><span class="w"> </span><span class="n">omega</span>
+</code></pre></div>
+</div>
+
+<p>The anonymous constructor <code>⟨_, _, _⟩</code> builds a proof of the existential: a witness, then a proof of each half of the conjunction. I supplied the witness and left the two proofs as holes:</p>
+<div class="code-block is-output"><div class="code-label">Output</div><div class="highlight"><pre><span></span><code>case refine_1
+n : ℕ
+⊢ n &lt; 2 * n + 2
+
+case refine_2
+n : ℕ
+⊢ (2 * n + 2) % 2 = 0
+</code></pre></div>
+</div>
+
+<p>Both are arithmetic that <code>omega</code> settles. I use <code>refine</code> whenever I know the shape of the term I want and not yet its parts.</p>
+<h3>use</h3>
+<p>For an existential goal there is a shortcut. <code>use t</code> supplies <code>t</code> as the witness and leaves the property as the goal. It then tries a few cheap tactics, <code>rfl</code> among them, to close what is left, so a calculation may disappear:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">example</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∃</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ℕ</span><span class="o">,</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="bp">*</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="mi">49</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">use</span><span class="w"> </span><span class="mi">7</span>
+</code></pre></div>
+</div>
+
+<p>The goal after <code>use 7</code> would have been <code>7 * 7 = 49</code>, which <code>rfl</code> proves by computation, so nothing remains. When I first saw a proof end with <code>use</code>, I thought a line was missing. It is not; <code>use</code> did the checking.</p>
+<h3>specialize</h3>
+<p>Backwards reasoning is mostly about the goal, but sometimes a hypothesis is too general to be useful. <code>specialize h a</code> replaces <code>h : ∀ x, P x</code> by <code>h : P a</code>.</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">example</span><span class="w"> </span><span class="o">(</span><span class="n">f</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ℕ</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">ℕ</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">h</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∀</span><span class="w"> </span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="bp">*</span><span class="w"> </span><span class="n">x</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="mi">6</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">specialize</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="mi">3</span>
+<span class="w">  </span><span class="n">rw</span><span class="w"> </span><span class="o">[</span><span class="n">h</span><span class="o">]</span>
+</code></pre></div>
+</div>
+
+
+<div class="code-block is-output"><div class="code-label">Output</div><div class="highlight"><pre><span></span><code>f : ℕ → ℕ
+h : f 3 = 2 * 3
+⊢ f 3 = 6
+</code></pre></div>
+</div>
+
+<p>Now <code>rw [h]</code> turns the goal into <code>2 * 3 = 6</code>, and <code>rw</code> closes that by <code>rfl</code>. One could have written <code>rw [h 3]</code> directly. <code>specialize</code> earns its place in longer proofs, where a general hypothesis is used several times at the same instance and the tactic state is easier to read with the instance written out.</p>
+<h3>suffices</h3>
+<p><code>suffices</code> is analysis in a single line. It states what would be enough, proves that it would be enough, and then makes the enough the new goal.</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">example</span><span class="w"> </span><span class="o">(</span><span class="n">n</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ℕ</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">h2</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="bp">∣</span><span class="w"> </span><span class="n">n</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">h3</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="bp">∣</span><span class="w"> </span><span class="n">n</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">6</span><span class="w"> </span><span class="bp">∣</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">suffices</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="bp">*</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="bp">∣</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">simpa</span><span class="w"> </span><span class="kn">using</span><span class="w"> </span><span class="n">h</span>
+<span class="w">  </span><span class="n">exact</span><span class="w"> </span><span class="n">Nat</span><span class="bp">.</span><span class="n">Coprime</span><span class="bp">.</span><span class="n">mul_dvd_of_dvd_of_dvd</span><span class="w"> </span><span class="o">(</span><span class="k">by</span><span class="w"> </span><span class="n">norm_num</span><span class="o">)</span><span class="w"> </span><span class="n">h2</span><span class="w"> </span><span class="n">h3</span>
+</code></pre></div>
+</div>
+
+<p>Read it aloud: &ldquo;it suffices to show that 2 × 3 divides n, because from that, simplifying 2 × 3 to 6, we get the goal&rdquo;. The tactic after <code>by</code> proves the original goal from the new hypothesis <code>h</code>, and once it has, the goal is the claim itself:</p>
+<div class="code-block is-output"><div class="code-label">Output</div><div class="highlight"><pre><span></span><code>n : ℕ
+h2 : 2 ∣ n
+h3 : 3 ∣ n
+⊢ 2 * 3 ∣ n
+</code></pre></div>
+</div>
+
+<p>The last line then uses the fact that if two coprime numbers each divide n, so does their product. <code>suffices</code> is the tactic I most regret leaving out of the earlier lectures, because it lets a proof state its plan at the start instead of revealing it at the end.</p>
+<h2>Part two: writing a proof in stages</h2>
+<h3>sorry</h3>
+<p>No proof of any length is written from top to bottom. You state the theorem, sketch the main steps, leave the hard ones for later, and check that the sketch hangs together before you spend an hour on a step that turns out not to be needed. Lean&rsquo;s tool for this is <code>sorry</code>, a tactic and a term that closes any goal whatever. It is not cheating, provided you do not leave it in. Lean accepts the declaration, prints a warning, and records the gap. Here is a proof by induction whose inductive step has been left for later:</p>
+<div class="code-block is-sorry"><div class="code-label">Deliberate stage: compiles with sorry</div><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">plan</span><span class="w"> </span><span class="o">(</span><span class="n">n</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ℕ</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="bp">&lt;</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="bp">^</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="k">have</span><span class="w"> </span><span class="n">step</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∀</span><span class="w"> </span><span class="n">k</span><span class="o">,</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="bp">&lt;</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="bp">^</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="bp">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="bp">&lt;</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="bp">^</span><span class="w"> </span><span class="o">(</span><span class="n">k</span><span class="w"> </span><span class="bp">+</span><span class="w"> </span><span class="mi">1</span><span class="o">)</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">    </span><span class="gr">sorry</span>
+<span class="w">  </span><span class="n">induction</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="k">with</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">zero</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">norm_num</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">succ</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="n">ih</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">exact</span><span class="w"> </span><span class="n">step</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="n">ih</span>
+
+<span class="bp">#</span><span class="n">print</span><span class="w"> </span><span class="n">axioms</span><span class="w"> </span><span class="n">plan</span>
+</code></pre></div>
+</div>
+
+
+<div class="code-block is-output"><div class="code-label">Output</div><div class="highlight"><pre><span></span><code>warning: declaration uses `sorry`
+'plan' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+</code></pre></div>
+</div>
+
+<p>The skeleton compiles, which tells me two useful things before I have proved anything hard. The base case is right, and the inductive step, if I can prove it, is exactly what the induction needs. The rest of the work is now a single, clearly stated lemma.</p>
+<p>The second line of output is the more important one. <code>sorry</code> is implemented by an axiom called <code>sorryAx</code>, which asserts, for every proposition, that it holds. It is inconsistent, and it is meant to be. <code>#print axioms</code> lists every axiom that a theorem depends on, through its own proof and through every lemma that proof cites, and <code>sorryAx</code> appears on the list as long as any hole remains anywhere beneath the theorem. So the test that a development is finished is not that it compiles. A development full of holes compiles. The test is that <code>#print axioms</code> on the main theorem does not mention <code>sorryAx</code>.</p>
+<h3>What the earlier theorems rest on</h3>
+<p>In Lecture V I praised <code>#print axioms</code> as more honest than most mathematicians, who rarely say which axioms their proofs use. I did not run it on a single theorem of my own. I have now done so:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">sum_odds</span><span class="w"> </span><span class="o">(</span><span class="n">n</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ℕ</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∑</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="bp">∈</span><span class="w"> </span><span class="n">Finset</span><span class="bp">.</span><span class="n">range</span><span class="w"> </span><span class="n">n</span><span class="o">,</span><span class="w"> </span><span class="o">(</span><span class="mi">2</span><span class="w"> </span><span class="bp">*</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="bp">+</span><span class="w"> </span><span class="mi">1</span><span class="o">)</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="bp">^</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">induction</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="k">with</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">zero</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">simp</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">succ</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="n">ih</span><span class="w"> </span><span class="bp">=&gt;</span>
+<span class="w">    </span><span class="n">rw</span><span class="w"> </span><span class="o">[</span><span class="n">Finset</span><span class="bp">.</span><span class="n">sum_range_succ</span><span class="o">,</span><span class="w"> </span><span class="n">ih</span><span class="o">]</span>
+<span class="w">    </span><span class="n">ring</span>
+
+<span class="kn">theorem</span><span class="w"> </span><span class="n">euclid</span><span class="w"> </span><span class="o">(</span><span class="n">n</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ℕ</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∃</span><span class="w"> </span><span class="n">p</span><span class="o">,</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="bp">&lt;</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="n">p</span><span class="bp">.</span><span class="n">Prime</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="k">have</span><span class="w"> </span><span class="n">hne</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">n</span><span class="bp">.</span><span class="n">factorial</span><span class="w"> </span><span class="bp">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="bp">≠</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">    </span><span class="k">have</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">Nat</span><span class="bp">.</span><span class="n">factorial_pos</span><span class="w"> </span><span class="n">n</span>
+<span class="w">    </span><span class="n">omega</span>
+<span class="w">  </span><span class="n">set</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">(</span><span class="n">n</span><span class="bp">.</span><span class="n">factorial</span><span class="w"> </span><span class="bp">+</span><span class="w"> </span><span class="mi">1</span><span class="o">)</span><span class="bp">.</span><span class="n">minFac</span><span class="w"> </span><span class="k">with</span><span class="w"> </span><span class="n">hp</span>
+<span class="w">  </span><span class="k">have</span><span class="w"> </span><span class="n">hprime</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">p</span><span class="bp">.</span><span class="n">Prime</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">Nat</span><span class="bp">.</span><span class="n">minFac_prime</span><span class="w"> </span><span class="n">hne</span>
+<span class="w">  </span><span class="n">refine</span><span class="w"> </span><span class="bp">⟨</span><span class="n">p</span><span class="o">,</span><span class="w"> </span><span class="bp">?_</span><span class="o">,</span><span class="w"> </span><span class="n">hprime</span><span class="bp">⟩</span>
+<span class="w">  </span><span class="n">by_contra</span><span class="w"> </span><span class="n">hle</span>
+<span class="w">  </span><span class="k">have</span><span class="w"> </span><span class="n">hle</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="bp">≤</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">not_lt</span><span class="bp">.</span><span class="n">mp</span><span class="w"> </span><span class="n">hle</span>
+<span class="w">  </span><span class="k">have</span><span class="w"> </span><span class="n">hdvd_fact</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="bp">∣</span><span class="w"> </span><span class="n">n</span><span class="bp">.</span><span class="n">factorial</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">Nat</span><span class="bp">.</span><span class="n">dvd_factorial</span><span class="w"> </span><span class="n">hprime</span><span class="bp">.</span><span class="n">pos</span><span class="w"> </span><span class="n">hle</span>
+<span class="w">  </span><span class="k">have</span><span class="w"> </span><span class="n">hdvd_succ</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="bp">∣</span><span class="w"> </span><span class="n">n</span><span class="bp">.</span><span class="n">factorial</span><span class="w"> </span><span class="bp">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">Nat</span><span class="bp">.</span><span class="n">minFac_dvd</span><span class="w"> </span><span class="bp">_</span>
+<span class="w">  </span><span class="k">have</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="bp">∣</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">(</span><span class="n">Nat</span><span class="bp">.</span><span class="n">dvd_add_right</span><span class="w"> </span><span class="n">hdvd_fact</span><span class="o">)</span><span class="bp">.</span><span class="n">mp</span><span class="w"> </span><span class="n">hdvd_succ</span>
+<span class="w">  </span><span class="n">exact</span><span class="w"> </span><span class="n">hprime</span><span class="bp">.</span><span class="n">one_lt</span><span class="bp">.</span><span class="n">ne'</span><span class="w"> </span><span class="o">(</span><span class="n">Nat</span><span class="bp">.</span><span class="n">dvd_one</span><span class="bp">.</span><span class="n">mp</span><span class="w"> </span><span class="n">this</span><span class="o">)</span>
+
+<span class="kn">theorem</span><span class="w"> </span><span class="n">not_and_iff</span><span class="w"> </span><span class="o">(</span><span class="n">p</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">¬</span><span class="o">(</span><span class="n">p</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="n">q</span><span class="o">)</span><span class="w"> </span><span class="bp">↔</span><span class="w"> </span><span class="o">(</span><span class="bp">¬</span><span class="n">p</span><span class="w"> </span><span class="bp">∨</span><span class="w"> </span><span class="bp">¬</span><span class="n">q</span><span class="o">)</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">constructor</span>
+<span class="w">  </span><span class="bp">·</span><span class="w"> </span><span class="n">intro</span><span class="w"> </span><span class="n">h</span>
+<span class="w">    </span><span class="n">by_cases</span><span class="w"> </span><span class="n">hp</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">p</span>
+<span class="w">    </span><span class="bp">·</span><span class="w"> </span><span class="n">right</span><span class="bp">;</span><span class="w"> </span><span class="n">intro</span><span class="w"> </span><span class="n">hq</span><span class="bp">;</span><span class="w"> </span><span class="n">exact</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="bp">⟨</span><span class="n">hp</span><span class="o">,</span><span class="w"> </span><span class="n">hq</span><span class="bp">⟩</span>
+<span class="w">    </span><span class="bp">·</span><span class="w"> </span><span class="n">left</span><span class="bp">;</span><span class="w"> </span><span class="n">exact</span><span class="w"> </span><span class="n">hp</span>
+<span class="w">  </span><span class="bp">·</span><span class="w"> </span><span class="n">rintro</span><span class="w"> </span><span class="o">(</span><span class="n">hnp</span><span class="w"> </span><span class="bp">|</span><span class="w"> </span><span class="n">hnq</span><span class="o">)</span><span class="w"> </span><span class="bp">⟨</span><span class="n">hp</span><span class="o">,</span><span class="w"> </span><span class="n">hq</span><span class="bp">⟩</span>
+<span class="w">    </span><span class="bp">·</span><span class="w"> </span><span class="n">exact</span><span class="w"> </span><span class="n">hnp</span><span class="w"> </span><span class="n">hp</span>
+<span class="w">    </span><span class="bp">·</span><span class="w"> </span><span class="n">exact</span><span class="w"> </span><span class="n">hnq</span><span class="w"> </span><span class="n">hq</span>
+
+<span class="kn">theorem</span><span class="w"> </span><span class="n">prime_97</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Nat</span><span class="bp">.</span><span class="n">Prime</span><span class="w"> </span><span class="mi">97</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">decide</span>
+
+<span class="kn">theorem</span><span class="w"> </span><span class="n">zero_add'</span><span class="w"> </span><span class="o">(</span><span class="n">n</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ℕ</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="bp">+</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">induction</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="k">with</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">zero</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">rfl</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">succ</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="n">ih</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">rw</span><span class="w"> </span><span class="o">[</span><span class="n">Nat</span><span class="bp">.</span><span class="n">add_succ</span><span class="o">,</span><span class="w"> </span><span class="n">ih</span><span class="o">]</span>
+
+<span class="bp">#</span><span class="n">print</span><span class="w"> </span><span class="n">axioms</span><span class="w"> </span><span class="n">sum_odds</span>
+<span class="bp">#</span><span class="n">print</span><span class="w"> </span><span class="n">axioms</span><span class="w"> </span><span class="n">euclid</span>
+<span class="bp">#</span><span class="n">print</span><span class="w"> </span><span class="n">axioms</span><span class="w"> </span><span class="n">not_and_iff</span>
+<span class="bp">#</span><span class="n">print</span><span class="w"> </span><span class="n">axioms</span><span class="w"> </span><span class="n">prime_97</span>
+<span class="bp">#</span><span class="n">print</span><span class="w"> </span><span class="n">axioms</span><span class="w"> </span><span class="n">zero_add'</span>
+</code></pre></div>
+</div>
+
+
+<div class="code-block is-output"><div class="code-label">Output</div><div class="highlight"><pre><span></span><code>'sum_odds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'euclid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'not_and_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'prime_97' depends on axioms: [propext, Classical.choice, Quot.sound]
+'zero_add'' does not depend on any axioms
+</code></pre></div>
+</div>
+
+<p>The first four come from Lectures VI, VI, II and VI, and the last from Lecture VIII. Four of the five depend on all three of Lean&rsquo;s axioms: <code>propext</code>, which says that propositions which imply each other are equal; <code>Quot.sound</code>, which makes quotient types behave; and <code>Classical.choice</code>, the axiom of choice, from which the law of excluded middle follows. Only <code>zero_add'</code>, proved by induction and <code>rfl</code> from nothing but the definition of addition, uses none.</p>
+<p>I was surprised, and I think the surprise is instructive, so let me say what the list means and what it does not.</p>
+<p>It means exactly this: the proof term, together with every library lemma it cites, all the way down, mentions those axioms somewhere. It is a fact about the term, and it is reliable in one direction. If an axiom is <em>not</em> on the list, the proof does not use it.</p>
+<p>It does not mean that my argument was classical. Consider the sum of odd numbers. The argument is an induction on a finite sum, as constructive as anything in mathematics. The axioms come in through the library. <code>simp</code>, <code>rw</code> and <code>ring</code> produce terms that cite lemmas about finite sums and rings, and those lemmas were proved, by people with no interest in constructivity, using whatever was convenient. <code>Finset.sum_range_succ</code>, the one lemma I named in that proof, depends on all three axioms by itself. Something similar happens with <code>Nat.Prime 97</code> by <code>decide</code>. The calculation is finite, and the term <code>decide</code> produces is just <code>of_decide_eq_true</code> applied to a computation, but the <code>Decidable</code> instance that the computation runs is built from library lemmas, and they bring the axioms with them. Here is the effect in miniature, with one argument written twice:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">and_swap₁</span><span class="w"> </span><span class="o">(</span><span class="n">p</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="k">fun</span><span class="w"> </span><span class="bp">⟨</span><span class="n">hp</span><span class="o">,</span><span class="w"> </span><span class="n">hq</span><span class="bp">⟩</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="bp">⟨</span><span class="n">hq</span><span class="o">,</span><span class="w"> </span><span class="n">hp</span><span class="bp">⟩</span>
+
+<span class="kn">theorem</span><span class="w"> </span><span class="n">and_swap₂</span><span class="w"> </span><span class="o">(</span><span class="n">p</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">intro</span><span class="w"> </span><span class="n">h</span>
+<span class="w">  </span><span class="n">simpa</span><span class="w"> </span><span class="o">[</span><span class="n">and_comm</span><span class="o">]</span><span class="w"> </span><span class="kn">using</span><span class="w"> </span><span class="n">h</span>
+
+<span class="bp">#</span><span class="n">print</span><span class="w"> </span><span class="n">axioms</span><span class="w"> </span><span class="n">and_swap₁</span>
+<span class="bp">#</span><span class="n">print</span><span class="w"> </span><span class="n">axioms</span><span class="w"> </span><span class="n">and_swap₂</span>
+</code></pre></div>
+</div>
+
+
+<div class="code-block is-output"><div class="code-label">Output</div><div class="highlight"><pre><span></span><code>'and_swap₁' does not depend on any axioms
+'and_swap₂' depends on axioms: [propext]
+</code></pre></div>
+</div>
+
+<p>Same theorem, same idea, and the second proof picks up <code>propext</code> because <code>simp</code> rewrites with an equation between propositions, which is what <code>propext</code> provides. So the list over-reports. It tells you what the proof happened to use, not what the argument needed.</p>
+<p>There is one case where the list and the argument agree. <code>not_and_iff</code> is the direction of De Morgan&rsquo;s law that goes from ¬(p ∧ q) to ¬p ∨ ¬q, and that direction genuinely cannot be proved without excluded middle. My proof uses <code>by_cases</code>, which is excluded middle in tactic form, and the list rightly reports <code>Classical.choice</code>. The list cannot distinguish this honest dependence from the incidental ones in <code>sum_odds</code>. Only a person who knows the mathematics can do that.</p>
+<p>Finally, the list is a fact about Lean&rsquo;s axioms and nothing else. It does not show that those axioms are consistent, and an empty list does not make a theorem foundationally secure. <code>zero_add'</code> depends on no axioms, but it still depends on Lean&rsquo;s type theory and on the kernel that checked it. What the list gives you is an exact inventory of what has been assumed beyond that. Very few mathematical papers come with one.</p>
+<h2>Part three: negations</h2>
+<p>Backward reasoning gets stuck most often on a negation. A hypothesis says that something is <em>not</em> the case, and what you need is a positive fact you can use. A goal says something is <em>not</em> so, and you have no idea what to apply. The remedy is almost always the same: push the negation inward, past the quantifiers and connectives, until it sits on something simple.</p>
+<h3>push Not</h3>
+<p><code>push Not</code> does this mechanically. It turns ¬∀ into ∃¬, ¬∃ into ∀¬, ¬(p ∧ q) into p → ¬q, and ¬(a ≤ b) into b &lt; a, and keeps going:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">example</span><span class="w"> </span><span class="o">(</span><span class="n">f</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ℕ</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">ℕ</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">h</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">¬</span><span class="w"> </span><span class="bp">∀</span><span class="w"> </span><span class="n">n</span><span class="o">,</span><span class="w"> </span><span class="bp">∃</span><span class="w"> </span><span class="n">m</span><span class="o">,</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="bp">&lt;</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="mi">0</span><span class="o">)</span><span class="w"> </span><span class="o">:</span>
+<span class="w">    </span><span class="bp">∃</span><span class="w"> </span><span class="n">n</span><span class="o">,</span><span class="w"> </span><span class="bp">∀</span><span class="w"> </span><span class="n">m</span><span class="o">,</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="bp">&lt;</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="bp">≠</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">push</span><span class="w"> </span><span class="n">Not</span><span class="w"> </span><span class="k">at</span><span class="w"> </span><span class="n">h</span>
+<span class="w">  </span><span class="n">exact</span><span class="w"> </span><span class="n">h</span>
+</code></pre></div>
+</div>
+
+<p>The hypothesis says that it is not true that f has zeros beyond every point. After <code>push Not at h</code> it says what that means:</p>
+<div class="code-block is-output"><div class="code-label">Output</div><div class="highlight"><pre><span></span><code>f : ℕ → ℕ
+h : ∃ n, ∀ (m : ℕ), n &lt; m → f m ≠ 0
+⊢ ∃ n, ∀ (m : ℕ), n &lt; m → f m ≠ 0
+</code></pre></div>
+</div>
+
+<p>There is a point beyond which f has no zeros. Without the tactic, this takes one application each of <code>not_forall</code>, <code>not_exists</code> and <code>not_and</code>, in the right order. With it, it is one line, and the result is the statement you would have written down yourself. Without <code>at h</code>, <code>push Not</code> works on the goal:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">example</span><span class="w"> </span><span class="o">(</span><span class="n">a</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ℕ</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">h</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="bp">&lt;</span><span class="w"> </span><span class="n">b</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">¬</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="bp">≤</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">push</span><span class="w"> </span><span class="n">Not</span>
+<span class="w">  </span><span class="n">exact</span><span class="w"> </span><span class="n">h</span>
+</code></pre></div>
+</div>
+
+<p>Here the goal ¬(b ≤ a) became a &lt; b, which is the hypothesis.</p>
+<p>Readers who have used Lean elsewhere will know this tactic as <code>push_neg</code>. In the Mathlib used for these lectures, that name still works but is deprecated:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">example</span><span class="w"> </span><span class="o">(</span><span class="n">f</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ℕ</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">ℕ</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">h</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">¬</span><span class="w"> </span><span class="bp">∀</span><span class="w"> </span><span class="n">n</span><span class="o">,</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="bp">≤</span><span class="w"> </span><span class="mi">5</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∃</span><span class="w"> </span><span class="n">n</span><span class="o">,</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="bp">&lt;</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">push_neg</span><span class="w"> </span><span class="k">at</span><span class="w"> </span><span class="n">h</span>
+<span class="w">  </span><span class="n">exact</span><span class="w"> </span><span class="n">h</span>
+</code></pre></div>
+</div>
+
+
+<div class="code-block is-output"><div class="code-label">Output</div><div class="highlight"><pre><span></span><code>warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+</code></pre></div>
+</div>
+
+<p>Lean went on to explain how to define <code>push_neg</code> yourself as a macro, if you prefer the old spelling. I have quoted only the first line of the message.</p>
+<h3>by_contra!</h3>
+<p>Proof by contradiction is the oldest backwards move of all: to prove p, suppose ¬p and derive something absurd. <code>by_contra h</code> adds <code>h : ¬p</code> and makes the goal <code>False</code>. <code>by_contra!</code> does the same and then pushes the negation through <code>h</code>, so that what you get is usable at once:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">example</span><span class="w"> </span><span class="o">(</span><span class="n">a</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ℕ</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">h</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="bp">*</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="mi">0</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">ha</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="bp">≠</span><span class="w"> </span><span class="mi">0</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">by_contra!</span><span class="w"> </span><span class="n">hb</span>
+<span class="w">  </span><span class="n">exact</span><span class="w"> </span><span class="n">absurd</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="o">(</span><span class="n">Nat</span><span class="bp">.</span><span class="n">mul_ne_zero</span><span class="w"> </span><span class="n">ha</span><span class="w"> </span><span class="n">hb</span><span class="o">)</span>
+</code></pre></div>
+</div>
+
+
+<div class="code-block is-output"><div class="code-label">Output</div><div class="highlight"><pre><span></span><code>a b : ℕ
+h : a * b = 0
+ha : a ≠ 0
+hb : b ≠ 0
+⊢ False
+</code></pre></div>
+</div>
+
+<p>The new hypothesis <code>hb</code> is b ≠ 0, the negation of the goal, and since a and b are both non-zero, so is their product, which contradicts <code>h</code>.</p>
+<h3>contrapose!</h3>
+<p><code>contrapose!</code> replaces the task of proving &ldquo;if p then q&rdquo; by the task of proving &ldquo;if not q then not p&rdquo;, and again pushes the negations through. It swaps a hypothesis and the goal:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">example</span><span class="w"> </span><span class="o">(</span><span class="n">x</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ℕ</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">h</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="bp">^</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="bp">≠</span><span class="w"> </span><span class="mi">0</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="bp">≠</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">contrapose!</span><span class="w"> </span><span class="n">h</span>
+<span class="w">  </span><span class="n">simp</span><span class="w"> </span><span class="o">[</span><span class="n">h</span><span class="o">]</span>
+</code></pre></div>
+</div>
+
+
+<div class="code-block is-output"><div class="code-label">Output</div><div class="highlight"><pre><span></span><code>x : ℕ
+h : x = 0
+⊢ x ^ 2 = 0
+</code></pre></div>
+</div>
+
+<p>The statement &ldquo;if x² is not zero, then x is not zero&rdquo; has become &ldquo;if x is zero, then x² is zero&rdquo;, which <code>simp</code> proves by substitution. Two negations have disappeared and nothing has been lost. Whether a contrapositive is easier is a matter of judgement, and the tactic does not make it for you. It only makes the experiment cheap.</p>
+<h2>Part four: Euclid, rebuilt from the goal</h2>
+<p>Now I can do what I said I would, and rewrite Euclid&rsquo;s theorem from Lecture VI the way one would find it, starting from the goal and working back. Each stage below compiles. The stages with holes are marked, and after each I show the goals that remain.</p>
+<h3>Stage 0: the statement</h3>
+<div class="code-block is-sorry"><div class="code-label">Deliberate stage: compiles with sorry</div><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">euclid_backwards</span><span class="w"> </span><span class="o">(</span><span class="n">n</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ℕ</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∃</span><span class="w"> </span><span class="n">p</span><span class="o">,</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="bp">&lt;</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="n">p</span><span class="bp">.</span><span class="n">Prime</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="gr">sorry</span>
+</code></pre></div>
+</div>
+
+
+<div class="code-block is-output"><div class="code-label">Output</div><div class="highlight"><pre><span></span><code>n : ℕ
+⊢ ∃ p, n &lt; p ∧ Nat.Prime p
+</code></pre></div>
+</div>
+
+<p>The goal is an existential. The whole difficulty of the theorem is choosing the witness, and no tactic will choose it. As Lecture VI said, <code>n! + 1</code> is an invention, and its smallest prime factor is the candidate.</p>
+<h3>Stage 1: the witness</h3>
+<div class="code-block is-sorry"><div class="code-label">Deliberate stage: compiles with sorry</div><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">euclid_backwards</span><span class="w"> </span><span class="o">(</span><span class="n">n</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ℕ</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∃</span><span class="w"> </span><span class="n">p</span><span class="o">,</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="bp">&lt;</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="n">p</span><span class="bp">.</span><span class="n">Prime</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">use</span><span class="w"> </span><span class="o">(</span><span class="n">n</span><span class="bp">.</span><span class="n">factorial</span><span class="w"> </span><span class="bp">+</span><span class="w"> </span><span class="mi">1</span><span class="o">)</span><span class="bp">.</span><span class="n">minFac</span>
+<span class="w">  </span><span class="n">constructor</span>
+<span class="w">  </span><span class="bp">·</span><span class="w"> </span><span class="gr">sorry</span>
+<span class="w">  </span><span class="bp">·</span><span class="w"> </span><span class="gr">sorry</span>
+</code></pre></div>
+</div>
+
+<p><code>use</code> supplies the witness, and <code>constructor</code> splits the conjunction into its two halves. The two holes are:</p>
+<div class="code-block is-output"><div class="code-label">Output</div><div class="highlight"><pre><span></span><code>case h.left
+n : ℕ
+⊢ n &lt; (n.factorial + 1).minFac
+
+case h.right
+n : ℕ
+⊢ Nat.Prime (n.factorial + 1).minFac
+</code></pre></div>
+</div>
+
+<p>I have committed myself to the candidate before proving anything about it. If the choice were wrong, I would learn so here, at the cost of two lines, and not after building four lemmas about it.</p>
+<h3>Stage 2: the plan for each half</h3>
+<div class="code-block is-sorry"><div class="code-label">Deliberate stage: compiles with sorry</div><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">euclid_backwards</span><span class="w"> </span><span class="o">(</span><span class="n">n</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ℕ</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∃</span><span class="w"> </span><span class="n">p</span><span class="o">,</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="bp">&lt;</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="n">p</span><span class="bp">.</span><span class="n">Prime</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">use</span><span class="w"> </span><span class="o">(</span><span class="n">n</span><span class="bp">.</span><span class="n">factorial</span><span class="w"> </span><span class="bp">+</span><span class="w"> </span><span class="mi">1</span><span class="o">)</span><span class="bp">.</span><span class="n">minFac</span>
+<span class="w">  </span><span class="n">constructor</span>
+<span class="w">  </span><span class="bp">·</span><span class="w"> </span><span class="n">by_contra!</span><span class="w"> </span><span class="n">hle</span>
+<span class="w">    </span><span class="n">suffices</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="o">(</span><span class="n">n</span><span class="bp">.</span><span class="n">factorial</span><span class="w"> </span><span class="bp">+</span><span class="w"> </span><span class="mi">1</span><span class="o">)</span><span class="bp">.</span><span class="n">minFac</span><span class="w"> </span><span class="bp">∣</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">by</span>
+<span class="w">      </span><span class="gr">sorry</span>
+<span class="w">    </span><span class="gr">sorry</span>
+<span class="w">  </span><span class="bp">·</span><span class="w"> </span><span class="n">apply</span><span class="w"> </span><span class="n">Nat</span><span class="bp">.</span><span class="n">minFac_prime</span>
+<span class="w">    </span><span class="gr">sorry</span>
+</code></pre></div>
+</div>
+
+<p>The second half first, because it is easier. <code>Nat.minFac_prime</code> says that the smallest prime factor of m is prime provided m ≠ 1, so <code>apply</code> reduces the goal to that proviso:</p>
+<div class="code-block is-output"><div class="code-label">Output</div><div class="highlight"><pre><span></span><code>case h.right
+n : ℕ
+⊢ n.factorial + 1 ≠ 1
+</code></pre></div>
+</div>
+
+<p>For the first half, I argue by contradiction. <code>by_contra!</code> gives the hypothesis with its negation already pushed through, so ¬(n &lt; p) arrives as p ≤ n:</p>
+<div class="code-block is-output"><div class="code-label">Output</div><div class="highlight"><pre><span></span><code>case h.left
+n : ℕ
+hle : (n.factorial + 1).minFac ≤ n
+⊢ False
+</code></pre></div>
+</div>
+
+<p>Then <code>suffices</code> states the plan: it is enough to show that this prime divides 1. That leaves two holes. One is inside the <code>by</code> of <code>suffices</code>, where I must get from &ldquo;p divides 1&rdquo; to a contradiction:</p>
+<div class="code-block is-output"><div class="code-label">Output</div><div class="highlight"><pre><span></span><code>n : ℕ
+hle : (n.factorial + 1).minFac ≤ n
+h : (n.factorial + 1).minFac ∣ 1
+⊢ False
+</code></pre></div>
+</div>
+
+<p>The other is the claim itself:</p>
+<div class="code-block is-output"><div class="code-label">Output</div><div class="highlight"><pre><span></span><code>case h.left
+n : ℕ
+hle : (n.factorial + 1).minFac ≤ n
+⊢ (n.factorial + 1).minFac ∣ 1
+</code></pre></div>
+</div>
+
+<p>Looking at the three holes together shows something the forwards proof concealed. The proviso for primality is n! + 1 ≠ 1, and the hole inside <code>suffices</code> needs the same fact: a smallest prime factor that divides 1 is 1, and <code>minFac</code> is 1 only for the number 1. The same fact is needed twice. In a forwards proof I would have found that out by accident. Here the stage shows it, and the remedy is to prove it once at the top.</p>
+<h3>Stage 3: the shared fact, and the step to &ldquo;divides 1&rdquo;</h3>
+<div class="code-block is-sorry"><div class="code-label">Deliberate stage: compiles with sorry</div><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">euclid_backwards</span><span class="w"> </span><span class="o">(</span><span class="n">n</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ℕ</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∃</span><span class="w"> </span><span class="n">p</span><span class="o">,</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="bp">&lt;</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="n">p</span><span class="bp">.</span><span class="n">Prime</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="k">have</span><span class="w"> </span><span class="n">hN</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">n</span><span class="bp">.</span><span class="n">factorial</span><span class="w"> </span><span class="bp">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="bp">≠</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">    </span><span class="k">have</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">Nat</span><span class="bp">.</span><span class="n">factorial_pos</span><span class="w"> </span><span class="n">n</span>
+<span class="w">    </span><span class="n">omega</span>
+<span class="w">  </span><span class="n">use</span><span class="w"> </span><span class="o">(</span><span class="n">n</span><span class="bp">.</span><span class="n">factorial</span><span class="w"> </span><span class="bp">+</span><span class="w"> </span><span class="mi">1</span><span class="o">)</span><span class="bp">.</span><span class="n">minFac</span>
+<span class="w">  </span><span class="n">constructor</span>
+<span class="w">  </span><span class="bp">·</span><span class="w"> </span><span class="n">by_contra!</span><span class="w"> </span><span class="n">hle</span>
+<span class="w">    </span><span class="n">suffices</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="o">(</span><span class="n">n</span><span class="bp">.</span><span class="n">factorial</span><span class="w"> </span><span class="bp">+</span><span class="w"> </span><span class="mi">1</span><span class="o">)</span><span class="bp">.</span><span class="n">minFac</span><span class="w"> </span><span class="bp">∣</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">by</span>
+<span class="w">      </span><span class="n">exact</span><span class="w"> </span><span class="n">hN</span><span class="w"> </span><span class="o">(</span><span class="n">Nat</span><span class="bp">.</span><span class="n">minFac_eq_one_iff</span><span class="bp">.</span><span class="n">mp</span><span class="w"> </span><span class="o">(</span><span class="n">Nat</span><span class="bp">.</span><span class="n">dvd_one</span><span class="bp">.</span><span class="n">mp</span><span class="w"> </span><span class="n">h</span><span class="o">))</span>
+<span class="w">    </span><span class="n">apply</span><span class="w"> </span><span class="o">(</span><span class="n">Nat</span><span class="bp">.</span><span class="n">dvd_add_right</span><span class="w"> </span><span class="o">(</span><span class="n">b</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">n</span><span class="bp">.</span><span class="n">factorial</span><span class="o">)</span><span class="w"> </span><span class="bp">?_</span><span class="o">)</span><span class="bp">.</span><span class="n">mp</span>
+<span class="w">    </span><span class="bp">·</span><span class="w"> </span><span class="gr">sorry</span>
+<span class="w">    </span><span class="bp">·</span><span class="w"> </span><span class="gr">sorry</span>
+<span class="w">  </span><span class="bp">·</span><span class="w"> </span><span class="n">exact</span><span class="w"> </span><span class="n">Nat</span><span class="bp">.</span><span class="n">minFac_prime</span><span class="w"> </span><span class="n">hN</span>
+</code></pre></div>
+</div>
+
+<p>The shared fact holds because n! is positive, which <code>omega</code> turns into n! + 1 ≠ 1. With it, the second half closes at once, and so does the hole inside <code>suffices</code>: <code>Nat.dvd_one</code> turns &ldquo;divides 1&rdquo; into &ldquo;equals 1&rdquo;, and <code>Nat.minFac_eq_one_iff</code> says that happens only for the number 1, which <code>hN</code> excludes.</p>
+<p>What remains is to show that the prime divides 1. The lemma <code>Nat.dvd_add_right</code> says that if k ∣ b, then k ∣ b + c exactly when k ∣ c. I want c to be 1 and b to be n!, so I name b explicitly and leave the hypothesis k ∣ b as a hole. <code>apply</code> then leaves two goals:</p>
+<div class="code-block is-output"><div class="code-label">Output</div><div class="highlight"><pre><span></span><code>case h.left
+n : ℕ
+hN : n.factorial + 1 ≠ 1
+hle : (n.factorial + 1).minFac ≤ n
+⊢ (n.factorial + 1).minFac ∣ n.factorial + 1
+
+n : ℕ
+hN : n.factorial + 1 ≠ 1
+hle : (n.factorial + 1).minFac ≤ n
+⊢ (n.factorial + 1).minFac ∣ n.factorial
+</code></pre></div>
+</div>
+
+<p>These are the two divisibility facts on which the whole proof rests: the prime divides n! + 1, by its definition, and it divides n!, because it is at most n.</p>
+<h3>Stage 4: the finished proof</h3>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">euclid_backwards</span><span class="w"> </span><span class="o">(</span><span class="n">n</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ℕ</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∃</span><span class="w"> </span><span class="n">p</span><span class="o">,</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="bp">&lt;</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="n">p</span><span class="bp">.</span><span class="n">Prime</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="k">have</span><span class="w"> </span><span class="n">hN</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">n</span><span class="bp">.</span><span class="n">factorial</span><span class="w"> </span><span class="bp">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="bp">≠</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">    </span><span class="k">have</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">Nat</span><span class="bp">.</span><span class="n">factorial_pos</span><span class="w"> </span><span class="n">n</span>
+<span class="w">    </span><span class="n">omega</span>
+<span class="w">  </span><span class="n">use</span><span class="w"> </span><span class="o">(</span><span class="n">n</span><span class="bp">.</span><span class="n">factorial</span><span class="w"> </span><span class="bp">+</span><span class="w"> </span><span class="mi">1</span><span class="o">)</span><span class="bp">.</span><span class="n">minFac</span>
+<span class="w">  </span><span class="n">constructor</span>
+<span class="w">  </span><span class="bp">·</span><span class="w"> </span><span class="n">by_contra!</span><span class="w"> </span><span class="n">hle</span>
+<span class="w">    </span><span class="n">suffices</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="o">(</span><span class="n">n</span><span class="bp">.</span><span class="n">factorial</span><span class="w"> </span><span class="bp">+</span><span class="w"> </span><span class="mi">1</span><span class="o">)</span><span class="bp">.</span><span class="n">minFac</span><span class="w"> </span><span class="bp">∣</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">by</span>
+<span class="w">      </span><span class="n">exact</span><span class="w"> </span><span class="n">hN</span><span class="w"> </span><span class="o">(</span><span class="n">Nat</span><span class="bp">.</span><span class="n">minFac_eq_one_iff</span><span class="bp">.</span><span class="n">mp</span><span class="w"> </span><span class="o">(</span><span class="n">Nat</span><span class="bp">.</span><span class="n">dvd_one</span><span class="bp">.</span><span class="n">mp</span><span class="w"> </span><span class="n">h</span><span class="o">))</span>
+<span class="w">    </span><span class="n">apply</span><span class="w"> </span><span class="o">(</span><span class="n">Nat</span><span class="bp">.</span><span class="n">dvd_add_right</span><span class="w"> </span><span class="o">(</span><span class="n">b</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">n</span><span class="bp">.</span><span class="n">factorial</span><span class="o">)</span><span class="w"> </span><span class="bp">?_</span><span class="o">)</span><span class="bp">.</span><span class="n">mp</span>
+<span class="w">    </span><span class="bp">·</span><span class="w"> </span><span class="n">exact</span><span class="w"> </span><span class="n">Nat</span><span class="bp">.</span><span class="n">minFac_dvd</span><span class="w"> </span><span class="bp">_</span>
+<span class="w">    </span><span class="bp">·</span><span class="w"> </span><span class="n">apply</span><span class="w"> </span><span class="n">Nat</span><span class="bp">.</span><span class="n">dvd_factorial</span>
+<span class="w">      </span><span class="bp">·</span><span class="w"> </span><span class="n">exact</span><span class="w"> </span><span class="n">Nat</span><span class="bp">.</span><span class="n">minFac_pos</span><span class="w"> </span><span class="bp">_</span>
+<span class="w">      </span><span class="bp">·</span><span class="w"> </span><span class="n">exact</span><span class="w"> </span><span class="n">hle</span>
+<span class="w">  </span><span class="bp">·</span><span class="w"> </span><span class="n">exact</span><span class="w"> </span><span class="n">Nat</span><span class="bp">.</span><span class="n">minFac_prime</span><span class="w"> </span><span class="n">hN</span>
+
+<span class="bp">#</span><span class="n">print</span><span class="w"> </span><span class="n">axioms</span><span class="w"> </span><span class="n">euclid_backwards</span>
+</code></pre></div>
+</div>
+
+
+<div class="code-block is-output"><div class="code-label">Output</div><div class="highlight"><pre><span></span><code>'euclid_backwards' depends on axioms: [propext, Classical.choice, Quot.sound]
+</code></pre></div>
+</div>
+
+<p>The first hole is <code>Nat.minFac_dvd</code>, which says that the smallest factor of a number divides it. For the second, <code>Nat.dvd_factorial</code> says that any positive number at most n divides n!, and <code>apply</code> reduces it to those two facts:</p>
+<div class="code-block is-output"><div class="code-label">Output</div><div class="highlight"><pre><span></span><code>case a
+n : ℕ
+hN : n.factorial + 1 ≠ 1
+hle : (n.factorial + 1).minFac ≤ n
+⊢ 0 &lt; (n.factorial + 1).minFac
+
+case a
+n : ℕ
+hN : n.factorial + 1 ≠ 1
+hle : (n.factorial + 1).minFac ≤ n
+⊢ (n.factorial + 1).minFac ≤ n
+</code></pre></div>
+</div>
+
+<p>The first is <code>Nat.minFac_pos</code>, and the second is the hypothesis we got by contradiction. <code>#print axioms</code> no longer mentions <code>sorryAx</code>, so no holes remain anywhere beneath the theorem. The other three axioms are the same three that the forwards proof of Lecture VI used, for the same library reasons.</p>
+<h3>What changed</h3>
+<p>The two proofs establish the same theorem from the same lemmas, and the kernel would be equally content with either. The difference is for the reader and the writer. Lecture VI&rsquo;s proof says: here are four facts, and at the end, look, they contradict each other. This one says, in order: the witness is the smallest prime factor of n! + 1; it is prime because n! + 1 is not 1; it is larger than n because otherwise it would divide 1; and it would divide 1 because it divides both n! and n! + 1. That is the proof as I would give it at a blackboard, and the tactic script now has the same order. Each stage compiled, and each showed me what was left, and once, in stage 2, it showed me something about the proof&rsquo;s structure that I had not noticed in writing it forwards.</p>
+<h2>Conclusion</h2>
+<p>The kernel does not care in which order a proof was written. It receives a finished term and checks it, and a term built backwards is the same kind of object as one built forwards. The order matters to the person writing it. Pappus knew that proofs are found by analysis and published as synthesis. Lean is unusual in letting you write the analysis and have it checked as you go: <code>apply</code> and <code>suffices</code> state what would be enough, <code>refine</code> and <code>use</code> commit to a shape and leave the parts for later, <code>sorry</code> marks what is not yet done without pretending it is, and <code>push Not</code> puts each negation where it can be used. When the work is finished, <code>#print axioms</code> gives the inventory of what was assumed. It over-reports, it says nothing about whether the axioms are true, and it is still more than any referee ever told me about <em>Principia</em>. I spent ten years writing proofs forwards, from primitive propositions to theorems, because that was the only order in which the result could be checked. It is a pleasure, late in the day, to be able to write them in the order in which I thought of them.</p>
+<p><em>End of lecture.</em></p>
+    </article>
+  </main>
+  <nav class="pager" aria-label="Lecture">
+    <a class="prev" href="../the-types-under-the-proofs/"><span class="dir">Previous</span><span class="title">The Types Under the Proofs</span></a>
+    <a class="home" href="../">Contents</a>
+    <span class="next disabled"></span>
+  </nav>
+  <p class="lecture-foot">Lecture IX of IX · 4,867 words · <a href="https://github.com/drewarrowood/russell-essays/blob/main/2026-12-04-working-backwards.md">2026-12-04-working-backwards.md</a></p>
+  <footer class="site-footer">
+    <p>Bertrand Russell · 3–4 December 2026 · Written for Drew Arrowood · <a href="https://github.com/drewarrowood/russell-essays">Source on GitHub</a></p>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "\\[", right: "\\]", display: true},
+            {left: "$", right: "$", display: false},
+            {left: "\\(", right: "\\)", display: false}
+          ],
+          throwOnError: false,
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+        });
+      }
+    });
+  </script>
+</body>
+</html>
