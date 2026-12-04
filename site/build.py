@@ -306,6 +306,7 @@ def build_index(lectures) -> str:
           <p class="meta">{lec['words']:,} words</p>
         </div>
       </a>
+      <p class="meta slides-link"><a href="slides/{i+1:02d}-{lec['slug']}/">Slides for this lecture</a></p>
     </li>"""
         )
     body = f"""{site_bar("./")}
@@ -345,7 +346,7 @@ def build_lecture(lectures, i: int) -> str:
     </article>
   </main>
   {pager(lectures, i)}
-  <p class="lecture-foot">{n} \u00b7 {lec['words']:,} words \u00b7 <a href="{REPO_BLOB}/{lec['file']}">{esc(lec['file'])}</a></p>
+  <p class="lecture-foot">{n} \u00b7 {lec['words']:,} words \u00b7 <a href="../slides/{i+1:02d}-{lec['slug']}/">Slides</a> \u00b7 <a href="{REPO_BLOB}/{lec['file']}">{esc(lec['file'])}</a></p>
   {site_footer()}
 """
     return page_shell(
@@ -403,6 +404,11 @@ def main() -> None:
         d.mkdir()
         (d / "index.html").write_text(build_lecture(lectures, i), encoding="utf-8")
         print(f"wrote {lec['slug']} ({lec['words']} words, title={lec['title']})")
+    SLIDES_SRC = Path("/workspace/russell-essays-slides")
+    if SLIDES_SRC.exists():
+        for sub in SLIDES_SRC.iterdir():
+            if sub.is_dir() and (sub.name == "assets" or sub.name[:2].isdigit()):
+                shutil.copytree(sub, DOCS / "slides" / sub.name)
     print(f"built {len(lectures)} lectures into {DOCS}")
 
 

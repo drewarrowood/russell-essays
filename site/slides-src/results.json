@@ -1,0 +1,75 @@
+[
+ {
+  "path": "/workspace/russell-essays-slides/01-barbara-in-the-machine/index.html",
+  "slides": 18,
+  "code": 5,
+  "diagrams": [
+   "Square of opposition",
+   "Barbara as nested sets",
+   "Darapti countermodel",
+   "Two forms of Barbara (membership vs inclusion)"
+  ]
+ },
+ {
+  "path": "/workspace/russell-essays-slides/02-two-values-and-a-universe/index.html",
+  "slides": 18,
+  "code": 7,
+  "diagrams": [
+   "Bool vs Prop, with the decide bridge",
+   "Case-split tree for not_and_eq",
+   "Frege\u2019s judgement stroke \u2192 \u22a2 \u2192 kernel acceptance"
+  ]
+ },
+ {
+  "path": "/workspace/russell-essays-slides/03-the-logic-inside-the-logic/index.html",
+  "slides": 22,
+  "code": 12,
+  "diagrams": [
+   "Deep embedding: FOL as data inside Lean",
+   "De Bruijn indices and variable capture",
+   "Henkin completeness pipeline"
+  ]
+ },
+ {
+  "path": "/workspace/russell-essays-slides/04-possible-worlds-on-a-finite-machine/index.html",
+  "slides": 16,
+  "code": 4,
+  "diagrams": [
+   "Kripke possible-worlds frame",
+   "Correspondence: T, 4, B, 5 and frame conditions",
+   "Filtration and the finite model property"
+  ]
+ },
+ {
+  "path": "/workspace/russell-essays-slides/05-what-lean-cannot-do/index.html",
+  "slides": 12,
+  "code": 0,
+  "diagrams": [
+   "Trust stack: rules, axioms, kernel, compiler, checkers",
+   "Intention \u2192 statement \u2192 proof \u2192 kernel",
+   "G\u00f6del ladder of consistency statements"
+  ]
+ },
+ {
+  "path": "/workspace/russell-essays-slides/06-two-ways-to-look-for-a-proof/index.html",
+  "slides": 27,
+  "code": 18,
+  "diagrams": [
+   "Proof-search tree: machine vs person",
+   "Spectrum of search methods",
+   "Odd numbers as square gnomons"
+  ]
+ },
+ {
+  "path": "/workspace/russell-essays-slides/07-the-types-under-the-proofs/index.html",
+  "slides": 41,
+  "code": 29,
+  "diagrams": [
+   "Universe hierarchy Prop : Type : Type 1 \u2026",
+   "Nat.rec recursor with its motive",
+   "Large elimination: Or cannot map to Bool",
+   "Curry\u2013Howard correspondence table",
+   "Timeline of type theory, 1903 \u2192 Lean 4"
+  ]
+ }
+]
