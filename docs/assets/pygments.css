@@ -1,11 +1,6 @@
 pre { line-height: 125%; }
-td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
-span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
-td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
-span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
-.highlight .hll { background-color: #ffffcc }
 .highlight { background: #ffffff; color: #111 }
-.highlight .c { color: #1D6B2F; font-style: italic } /* Comment */
+.highlight .c { color: #1D6B2F } /* Comment */
 .highlight .err { color: #B3141C; font-weight: bold } /* Error */
 .highlight .esc { color: #111 } /* Escape */
 .highlight .g { color: #111 } /* Generic */
@@ -15,12 +10,12 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 .highlight .o { color: #111 } /* Operator */
 .highlight .x { color: #111 } /* Other */
 .highlight .p { color: #111 } /* Punctuation */
-.highlight .ch { color: #1D6B2F; font-style: italic } /* Comment.Hashbang */
-.highlight .cm { color: #1D6B2F; font-style: italic } /* Comment.Multiline */
-.highlight .cp { color: #1D6B2F; font-style: italic } /* Comment.Preproc */
-.highlight .cpf { color: #1D6B2F; font-style: italic } /* Comment.PreprocFile */
-.highlight .c1 { color: #1D6B2F; font-style: italic } /* Comment.Single */
-.highlight .cs { color: #1D6B2F; font-style: italic } /* Comment.Special */
+.highlight .ch { color: #1D6B2F } /* Comment.Hashbang */
+.highlight .cm { color: #1D6B2F } /* Comment.Multiline */
+.highlight .cp { color: #1D6B2F } /* Comment.Preproc */
+.highlight .cpf { color: #1D6B2F } /* Comment.PreprocFile */
+.highlight .c1 { color: #1D6B2F } /* Comment.Single */
+.highlight .cs { color: #1D6B2F } /* Comment.Special */
 .highlight .gd { color: #111 } /* Generic.Deleted */
 .highlight .ge { color: #111 } /* Generic.Emph */
 .highlight .ges { color: #111 } /* Generic.EmphStrong */

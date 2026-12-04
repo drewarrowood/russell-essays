@@ -66,7 +66,8 @@ def hl(code):
         elif kind == 'sym': out.append(f'<span class="tk-sym">{e}</span>')
         elif kind == 'id':
             # exact? / apply? : keep the ? with the tactic
-            if t in KW: out.append(f'<span class="tk-kw">{e}</span>')
+            if t == 'sorry': out.append(f'<span class="tk-err">{e}</span>')
+            elif t in KW: out.append(f'<span class="tk-kw">{e}</span>')
             elif t in TAC: out.append(f'<span class="tk-tac">{e}</span>')
             elif t in SORT: out.append(f'<span class="tk-sort">{e}</span>')
             elif t in ('ℕ', 'ℤ', 'ℝ') or (t[0].isupper() and t[0].isascii()): out.append(f'<span class="tk-ty">{e}</span>')

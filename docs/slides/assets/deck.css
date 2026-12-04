@@ -27,7 +27,7 @@ h2{font-size:44px;line-height:1.1;color:var(--ink)}
 h2 .num{color:var(--gold);font-weight:500;margin-right:.35em}
 .kicker{font-size:20px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
 .caption{font-size:25px;line-height:1.32;color:var(--muted);margin:10px 0 18px;font-style:italic;max-width:1120px}
-.caption code,.claims code,.quote code,li code,p code{font-family:var(--mono);font-style:normal;font-size:.82em;color:var(--teal);background:rgba(255,255,255,.04);padding:0 .18em;border-radius:3px}
+.caption code,.claims code,.quote code,li code,p code{font-family:var(--mono);font-style:normal;font-size:.82em;color:#111111;background:#ffffff;padding:0 .18em;border-radius:3px}
 /* title slide */
 .slide.title{display:none;padding:0}
 .slide.title.active{display:flex;flex-direction:row}
@@ -51,29 +51,25 @@ h2 .num{color:var(--gold);font-weight:500;margin-right:.35em}
 .quote p{margin:0 0 18px}
 .closing h2{color:var(--gold)}
 /* code */
-.codewrap{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 26px;overflow:hidden;position:relative}
-.codewrap .tag{position:absolute;top:8px;right:14px;font:600 13px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
-.codewrap.fails{border-color:#7a4a44}
-.codewrap.fails .tag{color:var(--rose)}
-pre.lean{margin:0;font-family:var(--mono);line-height:1.38;color:#dfe3ea;white-space:pre;tab-size:2}
-pre.out{margin:0;font-family:var(--mono);line-height:1.38;color:#c9cfd9;white-space:pre}
-.outwrap{margin-top:12px;background:#10141a;border:1px dashed var(--line);border-radius:10px;padding:12px 26px;position:relative}
-.outwrap .tag,.errwrap .tag{font:600 13px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:4px}
-.errwrap{margin-top:12px;background:#2a1b1b;border:1px solid #7a4a44;border-radius:10px;padding:12px 26px}
-.errwrap .tag{color:var(--rose)}
-.errwrap pre{margin:0;font-family:var(--mono);color:#f2c3b8;white-space:pre-wrap;line-height:1.35}
-.errwrap .note{font-size:19px;color:var(--muted);font-style:italic;margin-top:4px}
+.codewrap{background:#ffffff;border:1px solid #111111;border-radius:10px;padding:18px 26px;overflow:hidden;position:relative}
+.codewrap .tag{position:absolute;top:8px;right:14px;font:600 13px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#111111}
+.codewrap.fails{background:#ffffff;border:1px solid #111111;border-left:6px solid #b3141c}
+.codewrap.fails .tag{color:#b3141c}
+pre.lean{margin:0;font-family:var(--mono);line-height:1.42;color:#111111;white-space:pre;tab-size:2;font-variant-ligatures:none}
+pre.out{margin:0;font-family:var(--mono);line-height:1.42;color:#111111;white-space:pre}
+.outwrap{margin-top:12px;background:#ffffff;border:1px solid #111111;border-radius:10px;padding:12px 26px;position:relative}
+.outwrap .tag,.errwrap .tag{font:600 13px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#111111;display:block;margin-bottom:4px}
+.errwrap{margin-top:12px;background:#ffffff;border:1px solid #111111;border-left:6px solid #b3141c;border-radius:10px;padding:12px 26px}
+.errwrap .tag{color:#b3141c}
+.errwrap pre{margin:0;font-family:var(--mono);color:#b3141c;font-weight:600;white-space:pre-wrap;line-height:1.38}
+.errwrap .note{font-size:19px;color:#111111;font-style:italic;margin-top:4px}
 /* token colours */
-.tk-kw{color:#e2b764;font-weight:600}
-.tk-tac{color:#7fc4b4}
-.tk-sort{color:#e39a86;font-weight:600}
-.tk-ty{color:#97b6e6}
-.tk-ctor{color:#c8a6e8}
-.tk-num{color:#f0a678}
-.tk-str{color:#b7d48c}
-.tk-com{color:#7d8798;font-style:italic}
-.tk-sym{color:#e7c9a0}
-.tk-attr{color:#e39a86}
+.tk-kw{color:#1a4fb4}
+.tk-tac{color:#111111;font-weight:700}
+.tk-sort,.tk-ty,.tk-ctor,.tk-num,.tk-str,.tk-sym,.tk-attr{color:#111111}
+.tk-com{color:#1d6b2f}
+.tk-err{color:#b3141c;font-weight:700}
+.outwrap .tk-kw,.outwrap .tk-tac,.outwrap .tk-com{color:#111111;font-weight:400;font-style:normal}
 /* diagrams */
 .diagram{flex:1 1 auto;min-height:0;display:flex;justify-content:center;align-items:center;margin:4px 0 6px}
 .diagram svg{display:block;width:100%;height:100%;max-width:1128px}

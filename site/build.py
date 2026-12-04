@@ -58,7 +58,7 @@ class LectureStyle(Style):
     styles = {
         Token: "#111111",
         Keyword: "#1a4fb4",
-        Comment: "italic #1d6b2f",
+        Comment: "#1d6b2f",
         Generic.Error: "bold #b3141c",
         Error: "bold #b3141c",
         Name.Function: "bold #111111",
@@ -605,7 +605,7 @@ def main() -> None:
         shutil.rmtree(DOCS)
     ASSETS.mkdir(parents=True)
     shutil.copyfile(STYLE_SRC, ASSETS / "style.css")
-    (ASSETS / "pygments.css").write_text(FORMATTER.get_style_defs(".highlight"), encoding="utf-8")
+    (ASSETS / "pygments.css").write_text("\n".join(l for l in FORMATTER.get_style_defs(".highlight").splitlines() if "linenos" not in l and ".hll" not in l), encoding="utf-8")
     (DOCS / ".nojekyll").write_text("", encoding="utf-8")
     references = []
     for spec in REFERENCES:

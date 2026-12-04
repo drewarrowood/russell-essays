@@ -18,7 +18,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={'width': 1280, 'height': 720})
     allp = 0
     for r in R:
-        url = 'file://' + r['path']
+        url = 'file:///workspace/russell-essays/docs/slides/' + pathlib.Path(r['path']).parent.name + '/index.html'
         pg.goto(url + '#1'); pg.wait_for_selector('html.fitted'); pg.wait_for_timeout(200)
         fonts = pg.evaluate('''() => [document.fonts.check('30px "EB Garamond"'), document.fonts.check('20px "IBM Plex Mono"')]''')
         name = pathlib.Path(r['path']).parent.name
