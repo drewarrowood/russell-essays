@@ -1,5 +1,6 @@
 """Diagrams for lectures 1-4. Inline SVG, palette matches deck.css."""
-INK='#efe6d2'; MUT='#a7aebb'; DIM='#6f7888'; GOLD='#d6b26e'; TEAL='#7fc4b4'; ROSE='#e39a86'; BLUE='#97b6e6'; LINE='#3a4454'; PANEL='#141921'; GREEN='#b7d48c'; VIO='#c8a6e8'
+# Light theme: four colours only on white
+INK='#111111'; MUT='#111111'; DIM='#111111'; GOLD='#111111'; TEAL='#1d6b2f'; ROSE='#b3141c'; BLUE='#1a4fb4'; LINE='#111111'; PANEL='#ffffff'; GREEN='#1d6b2f'; VIO='#1a4fb4'
 
 def defs(i, col=MUT):
     return f'''<defs><marker id="ah-{i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="{col}"/></marker>
@@ -34,7 +35,7 @@ def square_of_opposition():
         b+=T(x+dx,y+8,s,24,INK,'end' if x==x0 else 'start',style='italic')
     b+=T(550,y0-16,'contraries: not both true',22,BLUE)
     b+=T(550,y1+40,'subcontraries: not both false',22,TEAL)
-    b+=f'<rect x="470" y="{y0+100}" width="160" height="64" rx="8" fill="#1c222c"/>'
+    b+=f'<rect x="470" y="{y0+100}" width="160" height="64" rx="8" fill="#ffffff"/>'
     b+=T(550,y0+128,'contradictories',22,GOLD)
     b+=T(550,y0+154,'exactly one is true',20,MUT,style='italic')
     b+=T(x0-22,220,'subalternation',21,ROSE,'end')
@@ -45,9 +46,9 @@ def square_of_opposition():
 def barbara_sets():
     i='bar'
     b=''
-    b+=f'<ellipse cx="330" cy="225" rx="290" ry="200" fill="rgba(151,182,230,.10)" stroke="{BLUE}" stroke-width="3"/>'
-    b+=f'<ellipse cx="300" cy="245" rx="190" ry="135" fill="rgba(127,196,180,.12)" stroke="{TEAL}" stroke-width="3"/>'
-    b+=f'<ellipse cx="275" cy="262" rx="95" ry="68" fill="rgba(214,178,110,.18)" stroke="{GOLD}" stroke-width="3"/>'
+    b+=f'<ellipse cx="330" cy="225" rx="290" ry="200" fill="#ffffff" stroke="{BLUE}" stroke-width="3"/>'
+    b+=f'<ellipse cx="300" cy="245" rx="190" ry="135" fill="#ffffff" stroke="{TEAL}" stroke-width="3"/>'
+    b+=f'<ellipse cx="275" cy="262" rx="95" ry="68" fill="#ffffff" stroke="{GOLD}" stroke-width="3"/>'
     b+=T(330,62,'P',34,BLUE,weight=600)+T(300,140,'M',34,TEAL,weight=600)+T(275,272,'S',34,GOLD,weight=600)
     b+=f'<circle cx="300" cy="300" r="7" fill="{INK}"/>'+T(318,306,'x',22,INK,'start',style='italic')
     tx=700
@@ -63,17 +64,17 @@ def darapti_countermodel():
     i='dar'
     b=''
     b+=f'<rect x="20" y="20" width="510" height="410" rx="14" fill="{PANEL}" stroke="{LINE}"/>'
-    b+=f'<rect x="570" y="20" width="510" height="410" rx="14" fill="{PANEL}" stroke="#7a4a44"/>'
+    b+=f'<rect x="570" y="20" width="510" height="410" rx="14" fill="{PANEL}" stroke="#b3141c"/>'
     b+=T(275,60,'Aristotle: every term stands for something',22,GOLD)
-    b+=f'<circle cx="215" cy="210" r="95" fill="rgba(151,182,230,.10)" stroke="{BLUE}" stroke-width="3"/>'
-    b+=f'<circle cx="335" cy="210" r="95" fill="rgba(127,196,180,.10)" stroke="{TEAL}" stroke-width="3"/>'
-    b+=f'<circle cx="275" cy="225" r="34" fill="rgba(214,178,110,.25)" stroke="{GOLD}" stroke-width="3"/>'
+    b+=f'<circle cx="215" cy="210" r="95" fill="#ffffff" stroke="{BLUE}" stroke-width="3"/>'
+    b+=f'<circle cx="335" cy="210" r="95" fill="#ffffff" stroke="{TEAL}" stroke-width="3"/>'
+    b+=f'<circle cx="275" cy="225" r="34" fill="#ffffff" stroke="{GOLD}" stroke-width="3"/>'
     b+=T(160,135,'P',28,BLUE,weight=600)+T(392,135,'S',28,TEAL,weight=600)+T(275,195,'M',24,GOLD,weight=600)
     b+=f'<circle cx="275" cy="236" r="6" fill="{INK}"/>'
     b+=T(275,345,'Take a witness for M: it is P and it is S,',21,INK)+T(275,375,'so some S is P. Darapti proves.',21,INK)
     b+=T(825,60,'The modern reading: M may be empty',22,ROSE)
-    b+=f'<circle cx="725" cy="165" r="72" fill="rgba(151,182,230,.10)" stroke="{BLUE}" stroke-width="3"/>'
-    b+=f'<circle cx="925" cy="165" r="72" fill="rgba(127,196,180,.10)" stroke="{TEAL}" stroke-width="3"/>'
+    b+=f'<circle cx="725" cy="165" r="72" fill="#ffffff" stroke="{BLUE}" stroke-width="3"/>'
+    b+=f'<circle cx="925" cy="165" r="72" fill="#ffffff" stroke="{TEAL}" stroke-width="3"/>'
     b+=T(725,173,'round',22,BLUE,weight=600)+T(925,173,'square',22,TEAL,weight=600)
     b+=f'<circle cx="825" cy="282" r="30" fill="none" stroke="{GOLD}" stroke-width="3" stroke-dasharray="6 6"/>'+T(825,289,'M = ∅',19,GOLD)
     b+=T(825,346,'Every round square is round  ✓',20,INK)
@@ -87,21 +88,21 @@ def two_barbaras():
     b+=f'<rect x="20" y="20" width="510" height="400" rx="14" fill="{PANEL}" stroke="{LINE}"/>'
     b+=f'<rect x="570" y="20" width="510" height="400" rx="14" fill="{PANEL}" stroke="{LINE}"/>'
     b+=T(275,62,'“Socrates is a man, and therefore mortal”',22,INK,style='italic')
-    b+=f'<ellipse cx="275" cy="230" rx="200" ry="130" fill="rgba(151,182,230,.08)" stroke="{BLUE}" stroke-width="3"/>'
-    b+=f'<ellipse cx="260" cy="245" rx="110" ry="72" fill="rgba(127,196,180,.12)" stroke="{TEAL}" stroke-width="3"/>'
+    b+=f'<ellipse cx="275" cy="230" rx="200" ry="130" fill="#ffffff" stroke="{BLUE}" stroke-width="3"/>'
+    b+=f'<ellipse cx="260" cy="245" rx="110" ry="72" fill="#ffffff" stroke="{TEAL}" stroke-width="3"/>'
     b+=f'<circle cx="250" cy="255" r="8" fill="{GOLD}"/>'+T(250,290,'Socrates',20,GOLD)
     b+=T(275,122,'mortal',22,BLUE)+T(260,200,'man',22,TEAL)
     b+=T(275,395,'membership: a property applied to an individual',20,MUT,style='italic')
     b+=T(825,62,'“Greeks are men, and therefore mortal”',22,INK,style='italic')
-    b+=f'<ellipse cx="825" cy="230" rx="200" ry="130" fill="rgba(151,182,230,.08)" stroke="{BLUE}" stroke-width="3"/>'
-    b+=f'<ellipse cx="810" cy="245" rx="125" ry="82" fill="rgba(127,196,180,.12)" stroke="{TEAL}" stroke-width="3"/>'
-    b+=f'<ellipse cx="800" cy="260" rx="58" ry="38" fill="rgba(214,178,110,.2)" stroke="{GOLD}" stroke-width="3"/>'
+    b+=f'<ellipse cx="825" cy="230" rx="200" ry="130" fill="#ffffff" stroke="{BLUE}" stroke-width="3"/>'
+    b+=f'<ellipse cx="810" cy="245" rx="125" ry="82" fill="#ffffff" stroke="{TEAL}" stroke-width="3"/>'
+    b+=f'<ellipse cx="800" cy="260" rx="58" ry="38" fill="#ffffff" stroke="{GOLD}" stroke-width="3"/>'
     b+=T(825,122,'mortal',22,BLUE)+T(810,190,'men',22,TEAL)+T(800,268,'Greeks',20,GOLD)
     b+=T(825,395,'inclusion: one class contained in another',20,MUT,style='italic')
     return svg(1100,440,b,i)
 
 def title_l1():
-    b=f'<ellipse cx="170" cy="170" rx="150" ry="120" fill="none" stroke="{BLUE}" stroke-width="2.5"/><ellipse cx="160" cy="182" rx="95" ry="76" fill="none" stroke="{TEAL}" stroke-width="2.5"/><ellipse cx="152" cy="192" rx="44" ry="34" fill="rgba(214,178,110,.2)" stroke="{GOLD}" stroke-width="2.5"/>'
+    b=f'<ellipse cx="170" cy="170" rx="150" ry="120" fill="none" stroke="{BLUE}" stroke-width="2.5"/><ellipse cx="160" cy="182" rx="95" ry="76" fill="none" stroke="{TEAL}" stroke-width="2.5"/><ellipse cx="152" cy="192" rx="44" ry="34" fill="#ffffff" stroke="{GOLD}" stroke-width="2.5"/>'
     b+=T(170,330,'Every S is M · every M is P',18,MUT,style='italic')
     return f'<svg viewBox="0 0 340 350" xmlns="http://www.w3.org/2000/svg">{b}</svg>'
 
@@ -111,13 +112,13 @@ def bool_vs_prop():
     b=''
     b+=f'<rect x="20" y="30" width="420" height="390" rx="14" fill="{PANEL}" stroke="{BLUE}" stroke-width="2"/>'
     b+=T(230,72,'Bool : Type',30,BLUE,weight=600,cls='m')
-    b+=f'<circle cx="160" cy="150" r="40" fill="rgba(151,182,230,.15)" stroke="{BLUE}" stroke-width="2"/>'+T(160,158,'true',22,INK,cls='m')
-    b+=f'<circle cx="300" cy="150" r="40" fill="rgba(151,182,230,.15)" stroke="{BLUE}" stroke-width="2"/>'+T(300,158,'false',22,INK,cls='m')
+    b+=f'<circle cx="160" cy="150" r="40" fill="#ffffff" stroke="{BLUE}" stroke-width="2"/>'+T(160,158,'true',22,INK,cls='m')
+    b+=f'<circle cx="300" cy="150" r="40" fill="#ffffff" stroke="{BLUE}" stroke-width="2"/>'+T(300,158,'false',22,INK,cls='m')
     for k,s in enumerate(['a type of data: stored, compared, returned','a function may examine it','excluded middle: a theorem, by cases','an answer']):
         b+=T(40,240+k*40,'· '+s,21,INK,'start')
     b+=f'<rect x="660" y="30" width="420" height="390" rx="14" fill="{PANEL}" stroke="{ROSE}" stroke-width="2"/>'
     b+=T(870,72,'Prop  (the bottom universe)',28,ROSE,weight=600)
-    b+=f'<ellipse cx="870" cy="150" rx="185" ry="44" fill="rgba(227,154,134,.10)" stroke="{ROSE}" stroke-width="2"/>'+T(870,157,'p, q, ¬p, p ∨ q, …',19,INK,cls='m')
+    b+=f'<ellipse cx="870" cy="150" rx="185" ry="44" fill="#ffffff" stroke="{ROSE}" stroke-width="2"/>'+T(870,157,'p, q, ¬p, p ∨ q, …',19,INK,cls='m')
     for k,s in enumerate(['impredicative','proof irrelevance: proofs say that, not how','excluded middle: Classical.em, from choice','a mere assertion']):
         b+=T(680,240+k*40,'· '+s,21,INK,'start')
     b+=f'<path d="M655,150 C600,110 500,110 445,150" fill="none" stroke="{GOLD}" stroke-width="3" marker-end="url(#ahg-{i})"/>'
@@ -171,21 +172,21 @@ def frege_lean():
     return svg(1100,455,b,i)
 
 def title_l2():
-    b=f'<circle cx="110" cy="150" r="62" fill="rgba(151,182,230,.12)" stroke="{BLUE}" stroke-width="2.5"/><circle cx="240" cy="150" r="62" fill="rgba(151,182,230,.12)" stroke="{BLUE}" stroke-width="2.5"/>'
+    b=f'<circle cx="110" cy="150" r="62" fill="#ffffff" stroke="{BLUE}" stroke-width="2.5"/><circle cx="240" cy="150" r="62" fill="#ffffff" stroke="{BLUE}" stroke-width="2.5"/>'
     b+=T(110,158,'true',22,INK,cls='m')+T(240,158,'false',22,INK,cls='m')+T(175,270,'x · x = x',30,GOLD,style='italic')
     return f'<svg viewBox="0 0 350 320" xmlns="http://www.w3.org/2000/svg">{b}</svg>'
 
 # ---------------- Lecture 3 ----------------
 def deep_embedding():
     i='de'
-    b=f'<rect x="20" y="20" width="1060" height="420" rx="18" fill="rgba(20,25,33,.7)" stroke="{GOLD}" stroke-width="2"/>'
+    b=f'<rect x="20" y="20" width="1060" height="420" rx="18" fill="#ffffff" stroke="{GOLD}" stroke-width="2"/>'
     b+=T(50,62,'Lean’s own logic: dependent type theory, higher-order and far stronger',23,GOLD,'start',weight=600)
     b+=f'<rect x="60" y="95" width="640" height="300" rx="14" fill="{PANEL}" stroke="{TEAL}" stroke-width="2"/>'
     b+=T(80,130,'First-order logic as data (a deep embedding)',22,TEAL,'start',weight=600)
     chips=[('Lang',90,160),('Term',250,160),('Formula',410,160),('Model',90,250),('sat : … → Prop',250,250),('Proves : … → Prop',90,330)]
     for s,x,y in chips:
         w=150 if len(s)<9 else 250
-        b+=f'<rect x="{x}" y="{y}" width="{w}" height="52" rx="8" fill="#1b222c" stroke="{LINE}"/>'+T(x+w/2,y+33,s,20,INK,cls='m')
+        b+=f'<rect x="{x}" y="{y}" width="{w}" height="52" rx="8" fill="#ffffff" stroke="{LINE}"/>'+T(x+w/2,y+33,s,20,INK,cls='m')
     b+=T(470,360,'syntax · semantics · proof',19,MUT,style='italic')
     b+=f'<line x1="705" y1="245" x2="770" y2="245" stroke="{GOLD}" stroke-width="3" marker-start="url(#ahg-{i})"/>'
     for k,s in enumerate(['soundness','completeness (Henkin)','compactness, Löwenheim–Skolem',' … are theorems of Lean','about the datatype']):
@@ -195,7 +196,7 @@ def deep_embedding():
 
 def debruijn():
     i='db'
-    b=f'<rect x="20" y="20" width="1060" height="140" rx="14" fill="{PANEL}" stroke="#7a4a44"/>'
+    b=f'<rect x="20" y="20" width="1060" height="140" rx="14" fill="{PANEL}" stroke="#b3141c"/>'
     b+=T(50,58,'With names: substituting y for x must not capture',22,ROSE,'start',weight=600)
     b+=T(140,118,'∀y. x &lt; y',32,INK,cls='m')
     b+=f'<line x1="260" y1="108" x2="420" y2="108" stroke="{MUT}" stroke-width="2.5" marker-end="url(#ah-{i})"/>'+T(340,96,'[y / x]',20,MUT,cls='m')
@@ -227,7 +228,7 @@ def henkin():
         b+=T(x+120,200,l1,18,MUT,style='italic')+T(x+120,224,l2,18,MUT,style='italic')
         if k<3: b+=f'<line x1="{x+242}" y1="170" x2="{x+266}" y2="170" stroke="{MUT}" stroke-width="2.5" marker-end="url(#ah-{i})"/>'
     b+=f'<path d="M418,272 L418,310" stroke="{ROSE}" stroke-width="2.5" marker-end="url(#ahr-{i})"/>'
-    b+=f'<rect x="80" y="315" width="940" height="125" rx="12" fill="#2a1b1b" stroke="#7a4a44"/>'
+    b+=f'<rect x="80" y="315" width="940" height="125" rx="12" fill="#ffffff" stroke="#b3141c"/>'
     b+=T(110,350,'The obstacles sit in step 2.',22,ROSE,'start',weight=600)
     b+=T(110,382,'· The classical step: “the result is consistent” is not decidable, so the definition is noncomputable.',19,INK,'start')
     b+=T(110,410,'· Countable language: no choice needed. Uncountable: Zorn’s lemma or the ultrafilter lemma.',19,INK,'start')
@@ -253,7 +254,7 @@ def kripke_frame():
     labels={'w':('w','¬p'),'v1':('v₁','p'),'v2':('v₂','p'),'u':('u','¬p')}
     for k,(x,y) in W.items():
         p = labels[k][1]=='p'
-        b+=f'<circle cx="{x}" cy="{y}" r="46" fill="{"rgba(127,196,180,.18)" if p else PANEL}" stroke="{TEAL if p else LINE}" stroke-width="2.5"/>'
+        b+=f'<circle cx="{x}" cy="{y}" r="46" fill="{"#ffffff" if p else PANEL}" stroke="{TEAL if p else LINE}" stroke-width="2.5"/>'
         b+=T(x,y-4,labels[k][0],26,INK,style='italic')+T(x,y+24,labels[k][1],20,TEAL if p else DIM,cls='m')
     b+=T(320,150,'R',22,MUT,style='italic')+T(320,320,'R',22,MUT,style='italic')+T(620,96,'R',22,MUT,style='italic')
     b+=f'<rect x="640" y="210" width="440" height="220" rx="12" fill="{PANEL}" stroke="{LINE}"/>'
@@ -272,7 +273,7 @@ def correspondence():
         x=20+k*270; cx=x+125
         b+=f'<rect x="{x}" y="20" width="250" height="420" rx="14" fill="{PANEL}" stroke="{LINE}"/>'
         b+=T(cx,66,n,34,GOLD,weight=600)+T(cx,104,f,22,INK,cls='m')
-        def node(px,py,l): return f'<circle cx="{px}" cy="{py}" r="18" fill="#1b222c" stroke="{TEAL}" stroke-width="2"/>'+T(px,py+6,l,17,INK,style='italic')
+        def node(px,py,l): return f'<circle cx="{px}" cy="{py}" r="18" fill="#ffffff" stroke="{TEAL}" stroke-width="2"/>'+T(px,py+6,l,17,INK,style='italic')
         def ar(x1,y1,x2,y2,dash=False,col=MUT): return f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{col}" stroke-width="2.5" {"stroke-dasharray='6 5'" if dash else ""} marker-end="url(#ah{"g" if dash else ""}-{i})"/>'
         g=''
         if n=='T':
@@ -301,7 +302,7 @@ def filtration():
     b+=T(220,30,'any model, perhaps infinite',21,MUT,style='italic')
     for k in range(46):
         x=random.randint(50,390); y=random.randint(70,370); c=cols[k%4]
-        b+=f'<circle cx="{x}" cy="{y}" r="9" fill="{c}" opacity=".85"/>'
+        b+=f'<circle cx="{x}" cy="{y}" r="9" fill="{c}"/>'
     b+=f'<line x1="440" y1="230" x2="670" y2="230" stroke="{GOLD}" stroke-width="3" marker-end="url(#ahg-{i})"/>'
     b+=T(555,160,'identify worlds',19,INK)+T(555,184,'that agree on every',19,INK)+T(555,208,'formula in Σ',19,INK)
     b+=T(555,262,'Σ: the subformulas',17,MUT,style='italic')+T(555,284,'of φ, n of them',17,MUT,style='italic')
@@ -309,7 +310,7 @@ def filtration():
     b+=T(885,30,'at most 2ⁿ worlds',21,TEAL,weight=600)
     pos=[(785,130),(985,130),(785,300),(985,300)]
     for (x,y),c in zip(pos,cols):
-        b+=f'<circle cx="{x}" cy="{y}" r="40" fill="{c}" opacity=".3" stroke="{c}" stroke-width="2.5"/>'
+        b+=f'<circle cx="{x}" cy="{y}" r="40" fill="#ffffff" stroke="{c}" stroke-width="2.5"/>'
     b+=f'<line x1="827" y1="130" x2="941" y2="130" stroke="{MUT}" stroke-width="2.5" marker-end="url(#ah-{i})"/>'
     b+=f'<line x1="785" y1="172" x2="785" y2="256" stroke="{MUT}" stroke-width="2.5" marker-end="url(#ah-{i})"/>'
     b+=f'<line x1="815" y1="275" x2="955" y2="160" stroke="{MUT}" stroke-width="2.5" marker-end="url(#ah-{i})"/>'
@@ -317,7 +318,7 @@ def filtration():
     return svg(1100,455,b,i)
 
 def title_l4():
-    b=f'<circle cx="80" cy="180" r="38" fill="none" stroke="{TEAL}" stroke-width="2.5"/><circle cx="250" cy="90" r="38" fill="rgba(127,196,180,.18)" stroke="{TEAL}" stroke-width="2.5"/><circle cx="250" cy="270" r="38" fill="rgba(127,196,180,.18)" stroke="{TEAL}" stroke-width="2.5"/>'
+    b=f'<circle cx="80" cy="180" r="38" fill="none" stroke="{TEAL}" stroke-width="2.5"/><circle cx="250" cy="90" r="38" fill="#ffffff" stroke="{TEAL}" stroke-width="2.5"/><circle cx="250" cy="270" r="38" fill="#ffffff" stroke="{TEAL}" stroke-width="2.5"/>'
     b+=f'<line x1="114" y1="162" x2="214" y2="108" stroke="{MUT}" stroke-width="2.5"/><line x1="114" y1="198" x2="214" y2="252" stroke="{MUT}" stroke-width="2.5"/>'
     b+=T(80,190,'w',26,INK,style='italic')+T(170,340,'□φ: φ at every world w sees',16,MUT,style='italic')
     return f'<svg viewBox="0 0 330 360" xmlns="http://www.w3.org/2000/svg">{b}</svg>'

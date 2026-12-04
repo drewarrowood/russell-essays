@@ -15,7 +15,7 @@ def trust_stack():
         y=20+k*86; w=760-k*0; x=20
         b+=f'<rect x="{x}" y="{y}" width="{w}" height="74" rx="10" fill="{PANEL}" stroke="{c}" stroke-width="2"/>'
         b+=T(x+24,y+32,h,22,INK,'start',weight=600)+T(x+24,y+60,d,18,MUT,'start',style='italic')
-    b+=f'<rect x="820" y="20" width="260" height="418" rx="12" fill="#1b222c" stroke="{LINE}"/>'
+    b+=f'<rect x="820" y="20" width="260" height="418" rx="12" fill="#ffffff" stroke="{LINE}"/>'
     b+=T(950,70,'#print axioms',24,GOLD,cls='m')
     for k,s in enumerate(['tells you exactly','which axioms a','theorem depends on.','','A list of premises','is not a justification','of them.']):
         b+=T(950,120+k*34,s,21,INK if k<3 else MUT,style='' if k<3 else 'italic')
@@ -92,7 +92,7 @@ def search_tree():
     for c in range(3):
         cx=680+c*80
         b+=f'<line x1="760" y1="141" x2="{cx}" y2="212" stroke="{LINE}" stroke-width="1.6"/><circle cx="{cx}" cy="220" r="8" fill="{MUT}"/>'
-    b+=f'<rect x="900" y="170" width="160" height="56" rx="10" fill="rgba(214,178,110,.15)" stroke="{GOLD}" stroke-width="2.5"/>'+T(980,206,'n! + 1',24,GOLD,cls='m')
+    b+=f'<rect x="900" y="170" width="160" height="56" rx="10" fill="#ffffff" stroke="{GOLD}" stroke-width="2.5"/>'+T(980,206,'n! + 1',24,GOLD,cls='m')
     b+=f'<path d="M771,128 C850,100 930,120 975,166" fill="none" stroke="{GOLD}" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#ahg-{i})"/>'
     for k,s in enumerate(['invent an auxiliary object (n! + 1)','generalise the statement (generalizing q)','choose the shape: induct at all','read a failed attempt as information']):
         b+=T(615,300+k*36,'· '+s,19,INK,'start')
@@ -126,7 +126,7 @@ def odd_squares():
         for r in range(n):
             for c in range(n):
                 layer=max(r,c)
-                b+=f'<rect x="{ox+c*s}" y="{oy-(r+1)*s}" width="{s-6}" height="{s-6}" rx="6" fill="{cols[layer]}" opacity=".8"/>'
+                b+=f'<rect x="{ox+c*s}" y="{oy-(r+1)*s}" width="{s-6}" height="{s-6}" rx="6" fill="{cols[layer]}"/>'
         terms=' + '.join(str(2*k+1) for k in range(n))
         b+=T(ox+n*s/2-3,oy+36,terms,20,INK,cls='m')+T(ox+n*s/2-3,oy+64,f'= {n*n}',20,GOLD,cls='m')
     b+=f'<rect x="790" y="120" width="300" height="240" rx="12" fill="{PANEL}" stroke="{LINE}"/>'
@@ -143,7 +143,7 @@ def title_l6():
         for g in range(3):
             gx=x-20+g*20
             b+=f'<line x1="{x}" y1="152" x2="{gx}" y2="220" stroke="{LINE}" stroke-width="1.3"/><circle cx="{gx}" cy="224" r="4" fill="{DIM}"/>'
-    b+=f'<rect x="200" y="250" width="120" height="44" rx="8" fill="rgba(214,178,110,.15)" stroke="{GOLD}" stroke-width="2"/>'+T(260,279,'n! + 1',19,GOLD,cls='m')
+    b+=f'<rect x="200" y="250" width="120" height="44" rx="8" fill="#ffffff" stroke="{GOLD}" stroke-width="2"/>'+T(260,279,'n! + 1',19,GOLD,cls='m')
     b+=T(170,335,'looking is not checking',17,MUT,style='italic')
     return f'<svg viewBox="0 0 340 350" xmlns="http://www.w3.org/2000/svg">{b}</svg>'
 
@@ -166,7 +166,7 @@ def universes():
     b+=f'<path d="M312,300 C380,300 380,220 314,216" fill="none" stroke="{BLUE}" stroke-width="2.5" marker-end="url(#ah-{i})"/>'
     b+=T(400,256,'(α : Type) → α → α  :  Type 1',21,INK,'start',cls='m')
     b+=T(400,284,'predicative: quantifying over types lands one level up',18,BLUE,'start',style='italic')
-    b+=f'<rect x="400" y="40" width="680" height="150" rx="12" fill="#1b222c" stroke="{LINE}"/>'
+    b+=f'<rect x="400" y="40" width="680" height="150" rx="12" fill="#ffffff" stroke="{LINE}"/>'
     b+=T(425,78,'Not cumulative: a Type is not automatically a Type 1.',20,INK,'start')
     b+=T(425,108,'The remedy is an explicit lift, ULift.',20,MUT,'start',style='italic')
     b+=T(425,146,'Type : Type is not an axiom, because it is inconsistent',20,INK,'start')
@@ -179,7 +179,7 @@ def nat_rec():
     xs=[110,330,550,770]
     for k,x in enumerate(xs):
         b+=f'<circle cx="{x}" cy="250" r="36" fill="{PANEL}" stroke="{TEAL}" stroke-width="2.5"/>'+T(x,259,str(k) if k<3 else 't',26,INK,cls='m')
-        b+=f'<rect x="{x-80}" y="80" width="160" height="56" rx="10" fill="rgba(214,178,110,.12)" stroke="{GOLD}" stroke-width="2"/>'+T(x,116,f'motive {k if k<3 else "t"}',21,GOLD,cls='m')
+        b+=f'<rect x="{x-80}" y="80" width="160" height="56" rx="10" fill="#ffffff" stroke="{GOLD}" stroke-width="2"/>'+T(x,116,f'motive {k if k<3 else "t"}',21,GOLD,cls='m')
         b+=f'<line x1="{x}" y1="212" x2="{x}" y2="140" stroke="{GOLD}" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#ahg-{i})"/>'
         if k<3:
             nx=xs[k+1]
@@ -188,7 +188,7 @@ def nat_rec():
             if k<2: b+=f'<path d="M{x+80},100 C{x+110},60 {nx-110},60 {nx-82},100" fill="none" stroke="{GOLD}" stroke-width="2" marker-end="url(#ahg-{i})"/>'
     b+=T(220,52,'step: motive n → motive (n + 1)',19,GOLD,cls='m')
     b+=T(110,320,'zero case',19,TEAL,style='italic')
-    b+=f'<rect x="900" y="70" width="190" height="230" rx="12" fill="#1b222c" stroke="{LINE}"/>'
+    b+=f'<rect x="900" y="70" width="190" height="230" rx="12" fill="#ffffff" stroke="{LINE}"/>'
     b+=T(995,108,'Example',20,GOLD,weight=600)
     for k,s in enumerate(['0 ↦ 0','1 ↦ 2','2 ↦ 4','3 ↦ 6']): b+=T(995,150+k*34,s,21,INK,cls='m')
     b+=T(995,288,'(adds two each step)',16,MUT,style='italic')
@@ -203,7 +203,7 @@ def large_elim():
     b=''
     b+=f'<rect x="40" y="60" width="200" height="60" rx="10" fill="{PANEL}" stroke="{TEAL}"/>'+T(140,98,'Or.inl _',22,INK,cls='m')
     b+=f'<rect x="40" y="240" width="200" height="60" rx="10" fill="{PANEL}" stroke="{TEAL}"/>'+T(140,278,'Or.inr _',22,INK,cls='m')
-    b+=f'<ellipse cx="460" cy="180" rx="120" ry="60" fill="rgba(227,154,134,.12)" stroke="{ROSE}" stroke-width="2.5"/>'+T(460,175,'one proof of',19,MUT,style='italic')+T(460,203,'a ∨ b',24,INK,cls='m')
+    b+=f'<ellipse cx="460" cy="180" rx="120" ry="60" fill="#ffffff" stroke="{ROSE}" stroke-width="2.5"/>'+T(460,175,'one proof of',19,MUT,style='italic')+T(460,203,'a ∨ b',24,INK,cls='m')
     b+=f'<line x1="242" y1="95" x2="345" y2="160" stroke="{MUT}" stroke-width="2.5" marker-end="url(#ah-{i})"/><line x1="242" y1="265" x2="345" y2="200" stroke="{MUT}" stroke-width="2.5" marker-end="url(#ah-{i})"/>'
     b+=T(290,180,'proof irrelevance',17,ROSE,style='italic')
     b+=f'<rect x="780" y="60" width="150" height="60" rx="10" fill="{PANEL}" stroke="{BLUE}"/>'+T(855,98,'true',22,INK,cls='m')
@@ -213,7 +213,7 @@ def large_elim():
     b+=T(1010,185,'then true',21,ROSE,style='italic')+T(1010,212,'= false',21,ROSE,style='italic')
     b+=f'<rect x="40" y="340" width="500" height="100" rx="12" fill="{PANEL}" stroke="{TEAL}"/>'
     b+=T(290,378,'may eliminate into data:',20,TEAL,weight=600)+T(290,414,'Eq · And · False · Acc',22,INK,cls='m')
-    b+=f'<rect x="560" y="340" width="520" height="100" rx="12" fill="{PANEL}" stroke="#7a4a44"/>'
+    b+=f'<rect x="560" y="340" width="520" height="100" rx="12" fill="{PANEL}" stroke="#b3141c"/>'
     b+=T(820,378,'only into Prop:',20,ROSE,weight=600)+T(820,414,'Or (two constructors) · Exists',22,INK,cls='m')
     return svg(1100,460,b,i)
 

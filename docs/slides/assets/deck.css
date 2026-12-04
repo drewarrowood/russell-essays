@@ -5,18 +5,18 @@
 @font-face{font-family:"IBM Plex Mono";src:url("fonts/IBMPlexMono-SemiBold.ttf") format("truetype");font-weight:600;font-display:block}
 @font-face{font-family:"DejaVu Sans Mono Deck";src:url("fonts/DejaVuSansMono.ttf") format("truetype");font-display:block}
 :root{
-  --bg:#1c222c; --bg2:#232b37; --panel:#141921; --ink:#efe6d2; --muted:#a7aebb; --dim:#6f7888;
-  --gold:#d6b26e; --teal:#7fc4b4; --rose:#e39a86; --blue:#97b6e6; --green:#b7d48c; --line:#3a4454;
+  --bg:#ffffff; --bg2:#ffffff; --panel:#ffffff; --ink:#111111; --muted:#111111; --dim:#111111;
+  --gold:#1a4fb4; --teal:#1d6b2f; --rose:#b3141c; --blue:#1a4fb4; --green:#1d6b2f; --line:#111111;
   --serif:"EB Garamond",Garamond,"Times New Roman",serif;
   --mono:"IBM Plex Mono","DejaVu Sans Mono Deck","DejaVu Sans Mono",monospace;
   --scale:1;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#0f1217;overflow:hidden}
+html,body{margin:0;height:100%;background:#ffffff;overflow:hidden}
 body{font-family:var(--serif);color:var(--ink)}
 .stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform:translate(-50%,-50%) scale(var(--scale));transform-origin:center center}
 .slide{position:absolute;inset:0;width:1280px;height:720px;display:none;overflow:hidden;
-  background:radial-gradient(ellipse at 30% 0%,#26303d 0%,var(--bg) 60%,#181d25 100%);padding:54px 76px 64px}
+  background:#ffffff;padding:54px 76px 64px}
 .slide.active{display:flex;flex-direction:column}
 .slide>*{flex-shrink:0}
 .slide .foot{position:absolute;left:76px;right:76px;bottom:22px;display:flex;justify-content:space-between;
@@ -37,7 +37,7 @@ h2 .num{color:var(--gold);font-weight:500;margin-right:.35em}
 .slide.title .by{font-size:24px;color:var(--gold);margin-top:44px;letter-spacing:.06em}
 .slide.title .series{font-size:19px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:26px}
 .slide.title .ornament{width:120px;border-top:2px solid var(--gold);margin:30px 0 0}
-.slide.title .tr{width:400px;background:#151a22;border-left:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.slide.title .tr{width:400px;background:#ffffff;border-left:1px solid var(--line);display:flex;align-items:center;justify-content:center}
 .slide.title .tr svg{width:340px;height:auto}
 /* claims */
 .claims{list-style:none;padding:0;margin:26px 0 0;max-width:1100px}
@@ -49,7 +49,7 @@ h2 .num{color:var(--gold);font-weight:500;margin-right:.35em}
 .quote{font-size:34px;line-height:1.36;font-style:italic;margin-top:30px;max-width:1080px;border-left:3px solid var(--gold);padding-left:32px}
 .quote.small{font-size:29px}
 .quote p{margin:0 0 18px}
-.closing h2{color:var(--gold)}
+.closing h2{color:var(--ink)}
 /* code */
 .codewrap{background:#ffffff;border:1px solid #111111;border-radius:10px;padding:18px 26px;overflow:hidden;position:relative}
 .codewrap .tag{position:absolute;top:8px;right:14px;font:600 13px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#111111}
@@ -77,11 +77,11 @@ svg text{font-family:var(--serif)}
 svg .m{font-family:var(--mono)}
 /* photo */
 .photo{display:flex;gap:56px;align-items:center;flex:1 1 auto;min-height:0}
-.photo img{height:560px;max-height:100%;width:auto;border:1px solid var(--line);filter:sepia(.12) contrast(1.02);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.photo img{height:560px;max-height:100%;width:auto;border:1px solid var(--line);filter:sepia(.12) contrast(1.02)}
 .photo .pt{flex:1}
 .photo .credit{font-size:17px;color:var(--dim);margin-top:26px;line-height:1.35;font-style:normal}
 .photo .credit a{color:var(--dim)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:48px}
 /* print: one slide per page */
 @media print{html,body{overflow:visible;background:none}.stage{position:static;transform:none}.slide{position:relative;display:block!important;page-break-after:always}.slide.title{display:flex!important}@page{size:1280px 720px;margin:0}}
-.nav-hint{position:fixed;right:10px;bottom:6px;font:12px var(--mono);color:#555d6a;z-index:5}
+.nav-hint{position:fixed;right:10px;bottom:6px;font:12px var(--mono);color:#111111;z-index:5}

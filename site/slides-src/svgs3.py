@@ -15,7 +15,7 @@ def title_l7():
     # 3-4-5 triangle
     s=40; ox,oy=80,320
     A=(ox+3*s*1.5,oy); C=(ox,oy-4*s*1.0)
-    b+=f'<polygon points="{ox},{oy} {A[0]},{A[1]} {C[0]},{C[1]}" fill="rgba(127,196,180,.10)" stroke="{TEAL}" stroke-width="2.5"/>'
+    b+=f'<polygon points="{ox},{oy} {A[0]},{A[1]} {C[0]},{C[1]}" fill="#ffffff" stroke="{TEAL}" stroke-width="2.5"/>'
     b+=f'<path d="M{ox+18},{oy} L{ox+18},{oy-18} L{ox},{oy-18}" fill="none" stroke="{INK}" stroke-width="1.6"/>'
     b+=T((ox+A[0])/2,oy+28,'3',20,INK,cls='m')+T(ox-18,(oy+C[1])/2+6,'4',20,INK,cls='m')
     b+=T((A[0]+C[0])/2+18,(A[1]+C[1])/2-6,'5',20,GOLD,cls='m')
@@ -31,7 +31,7 @@ def elab_pipeline():
         b+=arrow(x+2,95,x+36,95,i)
     # what the elaborator does
     b+=f'<path d="M550,152 L550,186" stroke="{GOLD}" stroke-width="2.5" marker-end="url(#ahg-{i})"/>'
-    b+=box(40,192,1020,230,GOLD,fill='#1b222c',sw=1.5)
+    b+=box(40,192,1020,230,GOLD,fill='#ffffff',sw=1.5)
     rows=[('numerals','2  ↦  OfNat.ofNat ?α 2','a request, not a number',GOLD),
           ('instances  [ ]','HDiv ?α ?β ?γ  ↦  instHDiv Nat.instDiv','found by the typeclass search; #synth shows it',BLUE),
           ('implicits  { }','@List.length ?α  ↦  @List.length Nat','solved by unification; @ shows them',TEAL),
@@ -49,7 +49,7 @@ def rewrite_motive():
     b+=T(270,34,'A rewrite that works',22,TEAL,weight=600)
     b+=box(30,52,480,62,LINE); b+=T(270,92,'goal:  a = c      h₁ : a = b',20,INK,cls='m')
     b+=arrow(270,116,270,146,i)
-    b+=box(30,150,480,62,GOLD,fill='rgba(214,178,110,.10)'); b+=T(270,178,'motive:  fun _a => _a = c',20,GOLD,cls='m')
+    b+=box(30,150,480,62,GOLD,fill='#ffffff'); b+=T(270,178,'motive:  fun _a => _a = c',20,GOLD,cls='m')
     b+=T(270,202,'every a replaced by a variable',15,MUT,style='italic')
     b+=arrow(270,214,270,244,i)
     b+=box(30,248,480,62,LINE); b+=T(270,276,'congrArg motive h₁',19,INK,cls='m'); b+=T(270,300,': (a = c) = (b = c)',18,MUT,cls='m')
@@ -61,7 +61,7 @@ def rewrite_motive():
     b+=arrow(825,116,825,146,i)
     b+=box(580,150,490,62,LINE); b+=T(825,178,'really:  @Fin.val n v < n',20,INK,cls='m'); b+=T(825,202,'pp.all shows the hidden n',15,MUT,style='italic')
     b+=arrow(825,214,825,244,i,ROSE,'ahr')
-    b+=box(580,248,490,62,ROSE,fill='rgba(227,154,134,.10)'); b+=T(825,286,'fun _a => @Fin.val _a v < _a',20,ROSE,cls='m')
+    b+=box(580,248,490,62,ROSE,fill='#ffffff'); b+=T(825,286,'fun _a => @Fin.val _a v < _a',20,ROSE,cls='m')
     b+=box(580,346,490,80,ROSE); b+=T(825,378,'v : Fin n,  but Fin _a is needed',19,INK,cls='m'); b+=T(825,408,'“motive is not type correct”',19,ROSE,style='italic')
     return svg(1100,440,b,i)
 
@@ -93,7 +93,7 @@ def right_triangle():
         b+=f'<line x1="{ox+gx*s}" y1="{oy}" x2="{ox+gx*s}" y2="{oy-4*s}" stroke="{LINE}" stroke-width="1"/>'
     for gy in range(5):
         b+=f'<line x1="{ox}" y1="{oy-gy*s}" x2="{ox+3*s}" y2="{oy-gy*s}" stroke="{LINE}" stroke-width="1"/>'
-    b+=f'<polygon points="{ox},{oy} {A[0]},{A[1]} {C[0]},{C[1]}" fill="rgba(127,196,180,.12)" stroke="{TEAL}" stroke-width="3"/>'
+    b+=f'<polygon points="{ox},{oy} {A[0]},{A[1]} {C[0]},{C[1]}" fill="#ffffff" stroke="{TEAL}" stroke-width="3"/>'
     b+=f'<path d="M{ox+22},{oy} L{ox+22},{oy-22} L{ox},{oy-22}" fill="none" stroke="{INK}" stroke-width="2"/>'
     b+=T(ox-20,oy+62,'B = !₂[0, 0]',17,MUT,'start',cls='m')
     b+=T(A[0]-40,oy+62,'A = !₂[3, 0]',17,MUT,'start',cls='m')
