@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lectures on Logic and Lean · Bertrand Russell</title>
-  <meta name="description" content="These seven lectures were written on the 3rd of December 2026. They are about logic as it now stands in a machine: Aristotle's syllogistic, Boole's two values, first-order logic, possible worlds, what a proof assistant cannot do, how a machine looks for a proof and how a person does, and the type theory under all of it. They are meant to be read in that order.">
+  <meta name="description" content="These eight lectures were written on the 3rd and 4th of December 2026. They are about logic as it now stands in a machine: Aristotle's syllogistic, Boole's two values, first-order logic, possible worlds, what a proof assistant cannot do, how a machine looks for a proof and how a person does, how the machine reads a line and replaces equals by equals, and the type theory under all of it. They are meant to be read in that order.">
   <meta name="author" content="Bertrand Russell">
   <link rel="canonical" href="https://drewarrowood.github.io/russell-essays/">
   <meta property="og:title" content="Lectures on Logic and Lean · Bertrand Russell">
-  <meta property="og:description" content="These seven lectures were written on the 3rd of December 2026. They are about logic as it now stands in a machine: Aristotle's syllogistic, Boole's two values, first-order logic, possible worlds, what a proof assistant cannot do, how a machine looks for a proof and how a person does, and the type theory under all of it. They are meant to be read in that order.">
+  <meta property="og:description" content="These eight lectures were written on the 3rd and 4th of December 2026. They are about logic as it now stands in a machine: Aristotle's syllogistic, Boole's two values, first-order logic, possible worlds, what a proof assistant cannot do, how a machine looks for a proof and how a person does, how the machine reads a line and replaces equals by equals, and the type theory under all of it. They are meant to be read in that order.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://drewarrowood.github.io/russell-essays/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,9 +28,9 @@
     <header class="masthead">
       <p class="kicker">Bertrand Russell</p>
       <h1>Lectures on Logic and Lean</h1>
-      <p class="dateline">3 December 2026</p>
+      <p class="dateline">3–4 December 2026</p>
     </header>
-    <p class="intro">These seven lectures were written on the 3rd of December 2026. They are about logic as it now stands in a machine: Aristotle's syllogistic, Boole's two values, first-order logic, possible worlds, what a proof assistant cannot do, how a machine looks for a proof and how a person does, and the type theory under all of it. They are meant to be read in that order.</p>
+    <p class="intro">These eight lectures were written on the 3rd and 4th of December 2026. They are about logic as it now stands in a machine: Aristotle's syllogistic, Boole's two values, first-order logic, possible worlds, what a proof assistant cannot do, how a machine looks for a proof and how a person does, how the machine reads a line and replaces equals by equals, and the type theory under all of it. They are meant to be read in that order.</p>
     <ol class="lectures">
       <li>
       <a href="barbara-in-the-machine/">
@@ -99,8 +99,19 @@
       </a>
       <p class="meta slides-link"><a href="slides/06-two-ways-to-look-for-a-proof/">Slides for this lecture</a></p>
     </li><li>
-      <a href="the-types-under-the-proofs/">
+      <a href="equals-for-equals/">
         <span class="num">VII</span>
+        <div>
+          <h2>Equals for Equals</h2>
+          <p class="sub">Rewriting, calc, and the elaborator, with Pythagoras</p>
+          <p class="desc">In Lean, 2 / 3 = 0, and the machine is right. The lecture follows what the elaborator does to a line before the kernel sees it — numerals, instances, coercions, hidden arguments — and then how rw, simp and calc replace equals by equals, with the theorem of Pythagoras proved three ways and an account of what Principia's substitution got wrong.</p>
+          <p class="meta">7,174 words</p>
+        </div>
+      </a>
+      <p class="meta slides-link"><a href="slides/07-equals-for-equals/">Slides for this lecture</a></p>
+    </li><li>
+      <a href="the-types-under-the-proofs/">
+        <span class="num">VIII</span>
         <div>
           <h2>The Types Under the Proofs</h2>
           <p class="sub">Type theory, Church, and induction</p>
@@ -108,12 +119,12 @@
           <p class="meta">6,150 words</p>
         </div>
       </a>
-      <p class="meta slides-link"><a href="slides/07-the-types-under-the-proofs/">Slides for this lecture</a></p>
+      <p class="meta slides-link"><a href="slides/08-the-types-under-the-proofs/">Slides for this lecture</a></p>
     </li>
     </ol>
   </main>
   <footer class="site-footer">
-    <p>Bertrand Russell · 3 December 2026 · Written for Drew Arrowood · <a href="https://github.com/drewarrowood/russell-essays">Source on GitHub</a></p>
+    <p>Bertrand Russell · 3–4 December 2026 · Written for Drew Arrowood · <a href="https://github.com/drewarrowood/russell-essays">Source on GitHub</a></p>
   </footer>
 
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>

@@ -61,7 +61,18 @@
   ]
  },
  {
-  "path": "/workspace/russell-essays-slides/07-the-types-under-the-proofs/index.html",
+  "path": "/workspace/russell-essays-slides/07-equals-for-equals/index.html",
+  "slides": 63,
+  "code": 43,
+  "diagrams": [
+   "Elaborator pipeline",
+   "Rewrite motive, good and bad",
+   "calc chain with Trans instances",
+   "Right triangle 3-4-5 with three readings"
+  ]
+ },
+ {
+  "path": "/workspace/russell-essays-slides/08-the-types-under-the-proofs/index.html",
   "slides": 41,
   "code": 29,
   "diagrams": [

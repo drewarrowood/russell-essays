@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the static GitHub Pages site for the seven lectures."""
+"""Build the static GitHub Pages site for the lectures."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ STYLE_SRC = Path(__file__).resolve().parent / "style.css"
 
 SITE_TITLE = "Lectures on Logic and Lean"
 SITE_AUTHOR = "Bertrand Russell"
-SITE_DATE = "3 December 2026"
+SITE_DATE = "3–4 December 2026"
 BASE_URL = "https://drewarrowood.github.io/russell-essays"
 REPO_BLOB = "https://github.com/drewarrowood/russell-essays/blob/main"
 GITHUB_REPO = "https://github.com/drewarrowood/russell-essays"
@@ -118,6 +118,19 @@ LECTURES = [
         ),
     },
     {
+        "slug": "equals-for-equals",
+        "file": "2026-12-04-equals-for-equals.md",
+        "subtitle": "Rewriting, calc, and the elaborator, with Pythagoras",
+        "description": (
+            "In Lean, 2 / 3 = 0, and the machine is right. The lecture follows "
+            "what the elaborator does to a line before the kernel sees it "
+            "\u2014 numerals, instances, coercions, hidden arguments \u2014 and "
+            "then how rw, simp and calc replace equals by equals, with the "
+            "theorem of Pythagoras proved three ways and an account of what "
+            "Principia's substitution got wrong."
+        ),
+    },
+    {
         "slug": "the-types-under-the-proofs",
         "file": "2026-12-03-the-types-under-the-proofs.md",
         "subtitle": "Type theory, Church, and induction",
@@ -132,14 +145,15 @@ LECTURES = [
 ]
 
 INTRO = (
-    "These seven lectures were written on the 3rd of December 2026. They are "
+    "These eight lectures were written on the 3rd and 4th of December 2026. They are "
     "about logic as it now stands in a machine: Aristotle's syllogistic, Boole's "
     "two values, first-order logic, possible worlds, what a proof assistant "
-    "cannot do, how a machine looks for a proof and how a person does, and the "
+    "cannot do, how a machine looks for a proof and how a person does, how "
+    "the machine reads a line and replaces equals by equals, and the "
     "type theory under all of it. They are meant to be read in that order."
 )
 
-ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"]
+ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
 
 
 def esc(s: str) -> str:

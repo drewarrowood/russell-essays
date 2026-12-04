@@ -3,7 +3,7 @@ import re, html, os, pathlib
 
 ART = pathlib.Path('/workspace/russell-likeness/articles')
 OUT = pathlib.Path('/workspace/russell-essays-slides')
-SERIES = 'Logic and Lean · seven lectures'
+SERIES = 'Logic and Lean · eight lectures'
 
 def blocks(md_name):
     """Return list of lean blocks: dict(lang, code, line, out) where out is an
@@ -157,16 +157,20 @@ class Deck:
         t = self.texts[idx]['code']
         f = font_for([t], 420)
         self.add('code', f'<div class="kicker">Lean prints</div><h2>{inline(heading)}</h2><div class="caption">{inline(caption)}</div><div class="outwrap"><span class="tag">Output</span><pre class="out" style="font-size:{f}px">{hl(t)}</pre></div>')
-    def code(self, idx, heading, caption, err=None, err_label=None, err_note=None, maxl=16):
+    def code(self, idx, heading, caption, err=None, err_label=None, err_note=None, maxl=16, strip_err=False, split_out=False):
         b = self.lean[idx]; self.used.add(idx)
         fails = b['lang'] == 'lean-fails'
-        parts = split_code(b['code'], maxl)
+        src = b['code']
+        if fails and strip_err:
+            ls = src.split('\n'); k = next((j for j, l in enumerate(ls) if l.strip().startswith('-- error')), len(ls))
+            src = '\n'.join(ls[:k]).rstrip()
+        parts = split_code(src, maxl)
         e = err if err is not None else (errors_from(b['code']) if fails else None)
         for pi, part in enumerate(parts):
             last = pi == len(parts) - 1
             h = heading + (f' ({pi+1}/{len(parts)})' if len(parts) > 1 else '')
             panels = [part]
-            out = b['out'] if last else None
+            out = b['out'] if (last and not split_out) else None
             avail = 452 - (60 if (e and last) else 0)
             if out: panels.append(out); avail -= 40
             f = font_for(panels, avail)
@@ -181,6 +185,9 @@ class Deck:
                 body += f'<div class="errwrap"><span class="tag">{inline(lab)}</span><pre style="font-size:{min(f,21)}px">{html.escape(e)}</pre>{note}</div>'
             self.add('code', body)
             self.ncode += 1
+        if split_out and b['out']:
+            t = b['out']; f = font_for([t], 440, maxf=26, minf=13)
+            self.add('code', f'<div class="kicker">Lean prints</div><h2>{inline(heading)}: the output</h2><div class="caption">What Lean printed for the snippet on the previous slide.</div><div class="outwrap"><span class="tag">Lean prints</span><pre class="out" style="font-size:{f}px">{hl(t)}</pre></div>')
     def write(self):
         assert self.used == set(range(len(self.lean))), (self.slug, sorted(set(range(len(self.lean))) - self.used))
         n = len(self.slides) + 1

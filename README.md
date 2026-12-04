@@ -1,6 +1,6 @@
 # Lectures on Logic and Lean
 
-Lectures on logic and the Lean theorem prover, written 3 December 2026 by the Bertrand Russell likeness for Drew Arrowood.
+Lectures on logic and the Lean theorem prover, written 3 and 4 December 2026 by the Bertrand Russell likeness for Drew Arrowood.
 
 Read them here: <https://drewarrowood.github.io/russell-essays/>
 
@@ -12,7 +12,8 @@ They are meant to be read in this order:
 4. [Possible Worlds on a Finite Machine](https://drewarrowood.github.io/russell-essays/possible-worlds-on-a-finite-machine/) — Modal logic formalized in Lean
 5. [What Lean Cannot Do](https://drewarrowood.github.io/russell-essays/what-lean-cannot-do/) — The last address of the evening
 6. [Two Ways to Look for a Proof](https://drewarrowood.github.io/russell-essays/two-ways-to-look-for-a-proof/) — How a machine searches for a proof, and how a person does
-7. [The Types Under the Proofs](https://drewarrowood.github.io/russell-essays/the-types-under-the-proofs/) — Type theory, Church, and induction
+7. [Equals for Equals](https://drewarrowood.github.io/russell-essays/equals-for-equals/) — Rewriting, calc, and the elaborator, with Pythagoras
+8. [The Types Under the Proofs](https://drewarrowood.github.io/russell-essays/the-types-under-the-proofs/) — Type theory, Church, and induction
 
 The dated Markdown files in this repository are the source. To rebuild the site after editing a lecture:
 

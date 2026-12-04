@@ -1,6 +1,6 @@
 import json
 from core import Deck
-import svgs1 as A, svgs2 as B
+import svgs1 as A, svgs2 as B, svgs3 as C
 
 BY='Bertrand Russell'
 ARIST_CREDIT=('Aristotle. Roman copy after a bronze by Lysippos (after 330 BC), Palazzo Altemps, Rome. '
@@ -290,8 +290,90 @@ d.closing('What I changed my mind about',[
   'Try the decision procedures first. Ask `exact?`. Let `simp` and `aesop` clear the plumbing. And when all of that fails, stop typing and think about what the proof is *about*.'])
 results.append(d.write())
 
-# ======================= 7 =======================
-d=Deck(7,'the-types-under-the-proofs','The Types Under the Proofs','The type theory Lean actually uses, Church’s simple theory of types, induction in Lean, and how the subject got here',BY,
+# ======================= 7 (Equals for Equals) =======================
+d=Deck(7,'equals-for-equals','Equals for Equals','Rewriting, `calc`, and the elaborator in Lean, with the theorem of Pythagoras',BY,
+       '2026-12-04-equals-for-equals.md',C.title_l7())
+d.claims('A sum that comes out wrong',[
+  'In Lean, `2 / 3 = 0`, the proof is `rfl`, and the machine is correct.',
+  'A line of Lean is not what you typed. What you typed is a sketch; the *elaborator* turns it into a fully explicit term, and only that term reaches the kernel.',
+  'Rewriting replaces equals by equals in that term. A rewrite is only as good as your knowledge of what the term actually says.',
+  'The running example, at Drew’s request: the theorem of Pythagoras, three ways.'],kicker='Introduction')
+d.code(0,'Two thirds is zero','Nobody typed ℕ, and nobody asked for rounding down. The kernel computed both sides and found them identical.')
+d.diagram('What the elaborator does to a line',C.elab_pipeline(),
+  'Numerals, instances, implicit arguments, coercions and defaults are all settled before the kernel sees anything.','Elaborator pipeline',kicker='Part one: the elaborator')
+d.code(1,'Nothing hidden: pp.all','Three characters became a term with eleven constants: `HDiv.hDiv`, its instance, and two numerals read through `instOfNatNat`.',split_out=True)
+d.code(2,'Which division is this?','`#synth` asks the instance search what it would find. The `/` is `Nat.div`, floor division.')
+d.code(3,'Floor division is a good function','It satisfies the law relating a quotient to its remainder. The fault, if any, is in the reader who assumed a field.')
+d.code(4,'Saying which numbers you mean','One annotation fixes the type as ℚ; the search finds `Rat.instDiv`, and two thirds is no longer zero.')
+d.code(5,'Where the annotation goes','In the first line the division happens in ℕ and the zero is then cast to ℚ. The expressions look alike and differ by two thirds.')
+d.code(6,'Pythagoras as a fact about numerals','Nine and sixteen make twenty-five. In ℕ the kernel simply computes; in ℝ, `norm_num` proves it by algebra on numerals.')
+d.code(7,'The same sum, in ℝ, by decide','Equality of reals is decidable only classically, by `Classical.choice`: a decision exists, and no procedure is given.',strip_err=True,
+  err_note='The message runs on with a hint, omitted here.')
+d.code(8,'The squares, with nothing hidden','The exponent is a natural number even when the base is real: `HPow Real Nat Real`, via `Monoid.npow`. The real numeral 3 is a cast of the natural number 3.',split_out=True)
+d.code(9,'Implicit arguments','`@` shows the full signature. `pp.explicit` shows what unification filled in.',split_out=True)
+d.code(10,'The coercion arrow','`↑n` is `Nat.cast n`. The elaborator finds the largest type among the leaves and casts upward.',split_out=True)
+d.code(11,'Casts go only upward','There is no canonical way to turn a real into a natural, so Lean does not try.',strip_err=True)
+d.code(12,'Two subtractions','In ℤ, 3 − 5 is −2; in ℕ it is 0. `push_cast` moves casts to the leaves, where they commute with addition.')
+d.code(13,'No division on Bool','When the search finds nothing, Lean says what it was looking for.',strip_err=True)
+d.code(14,'Numerals are polymorphic','The numeral 2 is a symbol that any type may give a meaning to, by supplying an instance. `Prop` supplies none.',strip_err=True)
+d.quote('Typical ambiguity, made explicit',[
+  'The machinery of instances is a system of typical ambiguity: one symbol, `+` or `2`, at every type, with the type fixed by context.',
+  '*Principia* used the same device, and left the fixing to the reader. Lean leaves it to a program that will print, on request, exactly what it decided.'])
+d.code(15,'Substitution of equals','Each rewrite builds a motive, `fun _a => _a = c`, and uses `Eq.mpr` to return from the new goal to the old.',split_out=True)
+d.code(16,'The two pieces','`congrArg` turns `a = b` into an equation between propositions; `Eq.mpr` crosses it.')
+d.diagram('The motive of a rewrite',C.rewrite_motive(),
+  'The motive is found by replacing every occurrence with a variable. Usually that is well typed; sometimes a hidden argument makes it nonsense.','Rewrite motive, good and bad',kicker='Part two: rewriting')
+d.code(17,'One principle, three ways','A primitive (`▸`), an explicit term, and a tactic. `←` reverses the equation.')
+d.code(18,'Motive is not type correct','`rw` abstracted every `n`, including the one hidden in `@Fin.val n v`.',strip_err=True,
+  err_note='The message runs on with an explanation and a list of remedies.')
+d.code(19,'Honest remedies','Rewrite the other way, where the hidden argument is untouched, or eliminate the equation with `subst`.')
+d.code(20,'Rewriting the wrong occurrence','`Nat.add_comm` swapped the outermost sum. The goal is still true, but further away.',strip_err=True)
+d.code(21,'Saying which instance','Give the lemma its arguments, and it can only match one place.')
+d.code(22,'All occurrences, or one','`rw` rewrites every `a`; `nth_rewrite 1` rewrites only the first.')
+d.code(23,'Rewriting a hypothesis','`rw [h] at h₂` works on a hypothesis instead of the goal.')
+d.code(24,'Pattern not found','Usually the equation points the wrong way, or the term is not, after elaboration, what it prints as.',strip_err=True)
+d.code(25,'rw cannot go under a binder','Inside `fun x => x + 0` the `x` is bound, and the motive would have to mention it.',strip_err=True)
+d.code(26,'simp can','`simp` applies oriented lemmas repeatedly, anywhere, including under binders, using congruence lemmas rather than one motive.')
+d.code(27,'simp? says what it used','`simp only [add_zero]` is a proof that will not change when the library does.')
+d.claims('A substitution and a policy',[
+  '`rw` performs exactly the rewrites you list, once each, left to right, by abstraction.',
+  '`simp` has a database of many thousands of `@[simp]` lemmas and applies them until nothing more applies.',
+  'That is why `simp` handles dependent cases where `rw` fails, and why a `simp` proof can break when someone adds a lemma: the policy changed.'],kicker='Part three: simp, and calc')
+d.code(28,'A chain of reasoning','An equation, then “at most”, then “less than”. The underscore is the previous right-hand side.')
+d.diagram('How a calc chain composes',C.calc_chain(),
+  'One `Trans` instance at each junction. Where there is no instance, as with `≠`, the chain is refused.','calc chain with Trans instances')
+d.code(29,'Trans, and two of its instances','`instTransEq`: an equation followed by anything gives that thing. `Nat.instTransLeLt`: ≤ then < gives <.',split_out=True)
+d.code(30,'≠ is not transitive','1 ≠ 2 and 2 ≠ 1, but not 1 ≠ 1. Lean has no instance, and the absence is correct.',strip_err=True)
+d.code(31,'Every step by any means','The inequality behind the arithmetic and geometric means: `ring` for the identity, `linarith` for the bound.')
+d.diagram('One triangle, three theorems',C.right_triangle(),
+  'The same 3-4-5 right triangle as a fact about numerals, about perpendicular vectors, and about a right angle in the plane.','Right triangle 3-4-5 with three readings',kicker='Part four: Pythagoras, three ways')
+d.code(32,'Pythagoras for vectors, by calc','Expand with `norm_add_sq_real`; substitute the hypothesis with `rw [h]`; tidy up with `ring`.')
+d.code(33,'The same proof, unreadable','Two rewrites and a `simp`. Correct, and no longer a calculation anyone can follow.')
+d.code(34,'What Mathlib already has','Checked against the installed library. Note the inner product `inner ℝ x y`, with ℝ explicit.',split_out=True)
+d.code(35,'Mathlib’s form, in one application','The library states it with `‖x + y‖ * ‖x + y‖`. `npow` and `HMul.hMul` are equal by a lemma, but not the same term.')
+d.code(36,'Euclid’s form','Vectors `V` act on points `P` by translation (`NormedAddTorsor`): a plane with no preferred origin.',split_out=True)
+d.code(37,'What the elaborator found for the plane','The inner product for functions `Fin 2 → ℝ`, and the plane acting on itself as a torsor.',split_out=True)
+d.code(38,'The theorem, applied in the plane','Five instance arguments, none of them named in the statement.')
+d.code(39,'The vector (3, 4) has length 5','`EuclideanSpace.norm_eq`, a sum over `Fin 2`, and `norm_num`.')
+d.code(40,'The hypotenuse','After `simp` the goal was `√(3 ^ 2 + 4 ^ 2) = 5`. A rewrite with `9 + 16 = 5 ^ 2` was refused; the squares were still there.')
+d.code(41,'The angle is right','Rewriting with an `↔`, backwards: the statement about the angle becomes arithmetic about distances.')
+d.code(42,'Leibniz, both ways','Indiscernibility of identicals is rewriting. The converse is a trick: take `P` to be “is identical with `a`”.')
+d.claims('Principia, and where I was wrong',[
+  'Definition ∗13·01 defines identity in the Leibnizian way, over *predicative* functions. To get every function, we used the axiom of reducibility.',
+  'In 1925 I said it has a purely pragmatic justification and is clearly not the sort of axiom with which we can rest content. Right, and late; the confidence that the foundations were secured was not earned.',
+  'Lean’s `Eq` is an inductive type. Leibniz’s form is a theorem, because `Prop` is impredicative: a design from Coquand and Huet, not from me.',
+  'Gödel (1944): *Principia* was “a considerable step backwards as compared with Frege” in formal precision. Substitution was never stated. `rw` is that rule, written down.'],kicker='Part five',tight=True)
+d.claims('Where substitution fails',[
+  'George IV wished to know whether Scott was the author of *Waverley*. It does not follow that he wished to know whether Scott was Scott.',
+  'Lean has no intensional contexts: every function respects equality (`congrArg`).',
+  'That is a decision about a language for mathematics, not a refutation of the philosophy of belief.'])
+d.closing('What comes next',[
+  'Two thirds is zero, and the machine is correct, because it told us exactly what it meant: floor division on ℕ, chosen by a default.',
+  'A rewrite finds its motive mechanically. An induction needs a motive someone must invent. Next: *The Types Under the Proofs*, on induction and inductive types.'])
+results.append(d.write())
+
+# ======================= 8 =======================
+d=Deck(8,'the-types-under-the-proofs','The Types Under the Proofs','The type theory Lean actually uses, Church’s simple theory of types, induction in Lean, and how the subject got here',BY,
        '2026-12-03-the-types-under-the-proofs.md',B.title_l7())
 d.claims('Why the types matter',[
   'The type theory is the thing that makes “checking” mean anything.',
