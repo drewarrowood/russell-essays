@@ -409,6 +409,9 @@ def main() -> None:
         for sub in SLIDES_SRC.iterdir():
             if sub.is_dir() and (sub.name == "assets" or sub.name[:2].isdigit()):
                 shutil.copytree(sub, DOCS / "slides" / sub.name)
+    MEDIA_SRC = ROOT / "site" / "media"
+    if MEDIA_SRC.exists():
+        shutil.copytree(MEDIA_SRC, DOCS / "media")
     print(f"built {len(lectures)} lectures into {DOCS}")
 
 
