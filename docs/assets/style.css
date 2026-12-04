@@ -15,7 +15,7 @@
   --font-serif: "Source Serif 4", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --font-display: "Cormorant Garamond", "Palatino Linotype", Palatino, serif;
   --font-sans: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-mono: "IBM Plex Mono", "Source Code Pro", ui-monospace, Consolas, monospace;
+  --font-mono: "IBM Plex Mono", "JuliaMono", "DejaVu Sans Mono", "Source Code Pro", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
   color-scheme: light dark;
 }
 
@@ -335,24 +335,29 @@ article.lecture code {
 
 .code-block {
   margin: 1.15rem 0 1.35rem;
-  background: var(--code-bg);
+  background: #ffffff;
+  color: #111111;
   border-radius: 6px;
   overflow: hidden;
   border: 1px solid var(--rule);
 }
 
 .code-block.is-fails {
-  background: var(--fails-bg);
-  border-color: color-mix(in srgb, var(--fails) 28%, var(--rule));
+  background: #fff6f5;
+  border: 1px solid #b3141c;
+  border-left-width: 4px;
 }
 
 .code-block.is-sorry {
-  border-style: dashed;
+  border: 2px dashed #b3141c;
 }
+.code-block.is-sorry .code-label { color: #b3141c; }
 
 .code-block.is-output {
-  background: var(--output-bg);
+  background: #f2f2f2;
+  border-color: #c8c8c8;
 }
+.code-block.is-output .highlight, .code-block.is-output .highlight * { color: #111111 !important; font-weight: normal !important; font-style: normal !important; }
 
 .code-label {
   font-family: var(--font-sans);
@@ -360,20 +365,22 @@ article.lecture code {
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: #444444;
   padding: 0.45rem 0.85rem 0;
 }
 
-.code-block.is-fails .code-label { color: var(--fails); }
+.code-block.is-fails .code-label { color: #b3141c; }
 
 .code-block pre {
   margin: 0;
   padding: 0.8rem 0.95rem 0.95rem;
   overflow-x: auto;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
-  line-height: 1.5;
+  font-size: 0.9rem;
+  line-height: 1.6;
   tab-size: 2;
+  color: #111111;
+  font-variant-ligatures: none;
 }
 
 .code-block pre code {
@@ -385,7 +392,7 @@ article.lecture code {
   word-break: normal;
 }
 
-.highlight { background: transparent; }
+.highlight, .highlight pre { background: transparent !important; }
 
 .lecture-foot {
   padding: 0 0 2.5rem;

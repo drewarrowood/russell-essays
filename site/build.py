@@ -47,7 +47,54 @@ MD = markdown.Markdown(
     output_format="html5",
 )
 
-FORMATTER = HtmlFormatter(cssclass="highlight", wrapcode=True, nowrap=False)
+from pygments.style import Style
+from pygments.token import Token, Keyword, Comment, Error, Generic, Name, String, Number
+
+
+class LectureStyle(Style):
+    """Mostly black; blue keywords, green comments, red sorry/errors, bold tactics."""
+    background_color = "#ffffff"
+    default_style = ""
+    styles = {
+        Token: "#111111",
+        Keyword: "#1a4fb4",
+        Comment: "italic #1d6b2f",
+        Generic.Error: "bold #b3141c",
+        Error: "bold #b3141c",
+        Name.Function: "bold #111111",
+        String: "#111111",
+        Number: "#111111",
+    }
+
+
+TACTICS = set("""intro intros exact apply refine rfl simp simp_all omega decide norm_num rw rwa
+cases rcases obtain induction constructor left right use exists contradiction exfalso
+by_contra by_contra! by_cases push_neg push unfold trivial assumption calc linarith nlinarith
+positivity ring ring_nf field_simp aesop tauto suffices specialize subst exacts split
+next all_goals any_goals first repeat try trace_state native_decide gcongr congr ext funext
+symm trans change show_term infer_instance norm_cast push_cast exact_mod_cast interval_cases
+fin_cases revert clear rename_i set refine' grind""".split())
+
+
+from pygments.filter import Filter
+
+
+class _LeanFilter(Filter):
+    def filter(self, lexer, stream):
+        return _lean_filter(lexer, stream)
+
+
+def _lean_filter(lexer, stream):
+    for ttype, value in stream:
+        if ttype is Name and value in TACTICS:
+            yield Name.Function, value
+        elif value == "sorry":
+            yield Generic.Error, value
+        else:
+            yield ttype, value
+
+
+FORMATTER = HtmlFormatter(cssclass="highlight", wrapcode=True, nowrap=False, style=LectureStyle)
 
 LECTURES = [
     {
@@ -256,7 +303,10 @@ def lexer_for(lang: str):
     if not key:
         return TextLexer()
     try:
-        return get_lexer_by_name(key)
+        lx = get_lexer_by_name(key)
+        if key == "lean4":
+            lx.add_filter(_LeanFilter())
+        return lx
     except ClassNotFound:
         return TextLexer()
 
