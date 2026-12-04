@@ -15,6 +15,13 @@ They are meant to be read in this order:
 7. [Equals for Equals](https://drewarrowood.github.io/russell-essays/equals-for-equals/) — Rewriting, calc, and the elaborator, with Pythagoras
 8. [The Types Under the Proofs](https://drewarrowood.github.io/russell-essays/the-types-under-the-proofs/) — Type theory, Church, and induction
 
+Two reference pages go with them:
+
+- [Glossary of the Lean Used](https://drewarrowood.github.io/russell-essays/lean-glossary/): every Lean element the lectures use, with its meaning, what it is to the elaborator or kernel, a compiled example, and where it appears
+- [What the Lectures Left Out](https://drewarrowood.github.io/russell-essays/what-the-lectures-left-out/): the Lean needed for long proofs that the lectures never use, ranked, with compiled examples
+
+Their sources are in `reference/`, and `reference/lean/` holds the two files used to compile every example (Lean 4.34.1, Mathlib v4.34.1).
+
 The dated Markdown files in this repository are the source. To rebuild the site after editing a lecture:
 
 ```bash

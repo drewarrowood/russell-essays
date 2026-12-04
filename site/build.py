@@ -144,6 +144,31 @@ LECTURES = [
     },
 ]
 
+REFERENCES = [
+    {
+        "slug": "lean-glossary",
+        "file": "reference/lean-glossary.md",
+        "subtitle": "A semantic reference for the eight lectures",
+        "description": (
+            "Every piece of Lean the lectures use, from commands and universes to "
+            "tactics and Mathlib lemmas: what each one means, what it amounts to for "
+            "the elaborator or the kernel, a minimal example that compiles, and the "
+            "lectures where it appears."
+        ),
+    },
+    {
+        "slug": "what-the-lectures-left-out",
+        "file": "reference/what-the-lectures-left-out.md",
+        "subtitle": "The Lean needed for long proofs that the lectures never use",
+        "description": (
+            "Judged against the glossary rather than a generic list: the tactics, "
+            "habits and library machinery a person needs to write complex proofs, "
+            "ranked, each with a compiled example and the place in the lectures "
+            "where it would have helped."
+        ),
+    },
+]
+
 INTRO = (
     "These eight lectures were written on the 3rd and 4th of December 2026. They are "
     "about logic as it now stands in a machine: Aristotle's syllogistic, Boole's "
@@ -306,7 +331,7 @@ def pager(lectures, i: int) -> str:
   </nav>"""
 
 
-def build_index(lectures) -> str:
+def build_index(lectures, references=()) -> str:
     items = []
     for i, lec in enumerate(lectures):
         items.append(
@@ -334,6 +359,7 @@ def build_index(lectures) -> str:
     <ol class="lectures">
       {''.join(items)}
     </ol>
+    {build_reference_list(references)}
   </main>
   {site_footer()}
 """
@@ -367,6 +393,69 @@ def build_lecture(lectures, i: int) -> str:
         title=f"{lec['title']} \u00b7 {SITE_TITLE}",
         description=lec["description"],
         canonical=f"{BASE_URL}/{lec['slug']}/",
+        css_prefix="../",
+        body_class="lecture-page",
+        body=body,
+        article=True,
+    )
+
+
+def build_reference_list(references) -> str:
+    if not references:
+        return ""
+    items = []
+    for j, ref in enumerate(references):
+        items.append(
+            f"""<li>
+      <a href="{ref['slug']}/">
+        <span class="num">{"AB"[j]}</span>
+        <div>
+          <h2>{esc(ref['title'])}</h2>
+          <p class="sub">{esc(ref['subtitle'])}</p>
+          <p class="desc">{esc(ref['description'])}</p>
+          <p class="meta">Reference \u00b7 {ref['words']:,} words</p>
+        </div>
+      </a>
+    </li>"""
+        )
+    return f"""<h2 class="section-head">Reference</h2>
+    <ol class="lectures references">
+      {''.join(items)}
+    </ol>"""
+
+
+def ref_nav(references, j: int) -> str:
+    other = references[1 - j] if len(references) == 2 else None
+    other_html = (
+        f'<a class="next" href="../{other["slug"]}/"><span class="dir">Reference</span><span class="title">{esc(other["title"])}</span></a>'
+        if other
+        else '<span class="next disabled"></span>'
+    )
+    return f"""<nav class="pager" aria-label="Reference">
+    <span class="prev disabled"></span>
+    <a class="home" href="../">Contents</a>
+    {other_html}
+  </nav>"""
+
+
+def build_reference(references, j: int) -> str:
+    ref = references[j]
+    article = md_to_html(ref["text"])
+    body = f"""{site_bar("../")}
+  {ref_nav(references, j)}
+  <main id="main" class="lecture-wrap">
+    <article class="lecture reference">
+      {article}
+    </article>
+  </main>
+  {ref_nav(references, j)}
+  <p class="lecture-foot">Reference \u00b7 {ref['words']:,} words \u00b7 <a href="{REPO_BLOB}/{ref['file']}">{esc(ref['file'])}</a> \u00b7 <a href="{GITHUB_REPO}/tree/main/reference/lean">Lean check files</a></p>
+  {site_footer()}
+"""
+    return page_shell(
+        title=f"{ref['title']} \u00b7 {SITE_TITLE}",
+        description=ref["description"],
+        canonical=f"{BASE_URL}/{ref['slug']}/",
         css_prefix="../",
         body_class="lecture-page",
         body=body,
@@ -411,7 +500,20 @@ def main() -> None:
     shutil.copyfile(STYLE_SRC, ASSETS / "style.css")
     (ASSETS / "pygments.css").write_text(FORMATTER.get_style_defs(".highlight"), encoding="utf-8")
     (DOCS / ".nojekyll").write_text("", encoding="utf-8")
-    (DOCS / "index.html").write_text(build_index(lectures), encoding="utf-8")
+    references = []
+    for spec in REFERENCES:
+        text = (ROOT / spec["file"]).read_text(encoding="utf-8")
+        item = dict(spec)
+        item["text"] = text
+        item["title"] = title_from(text)
+        item["words"] = word_count(text)
+        references.append(item)
+    (DOCS / "index.html").write_text(build_index(lectures, references), encoding="utf-8")
+    for j, ref in enumerate(references):
+        d = DOCS / ref["slug"]
+        d.mkdir()
+        (d / "index.html").write_text(build_reference(references, j), encoding="utf-8")
+        print(f"wrote {ref['slug']} ({ref['words']} words, title={ref['title']})")
     (DOCS / "404.html").write_text(build_404(), encoding="utf-8")
     for i, lec in enumerate(lectures):
         d = DOCS / lec["slug"]
