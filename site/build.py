@@ -605,6 +605,7 @@ def main() -> None:
         shutil.rmtree(DOCS)
     ASSETS.mkdir(parents=True)
     shutil.copyfile(STYLE_SRC, ASSETS / "style.css")
+    shutil.copytree(STYLE_SRC.parent / "fonts", ASSETS / "fonts")
     (ASSETS / "pygments.css").write_text("\n".join(l for l in FORMATTER.get_style_defs(".highlight").splitlines() if "linenos" not in l and ".hll" not in l), encoding="utf-8")
     (DOCS / ".nojekyll").write_text("", encoding="utf-8")
     references = []

@@ -4,11 +4,14 @@
 @font-face{font-family:"IBM Plex Mono";src:url("fonts/IBMPlexMono-Regular.ttf") format("truetype");font-weight:400;font-display:block}
 @font-face{font-family:"IBM Plex Mono";src:url("fonts/IBMPlexMono-SemiBold.ttf") format("truetype");font-weight:600;font-display:block}
 @font-face{font-family:"DejaVu Sans Mono Deck";src:url("fonts/DejaVuSansMono.ttf") format("truetype");font-display:block}
+@font-face{font-family:"Sym Math First";src:url("fonts/NotoSansMath-Regular.ttf") format("truetype");unicode-range:U+2190-22FF,U+25A0-25FF,U+27C0-27FF,U+2980-29FF,U+1D400-1D7FF;font-display:block}
+@font-face{font-family:"Sym DejaVu Sans";src:url("fonts/DejaVuSans.ttf") format("truetype");font-display:swap}
+@font-face{font-family:"Sym Noto Sans Math";src:url("fonts/NotoSansMath-Regular.ttf") format("truetype");font-display:swap}
 :root{
   --bg:#ffffff; --bg2:#ffffff; --panel:#ffffff; --ink:#111111; --muted:#111111; --dim:#111111;
   --gold:#1a4fb4; --teal:#1d6b2f; --rose:#b3141c; --blue:#1a4fb4; --green:#1d6b2f; --line:#111111;
-  --serif:"EB Garamond",Garamond,"Times New Roman",serif;
-  --mono:"IBM Plex Mono","DejaVu Sans Mono Deck","DejaVu Sans Mono",monospace;
+  --serif:"Sym Math First","EB Garamond","Sym DejaVu Sans","Sym Noto Sans Math",Garamond,"Times New Roman",serif;
+  --mono:"IBM Plex Mono","DejaVu Sans Mono Deck","DejaVu Sans Mono","Sym DejaVu Sans","Sym Noto Sans Math",monospace;
   --scale:1;
 }
 *{box-sizing:border-box}
