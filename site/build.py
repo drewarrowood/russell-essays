@@ -244,6 +244,23 @@ REFERENCES = [
     },
 ]
 
+RESPONSES = [
+    {
+        "slug": "what-the-certificate-proves",
+        "file": "2026-12-05-what-the-certificate-proves.md",
+        "author": "Émilie du Châtelet",
+        "subtitle": "A guest response by Émilie du Châtelet",
+        "description": (
+            "A reply, from natural philosophy, to the question of what the machine "
+            "takes for granted. A proof checker is a superb instrument for finding "
+            "what a demonstration assumes, and no instrument at all for finding which "
+            "assumptions are true of the world. The essay proposes formalizing "
+            "Principia Book I, Proposition 1 in Lean, and takes the vis viva dispute "
+            "as a question no certificate could have settled."
+        ),
+    },
+]
+
 INTRO = (
     "These lectures were written on the 3rd and 4th of December 2026. They are "
     "about logic as it now stands in a machine. An introductory lecture sets out "
@@ -352,8 +369,9 @@ def md_to_html(text: str) -> str:
     return "\n".join(pieces)
 
 
-def page_shell(*, title, description, canonical, css_prefix, body_class, body, article=False):
+def page_shell(*, title, description, canonical, css_prefix, body_class, body, article=False, author=None):
     ogtype = "article" if article else "website"
+    page_author = author or SITE_AUTHOR
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -361,7 +379,7 @@ def page_shell(*, title, description, canonical, css_prefix, body_class, body, a
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{esc(title)}</title>
   <meta name="description" content="{esc(description)}">
-  <meta name="author" content="{esc(SITE_AUTHOR)}">
+  <meta name="author" content="{esc(page_author)}">
   <link rel="canonical" href="{esc(canonical)}">
   <meta property="og:title" content="{esc(title)}">
   <meta property="og:description" content="{esc(description)}">
@@ -434,7 +452,7 @@ def pager(lectures, i: int) -> str:
   </nav>"""
 
 
-def build_index(lectures, references=()) -> str:
+def build_index(lectures, references=(), responses=()) -> str:
     items = []
     for i, lec in enumerate(lectures):
         sh = slides_href(lectures, i, "")
@@ -464,6 +482,7 @@ def build_index(lectures, references=()) -> str:
       {''.join(items)}
     </ol>
     {build_reference_list(references)}
+    {build_response_list(responses)}
   </main>
   {site_footer()}
 """
@@ -529,6 +548,64 @@ def build_reference_list(references) -> str:
     <ol class="lectures references">
       {''.join(items)}
     </ol>"""
+
+
+def build_response_list(responses) -> str:
+    if not responses:
+        return ""
+    items = []
+    for j, resp in enumerate(responses):
+        items.append(
+            f"""<li>
+      <a href="{resp['slug']}/">
+        <span class="num">{j + 1}</span>
+        <div>
+          <h2>{esc(resp['title'])}</h2>
+          <p class="sub">{esc(resp['subtitle'])}</p>
+          <p class="desc">{esc(resp['description'])}</p>
+          <p class="meta">Guest response \u00b7 {esc(resp['author'])} \u00b7 {resp['words']:,} words</p>
+        </div>
+      </a>
+    </li>"""
+        )
+    return f"""<h2 class="section-head">Responses</h2>
+    <ol class="lectures references">
+      {''.join(items)}
+    </ol>"""
+
+
+def resp_nav() -> str:
+    return """<nav class="pager" aria-label="Response">
+    <span class="prev disabled"></span>
+    <a class="home" href="../">Contents</a>
+    <span class="next disabled"></span>
+  </nav>"""
+
+
+def build_response(resp) -> str:
+    article = md_to_html(resp["text"])
+    author = resp["author"]
+    body = f"""{site_bar("../")}
+  {resp_nav()}
+  <main id="main" class="lecture-wrap">
+    <article class="lecture">
+      {article}
+    </article>
+  </main>
+  {resp_nav()}
+  <p class="lecture-foot">Guest response \u00b7 {esc(author)} \u00b7 {resp['words']:,} words \u00b7 <a href="{REPO_BLOB}/{resp['file']}">{esc(resp['file'])}</a></p>
+  {site_footer()}
+"""
+    return page_shell(
+        title=f"{resp['title']} \u00b7 {author}",
+        description=resp["description"],
+        canonical=f"{BASE_URL}/{resp['slug']}/",
+        css_prefix="../",
+        body_class="lecture-page",
+        body=body,
+        article=True,
+        author=author,
+    )
 
 
 def ref_nav(references, j: int) -> str:
@@ -616,7 +693,20 @@ def main() -> None:
         item["title"] = title_from(text)
         item["words"] = word_count(text)
         references.append(item)
-    (DOCS / "index.html").write_text(build_index(lectures, references), encoding="utf-8")
+    responses = []
+    for spec in RESPONSES:
+        text = (ROOT / spec["file"]).read_text(encoding="utf-8")
+        item = dict(spec)
+        item["text"] = text
+        item["title"] = title_from(text)
+        item["words"] = word_count(text)
+        responses.append(item)
+    (DOCS / "index.html").write_text(build_index(lectures, references, responses), encoding="utf-8")
+    for resp in responses:
+        d = DOCS / resp["slug"]
+        d.mkdir()
+        (d / "index.html").write_text(build_response(resp), encoding="utf-8")
+        print(f"wrote {resp['slug']} ({resp['words']} words, title={resp['title']})")
     for j, ref in enumerate(references):
         d = DOCS / ref["slug"]
         d.mkdir()

@@ -24,6 +24,10 @@ Two reference pages go with them:
 
 Their sources are in `reference/`. `reference/lean/` holds the files used to compile every example: `GlossaryCheck.lean` and `GapsCheck.lean` for the two reference pages, and `IntroductoryLectureCheck.lean` and `WorkingBackwardsCheck.lean` for the introductory lecture and Lecture IX (Lean 4.34.1, Mathlib v4.34.1). In `WorkingBackwardsCheck.lean` the `sorry` warnings are the deliberate unfinished stages of Lecture IX, and the one deprecation warning is the `push_neg` example.
 
+A guest response to the lectures:
+
+- [What the Certificate Proves](https://drewarrowood.github.io/russell-essays/what-the-certificate-proves/) — Émilie du Châtelet, on Newton's ultimate ratios, living force, and what a formal certificate does and does not prove
+
 The dated Markdown files in this repository are the source. To rebuild the site after editing a lecture:
 
 ```bash
