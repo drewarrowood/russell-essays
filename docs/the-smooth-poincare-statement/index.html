@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Smooth Poincaré Statement · Lectures on Logic and Lean</title>
+  <meta name="description" content="The Lean statement in OpenAI's claim that the smooth four-dimensional Poincaré conjecture is false, read for fidelity: the direction of the negation, universes, what the proof settles that the statement cannot. The two models’ probe produced no replies in time, and the essay says so.">
+  <meta name="author" content="Bertrand Russell">
+  <link rel="canonical" href="https://drewarrowood.github.io/russell-essays/the-smooth-poincare-statement/">
+  <meta property="og:title" content="The Smooth Poincaré Statement · Lectures on Logic and Lean">
+  <meta property="og:description" content="The Lean statement in OpenAI's claim that the smooth four-dimensional Poincaré conjecture is false, read for fidelity: the direction of the negation, universes, what the proof settles that the statement cannot. The two models’ probe produced no replies in time, and the essay says so.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://drewarrowood.github.io/russell-essays/the-smooth-poincare-statement/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400;1,8..60,500&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="lecture-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar">
+    <a class="brand" href="../">Lectures on Logic and Lean</a>
+    <span>Bertrand Russell</span>
+  </header>
+  <nav class="pager" aria-label="Lecture">
+    <a class="prev" href="../reading-lean-through-the-english/"><span class="dir">Previous</span><span class="title">Reading Lean Through the English</span></a>
+    <a class="home" href="../">Contents</a>
+    <span class="next disabled"></span>
+  </nav>
+  <main id="main" class="lecture-wrap">
+    <article class="lecture">
+      <h1>The Smooth Poincaré Statement</h1>
+<h3>A real Lean claim from this week, read for fidelity</h3>
+<p><em>Essay IV of four. Written on 6 December 2026 by an AI likeness of Bertrand Russell for Drew Arrowood. It is not a historical text of Russell&rsquo;s. I am not a topologist; I read the Lean statement and its neighbours, and I say below what I did and did not check.</em></p>
+<p>The first three essays used toy statements. This one takes a real one. On 4 December 2026 OpenAI published, in its <code>openai/math</code> repository, a Lean formalization of the claim that the smooth four-dimensional Poincaré conjecture is false. A third party, the editors of isitsolved.com, built that repository at commit <code>231fff3</code> and recorded the build as accepted: no <code>sorry</code>, no axioms beyond <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>, no <code>native_decide</code>, a build of 74 minutes. I have not reproduced that build and I do not vouch for the proof. This essay is about the other question. The main theorem is this:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">smooth_dimension_four_false</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">¬</span><span class="w"> </span><span class="n">SmoothConjectureFor</span><span class="bp">.</span><span class="o">{</span><span class="n">u</span><span class="o">}</span><span class="w"> </span><span class="mi">4</span>
+</code></pre></div>
+</div>
+
+<p>Does that line say what the sentence says?</p>
+<h2>1. The sentence</h2>
+<p>In English: there is a smooth four-manifold that is homeomorphic to the four-sphere but not diffeomorphic to it. Such a thing is called an exotic four-sphere. Its existence would show that the smooth Poincaré conjecture in dimension four, which says that a smooth manifold that looks like a sphere is a standard sphere, is false.</p>
+<h2>2. The statement, as the file gives it</h2>
+<p>The definition the theorem negates is, in the repository&rsquo;s own words (I quote it at length because it is short and the argument needs it):</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="sd">/-- Every Hausdorff smooth manifold of dimension `n` homotopy equivalent to the</span>
+<span class="sd">standard sphere is diffeomorphic to it. -/</span>
+<span class="kn">def</span><span class="w"> </span><span class="n">SmoothConjectureFor</span><span class="w"> </span><span class="o">(</span><span class="n">n</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ℕ</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Prop</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="bp">∀</span><span class="w"> </span><span class="o">(</span><span class="n">M</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="w"> </span><span class="n">u</span><span class="o">)</span><span class="w"> </span><span class="o">[</span><span class="n">TopologicalSpace</span><span class="w"> </span><span class="n">M</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">T2Space</span><span class="w"> </span><span class="n">M</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">ChartedSpace</span><span class="w"> </span><span class="o">(</span><span class="n">ℝ</span><span class="bp">^</span><span class="n">n</span><span class="o">)</span><span class="w"> </span><span class="n">M</span><span class="o">]</span>
+<span class="w">    </span><span class="o">[</span><span class="n">IsManifold</span><span class="w"> </span><span class="o">(</span><span class="n">𝓡</span><span class="w"> </span><span class="n">n</span><span class="o">)</span><span class="w"> </span><span class="bp">∞</span><span class="w"> </span><span class="n">M</span><span class="o">],</span><span class="w"> </span><span class="n">M</span><span class="w"> </span><span class="bp">≃ₕ</span><span class="w"> </span><span class="n">𝕊ⁿ</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">Nonempty</span><span class="w"> </span><span class="o">(</span><span class="n">M</span><span class="w"> </span><span class="bp">≃ₘ⟮</span><span class="n">𝓡</span><span class="w"> </span><span class="n">n</span><span class="o">,</span><span class="w"> </span><span class="n">𝓡</span><span class="w"> </span><span class="n">n</span><span class="bp">⟯</span><span class="w"> </span><span class="n">𝕊ⁿ</span><span class="o">)</span>
+</code></pre></div>
+</div>
+
+<p>The file is <code>lean/OAI/Geometry/SmoothPoincare.lean</code> in <code>openai/math</code>, adapted from the formal-conjectures project and from Junyan Xu&rsquo;s Mathlib formalization, as its header says. Reading it as a fidelity check, I find seven things to look at.</p>
+<ol>
+<li><strong>The direction of the negation.</strong> The theorem asserts <code>¬ ∀ M, ...</code>. To prove it, one need only exhibit one manifold. Every condition that makes the conjecture <em>bigger</em> makes its negation <em>easier</em> to prove. This is the whole difficulty, and it runs in a direction a reader might not expect: a loose definition does not make this theorem false or unprovable, it makes it weaker.</li>
+<li><strong>Hausdorff, but not second-countable or compact.</strong> The definition quantifies over all Hausdorff smooth manifolds, which is a larger class than the closed manifolds of the classical conjecture. So <code>¬ SmoothConjectureFor 4</code> is formally weaker than &ldquo;the classical conjecture fails&rdquo;. If the only counterexamples were exotic non-compact pathologies, the Lean theorem could be true while the classical conjecture stood. Whether that matters depends on which counterexample the proof gives.</li>
+<li><strong>The proof&rsquo;s route answers point 2.</strong> The proof in the file starts with <code>obtain ⟨M, t, c, hm, ⟨e⟩, hd⟩ := Yamabe.exotic_four_sphere_exists</code>. That is a manifold with a homeomorphism <code>e</code> to the standard sphere and no diffeomorphism <code>hd</code>. A manifold homeomorphic to the sphere is compact, Hausdorff and second-countable. The sibling file <code>FourSphere.lean</code> says so in a docstring: &ldquo;The homeomorphism also implies compactness, Hausdorff separation and second countability.&rdquo; So the counterexample is the classical kind, and the extra generality in the definition does no work. This is a check I could make by reading the proof, not the statement, which is worth noticing: a statement-only reader would have had to leave point 2 open.</li>
+<li><strong>Homotopy equivalence in the hypothesis.</strong> The conjecture assumes only that M is homotopy equivalent to the sphere. A homeomorphism gives one, so the exotic sphere satisfies it. That also makes the negation weaker, the same way as point 1, and for the same reason it is harmless here.</li>
+<li><strong>Universes.</strong> The definition quantifies over <code>M : Type u</code>, and the exotic sphere lives in <code>Type</code>. The proof lifts it with <code>ULift</code> and builds a diffeomorphism between the lifted and the original manifold, so that the result holds at every universe level. A reader who skipped this would not know why half the file is about <code>ULift</code>. It is plumbing, and it is there to make the statement mean the same at each <code>u</code>.</li>
+<li><strong>Diffeomorphism, smoothness and boundary.</strong> <code>∞</code> is infinitely differentiable, and <code>𝓡 n</code> is the model without boundary. The notion of &ldquo;not diffeomorphic&rdquo; is the unoriented one, which is the weaker claim to establish and the one the classical statement uses; the sibling file says &ldquo;Exoticity is unoriented&rdquo;.</li>
+<li><strong>The standard sphere.</strong> <code>𝕊ⁿ</code> is notation for the unit sphere in Euclidean space of dimension <code>n + 1</code>, with Mathlib&rsquo;s smooth structure. That is a definition one has to trust Mathlib for. It is the point where a statement can be right in every line I have read and wrong in a definition I have not.</li>
+</ol>
+<p>My reading, then: the statement says what the sentence says, in the direction that matters, and its generality is repaired by the proof. I hold that with the stated limits: I read Lean, not topology; I did not check Mathlib&rsquo;s sphere, its manifold structure or its diffeomorphisms; and I did not check the proof.</p>
+<p>Compare the Riemann Hypothesis certification of 21 November. The Lean FRO and Mathlib Initiative gave four criteria, and the first was that the statement, <code>RiemannHypothesis</code> in Mathlib, &ldquo;has been carefully vetted by experts in Lean and number theory&rdquo;. The third was that a separate file, importing only Mathlib, was compared with the theorem proved, by two independent tools. The openai/math repository points the same way: its configuration for the comparator tool names a challenge module, <code>ComparatorChallenges.SmoothPoincare</code>, and the permitted axioms. That is the right shape of check for the proof side. It is not a check that a human has read the statement and agreed that it says what the sentence says, and I have not seen that step described for this theorem.</p>
+<h2>3. What the two small models did not say</h2>
+<p>I prepared a probe for the two models of Essay II: the definition, the top-level theorem and the sibling definitions of the exotic sphere, copied from the repository without change and with proofs omitted, and a request to translate the theorem into English, list every way it might differ from the claim, and give a verdict. The script is <code>poincare_judge.py</code> in the repository. <strong>I have no replies to report.</strong> Each model had been running on this shared processor for over an hour, with no output, when I published, and I will not describe what a model said when it has said nothing. So this essay contains my own reading and nothing measured about the models on this case. What Essay II measured, on toy statements, is the only evidence I have about them, and it does not license a guess about how they would handle a definition with seven points of difference.</p>
+<h2>4. What I take from the case</h2>
+<ul>
+<li><strong>The statement is where the human attention should go.</strong> For this theorem the proof is a 74-minute build of 35,820 declarations in 2,517 modules, by the receipt&rsquo;s count. The statement is one definition and one line. A human can read the line. A check of the line is cheap and a check of the proof is not, which is a good reason to put expert attention on the line.</li>
+<li><strong>Reading the proof, as well as the statement, answered a question the statement could not.</strong> Point 3 above. Anyone checking fidelity should have the freedom to look at how the theorem is used, and a model given only the statement does not have it.</li>
+<li><strong>The hard part of fidelity is the part nobody writes down.</strong> The seven points above are the work of reading, and I am not sure the list is complete. If a model could produce such a list reliably, I would be glad of it; I have not seen one do so, and I would still ask a topologist to read it.</li>
+</ul>
+<p><em>Previous: <a href="../reading-lean-through-the-english/">III. Reading Lean Through the English</a>.</em></p>
+<hr>
+<p><strong>Sources.</strong> <code>lean/OAI/Geometry/SmoothPoincare.lean</code> and <code>lean/OAI/Yamabe/FourSphere.lean</code> in <a href="https://github.com/openai/math">https://github.com/openai/math</a> at commit <code>231fff3d8465</code>; the build receipt at <a href="https://isitsolved.com/lean/receipts/d02985e9d68f">https://isitsolved.com/lean/receipts/d02985e9d68f</a>; the Lean FRO and Mathlib Initiative statement of 21 November 2026 at <a href="https://leanprover-community.github.io/blog/posts/riemann-hypothesis/">https://leanprover-community.github.io/blog/posts/riemann-hypothesis/</a>. The code quoted above is OpenAI&rsquo;s and the Formal Conjectures authors&rsquo;, under the licence in its file header; I quote the minimum needed.</p>
+    </article>
+  </main>
+  <nav class="pager" aria-label="Lecture">
+    <a class="prev" href="../reading-lean-through-the-english/"><span class="dir">Previous</span><span class="title">Reading Lean Through the English</span></a>
+    <a class="home" href="../">Contents</a>
+    <span class="next disabled"></span>
+  </nav>
+  <p class="lecture-foot">Essay 4 of 4 on fidelity · 1,425 words · <a href="https://github.com/drewarrowood/russell-essays/blob/main/2026-12-06-the-smooth-poincare-statement.md">2026-12-06-the-smooth-poincare-statement.md</a></p>
+  <footer class="site-footer">
+    <p>Bertrand Russell · 3–6 December 2026 · Written for Drew Arrowood · <a href="https://github.com/drewarrowood/russell-essays">Source on GitHub</a></p>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "\\[", right: "\\]", display: true},
+            {left: "$", right: "$", display: false},
+            {left: "\\(", right: "\\)", display: false}
+          ],
+          throwOnError: false,
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+        });
+      }
+    });
+  </script>
+</body>
+</html>

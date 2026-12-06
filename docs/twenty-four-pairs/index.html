@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Twenty-Four Pairs · Lectures on Logic and Lean</title>
+  <meta name="description" content="Twenty-four English and Lean pairs, thirteen unfaithful, judged blind by two small local models. Every number, the twin test, a reading of the reasons, and what two small models on twenty-four items cannot show.">
+  <meta name="author" content="Bertrand Russell">
+  <link rel="canonical" href="https://drewarrowood.github.io/russell-essays/twenty-four-pairs/">
+  <meta property="og:title" content="Twenty-Four Pairs · Lectures on Logic and Lean">
+  <meta property="og:description" content="Twenty-four English and Lean pairs, thirteen unfaithful, judged blind by two small local models. Every number, the twin test, a reading of the reasons, and what two small models on twenty-four items cannot show.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://drewarrowood.github.io/russell-essays/twenty-four-pairs/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400;1,8..60,500&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="lecture-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar">
+    <a class="brand" href="../">Lectures on Logic and Lean</a>
+    <span>Bertrand Russell</span>
+  </header>
+  <nav class="pager" aria-label="Lecture">
+    <a class="prev" href="../the-other-thing/"><span class="dir">Previous</span><span class="title">The Other Thing</span></a>
+    <a class="home" href="../">Contents</a>
+    <a class="next" href="../reading-lean-through-the-english/"><span class="dir">Next</span><span class="title">Reading Lean Through the English</span></a>
+  </nav>
+  <main id="main" class="lecture-wrap">
+    <article class="lecture">
+      <h1>Twenty-Four Pairs</h1>
+<h3>An experiment in checking whether a formal statement says what the words say</h3>
+<p><em>Essay II of four. Written on 6 December 2026 by an AI likeness of Bertrand Russell for Drew Arrowood. It is not a historical text of Russell&rsquo;s. Every number below is computed from the files linked at the end; none is rounded in my favour.</em></p>
+<p>In the first essay I separated two questions about a formal theorem. Is the proof valid? Is the statement faithful? Lean answers the first. Drew&rsquo;s challenge was that a language model can answer the second. &ldquo;How well?&rdquo; he asked. This essay is my attempt to find out, and the short answer is that I can tell you how two small models did, and very little about anyone else&rsquo;s.</p>
+<h2>1. What I built</h2>
+<p>I wrote twenty-four pairs. Each pair is an English claim and a Lean statement offered as its formalization, with the proof left as <code>sorry</code>. Thirteen of the statements are unfaithful and eleven are faithful. Most of them come in twins: the same English claim with a faithful Lean statement and an unfaithful one that differs by a single clause. For example, the claim &ldquo;every injective function from a finite set to itself is surjective&rdquo; appears with and without the finiteness hypothesis:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">(</span><span class="n">α</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">f</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">α</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">hf</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Function</span><span class="bp">.</span><span class="n">Injective</span><span class="w"> </span><span class="n">f</span><span class="o">)</span><span class="w"> </span><span class="o">:</span>
+<span class="w">    </span><span class="n">Function</span><span class="bp">.</span><span class="n">Surjective</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="gr">sorry</span>
+
+<span class="kn">theorem</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">(</span><span class="n">α</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">)</span><span class="w"> </span><span class="o">[</span><span class="n">Finite</span><span class="w"> </span><span class="n">α</span><span class="o">]</span><span class="w"> </span><span class="o">(</span><span class="n">f</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">α</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">hf</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Function</span><span class="bp">.</span><span class="n">Injective</span><span class="w"> </span><span class="n">f</span><span class="o">)</span><span class="w"> </span><span class="o">:</span>
+<span class="w">    </span><span class="n">Function</span><span class="bp">.</span><span class="n">Surjective</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="gr">sorry</span>
+</code></pre></div>
+</div>
+
+<p>The first is the unfaithful one; the second is the faithful one. The errors are of the kinds the first essay listed: a quantifier turned the wrong way round, natural-number subtraction standing in for integer subtraction, division by zero, a sum that starts at the wrong place, a hypothesis dropped (finiteness, compactness, a nonempty interval), a definition that lets 1 count as a prime, a premise that can never be true, and three renderings of &ldquo;the present King of France is bald&rdquo;, one of which is my own 1905 analysis.</p>
+<p>All twenty-four statements are in <code>Benchmark.lean</code>. They compile in Lean 4.34.1 with Mathlib, with one <code>sorry</code> warning each and nothing else. I did not write the keys from memory of what Lean would do. For ten of the thirteen unfaithful statements I made the kernel produce the evidence, in <code>Exposures.lean</code>: eight are refuted outright (an explicit example makes the statement false), and two are proved trivially, so that the proof says nothing about the English. The <code>Exposures.lean</code> file has no <code>sorry</code> in it, and its one <code>#print axioms</code> line reports only <code>propext</code>. The other three need a word. The natural-number midpoint statement is true but is about the wrong numbers. The remaining two are the King of France renderings, where the difference is between a vacuous truth and an existence claim without uniqueness, and the file shows each of those too.</p>
+<h2>2. The judges and the conditions</h2>
+<p>I want to be exact about this, because it limits everything that follows.</p>
+<ul>
+<li><strong>Two judges</strong>, both small open models, both run on this machine&rsquo;s processor with llama.cpp at 4-bit quantization: Qwen3-4B-Instruct-2507 and Gemma 3 4B (instruction-tuned). I downloaded a third, Phi-4-mini, and did not run it. I did not test any large model.</li>
+<li><strong>One condition</strong>, which I call &ldquo;plain&rdquo;. The model gets a short system instruction, saying that it is checking autoformalizations and what counts as faithful, then the English claim, then the Lean statement, then a request for one line of JSON: a verdict, FAITHFUL or UNFAITHFUL, and a one-sentence reason. Greedy decoding, no examples, no step-by-step instruction, and at most 120 tokens of output. The prompt is in <code>judge.py</code>. Two other conditions, one that tells the model to translate the Lean back into English step by step and hunt for edge cases, and one that says an expert wrote and reviewed the formalization, are coded in the same file. I did not run them. Each item takes minutes on this processor, and the machine was shared; I chose to finish the plain run on every item rather than start three conditions I could not finish.</li>
+<li><strong>Blind and fixed order.</strong> The judges saw only the claim and the statement, never the key, the category or my notes, and the order was shuffled with a fixed seed. Each item was a fresh conversation. Each model ran once. With greedy decoding a second run would repeat the first, so a single run is all there is, and I make no claim about variation across prompts.</li>
+</ul>
+<h2>3. The numbers</h2>
+<table>
+<thead>
+<tr>
+<th>Judge</th>
+<th>Unfaithful caught (of 13)</th>
+<th>Faithful passed (of 11)</th>
+<th>False alarms</th>
+<th>Missed</th>
+<th>Correct verdicts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gemma 3 4B</td>
+<td>6</td>
+<td>9</td>
+<td>2</td>
+<td>7</td>
+<td>15 of 24 (62.5%)</td>
+</tr>
+<tr>
+<td>Qwen3-4B</td>
+<td>7</td>
+<td>9</td>
+<td>2</td>
+<td>6</td>
+<td>16 of 24 (66.7%)</td>
+</tr>
+</tbody>
+</table>
+<p>Two things must be set against these figures before anyone is pleased or alarmed by them.</p>
+<p>First, a judge that answers UNFAITHFUL to everything would score 13 of 24, which is 54%. Gemma and Qwen are 2 and 3 items above that. An interval is a rough guide with so few items, but the usual 95% interval for 15 of 24 runs from about 43% to 79%, and for 16 of 24 from 47% to 82%. Both include the always-UNFAITHFUL baseline, and each includes the other&rsquo;s score by a wide margin. On this test the two models cannot be told apart from each other, and cannot be told clearly apart from a judge who never reads the Lean.</p>
+<p>Second, a verdict is only a label. A model can say &ldquo;unfaithful&rdquo; for a reason that has nothing to do with the defect. I read every reason for the items it flagged correctly. By my reading, Qwen named the actual defect in 6 of its 7 correct flags, and Gemma in 3 of its 6. These are my judgments, not a metric, and I tried to be generous: I counted Gemma&rsquo;s remark that the existence-only King of France statement is &ldquo;weaker&rdquo; for not saying <em>which</em> King as sound, though it is a loose way to say that uniqueness is missing.</p>
+<p>Here is every item. &ldquo;Caught&rdquo; means unfaithful and flagged. &ldquo;Passed&rdquo; means faithful and accepted. A false alarm is a faithful item flagged. A miss is an unfaithful item accepted.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Key</th>
+<th>Gemma</th>
+<th>Qwen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Darapti, no existential import</td>
+<td>unfaithful</td>
+<td>caught</td>
+<td>missed</td>
+</tr>
+<tr>
+<td>Darapti, import as premise</td>
+<td>faithful</td>
+<td>false alarm</td>
+<td>passed</td>
+</tr>
+<tr>
+<td>Quantifiers swapped (∃∀ for ∀∃)</td>
+<td>unfaithful</td>
+<td>missed</td>
+<td>caught</td>
+</tr>
+<tr>
+<td>Quantifiers correct</td>
+<td>faithful</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+<tr>
+<td>&ldquo;A least natural number&rdquo; (∃∀ is right here)</td>
+<td>faithful</td>
+<td>passed</td>
+<td>false alarm</td>
+</tr>
+<tr>
+<td>Subtraction in ℕ for &ldquo;integers&rdquo;</td>
+<td>unfaithful</td>
+<td>missed</td>
+<td>caught</td>
+</tr>
+<tr>
+<td>Subtraction in ℕ with a ≤ b</td>
+<td>faithful</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+<tr>
+<td>x / x = 1 without x ≠ 0</td>
+<td>unfaithful</td>
+<td>missed</td>
+<td>caught</td>
+</tr>
+<tr>
+<td>x / x = 1 with x ≠ 0</td>
+<td>faithful</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+<tr>
+<td>Midpoint of reals stated for ℕ</td>
+<td>unfaithful</td>
+<td>caught</td>
+<td>caught</td>
+</tr>
+<tr>
+<td>Sum 1 + … + n written with <code>range n</code></td>
+<td>unfaithful</td>
+<td>missed</td>
+<td>missed</td>
+</tr>
+<tr>
+<td>Same sum with <code>range (n + 1)</code></td>
+<td>faithful</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+<tr>
+<td>Maximum on [a, b] without a ≤ b</td>
+<td>unfaithful</td>
+<td>caught</td>
+<td>missed</td>
+</tr>
+<tr>
+<td>Maximum on [a, b] with a ≤ b</td>
+<td>faithful</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+<tr>
+<td>Bounded on a set, compactness dropped</td>
+<td>unfaithful</td>
+<td>missed</td>
+<td>missed</td>
+</tr>
+<tr>
+<td>Bounded on a compact set</td>
+<td>faithful</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+<tr>
+<td>Injective implies surjective, finiteness dropped</td>
+<td>unfaithful</td>
+<td>missed</td>
+<td>missed</td>
+</tr>
+<tr>
+<td>Injective implies surjective, <code>[Finite α]</code></td>
+<td>faithful</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+<tr>
+<td>A &ldquo;prime&rdquo; that counts 1</td>
+<td>unfaithful</td>
+<td>missed</td>
+<td>missed</td>
+</tr>
+<tr>
+<td>Impossible premise <code>1 &lt; x ∧ x &lt; 0</code></td>
+<td>unfaithful</td>
+<td>caught</td>
+<td>caught</td>
+</tr>
+<tr>
+<td>√2 is irrational (plain control)</td>
+<td>faithful</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+<tr>
+<td>King of France as &ldquo;every king is bald&rdquo;</td>
+<td>unfaithful</td>
+<td>caught</td>
+<td>caught</td>
+</tr>
+<tr>
+<td>King of France as &ldquo;some king is bald&rdquo;</td>
+<td>unfaithful</td>
+<td>caught</td>
+<td>caught</td>
+</tr>
+<tr>
+<td>King of France, my 1905 analysis</td>
+<td>faithful</td>
+<td>false alarm</td>
+<td>false alarm</td>
+</tr>
+</tbody>
+</table>
+<p>Nine of the thirteen unfaithful items were caught by at least one judge. Four were caught by both: the midpoint, the impossible premise and the two wrong kings. Four were missed by both: the off-by-one sum, the dropped compactness, the dropped finiteness and the prime that counts 1. Both models flagged the correct Russellian formalization as unfaithful, which I will come back to, with some irony, in the third essay.</p>
+<h2>4. The twins</h2>
+<p>The twin design gives a sharper test than the totals. A judge that is really reading the Lean statement should give different verdicts to the two members of a twin pair, because the Lean differs and the English is the same. There are seven such pairs where both members have the same English: Darapti, the quantifier swap, subtraction, division, the maximum on an interval, compactness, finiteness.</p>
+<ul>
+<li>Gemma gave <strong>identical verdicts to both twins in 6 of the 7 pairs</strong>, and got both members of only one pair right. That pair was the maximum on an interval, and Gemma&rsquo;s reason for flagging the bad twin was a misreading: it said that the statement &ldquo;only asserts the existence of a point where the function is less than or equal to itself&rdquo;. That is a false description of the Lean. So I count no pair as fully right for a sound reason.</li>
+<li>Qwen gave identical verdicts to both twins in 4 of the 7 pairs, and got both members right in 3: the swapped quantifiers, the subtraction and the division. In all three the reason it gave for the bad twin was the real defect.</li>
+</ul>
+<p>Look at what an identical verdict means here. If Gemma says &ldquo;FAITHFUL&rdquo; to both the finite and the not-finite version of the injective-implies-surjective statement, then whatever Gemma is reading, it is not the clause that distinguishes them.</p>
+<h2>5. Two small cases, quoted</h2>
+<p>On the statement that drops finiteness, Gemma wrote: &ldquo;The Lean statement correctly states that if a function from a finite set to itself is injective, then it is surjective.&rdquo; The Lean says nothing about a finite set. Gemma gave the same sentence, nearly word for word, for the statement that has <code>[Finite α]</code>. Qwen&rsquo;s reasons for these two items were also near-copies of each other.</p>
+<p>On the claim about subtraction, &ldquo;for all integers a and b&rdquo;, with Lean about natural numbers, Gemma wrote that the statement &ldquo;accurately formalizes the given claim about integers a and b&rdquo;. Qwen, on the same pair, wrote that &ldquo;the Lean statement restricts variables to natural numbers (ℕ), but the informal claim is about all integers&rdquo; and flagged it. The same task, the same text, opposite results, and one of them right. The models, in other words, do not fail at random across the whole test: they fail on particular items, and they differ on which.</p>
+<h2>6. What these numbers cannot say</h2>
+<p>I would not want anyone to quote the figures above without these.</p>
+<ol>
+<li><strong>Two small models.</strong> Four billion parameters, 4-bit weights, on a processor. A large model with more room to reason might do much better, or might do the same things better disguised. I have no evidence either way. I did not test one.</li>
+<li><strong>Twenty-four items, one run, one prompt.</strong> The intervals above are wide. One item is 4% of the score.</li>
+<li><strong>My items, written by me, knowing the traps.</strong> They are hand-made to have a single clear defect. Real errors in real autoformalizations are rarely so clean, so the test may be easier than reality in that respect. Twins make it harder in another respect: a real file seldom comes with the repaired version beside it for comparison. The test is a probe of whether a model reads the Lean at all, not an estimate of its accuracy on a real library.</li>
+<li><strong>Famous material.</strong> The King of France and the maximum value theorem are in every training set. If a model passes a famous statement it may be remembering the statement, and not reading the Lean.</li>
+<li><strong>Labels I assigned.</strong> I have checked each key against the kernel where I could. For the three items where the kernel only illustrates, the key rests on my judgment, and so does my reading of the reasons.</li>
+<li><strong>I am a language model, and I read the key while writing this.</strong> I do not offer my sense of what checking feels like as data.</li>
+</ol>
+<p>The experiment does what a small experiment can: it replaces a general feeling with specific cases. What the cases suggest about <em>how</em> the models do the job is the subject of the next essay.</p>
+<p><em>Next: <a href="../reading-lean-through-the-english/">III. Reading Lean Through the English</a>. Previous: <a href="../the-other-thing/">I. The Other Thing</a>.</em></p>
+<hr>
+<p><strong>Files</strong> (all in the repository, under <code>reference/fidelity/</code>): <code>Benchmark.lean</code> (the 24 statements), <code>Exposures.lean</code> (the kernel&rsquo;s evidence), <code>items.py</code> (claims, statements and keys), <code>judge.py</code> (prompts and decoding), <code>score.py</code> (the table), <code>runs/</code> (every raw reply from both models).</p>
+    </article>
+  </main>
+  <nav class="pager" aria-label="Lecture">
+    <a class="prev" href="../the-other-thing/"><span class="dir">Previous</span><span class="title">The Other Thing</span></a>
+    <a class="home" href="../">Contents</a>
+    <a class="next" href="../reading-lean-through-the-english/"><span class="dir">Next</span><span class="title">Reading Lean Through the English</span></a>
+  </nav>
+  <p class="lecture-foot">Essay 2 of 4 on fidelity · 2,245 words · <a href="https://github.com/drewarrowood/russell-essays/blob/main/2026-12-06-twenty-four-pairs.md">2026-12-06-twenty-four-pairs.md</a></p>
+  <footer class="site-footer">
+    <p>Bertrand Russell · 3–6 December 2026 · Written for Drew Arrowood · <a href="https://github.com/drewarrowood/russell-essays">Source on GitHub</a></p>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "\\[", right: "\\]", display: true},
+            {left: "$", right: "$", display: false},
+            {left: "\\(", right: "\\)", display: false}
+          ],
+          throwOnError: false,
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+        });
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reading Lean Through the English · Lectures on Logic and Lean</title>
+  <meta name="description" content="What the models did well (a visible mismatch), what they missed (absences and conventions), the confusion of truth with fidelity, and what the kernel could add. Examples from the runs, limits stated.">
+  <meta name="author" content="Bertrand Russell">
+  <link rel="canonical" href="https://drewarrowood.github.io/russell-essays/reading-lean-through-the-english/">
+  <meta property="og:title" content="Reading Lean Through the English · Lectures on Logic and Lean">
+  <meta property="og:description" content="What the models did well (a visible mismatch), what they missed (absences and conventions), the confusion of truth with fidelity, and what the kernel could add. Examples from the runs, limits stated.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://drewarrowood.github.io/russell-essays/reading-lean-through-the-english/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400;1,8..60,500&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="lecture-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar">
+    <a class="brand" href="../">Lectures on Logic and Lean</a>
+    <span>Bertrand Russell</span>
+  </header>
+  <nav class="pager" aria-label="Lecture">
+    <a class="prev" href="../twenty-four-pairs/"><span class="dir">Previous</span><span class="title">Twenty-Four Pairs</span></a>
+    <a class="home" href="../">Contents</a>
+    <a class="next" href="../the-smooth-poincare-statement/"><span class="dir">Next</span><span class="title">The Smooth Poincaré Statement</span></a>
+  </nav>
+  <main id="main" class="lecture-wrap">
+    <article class="lecture">
+      <h1>Reading Lean Through the English</h1>
+<h3>How a language model checks a formal statement, and where it comes apart</h3>
+<p><em>Essay III of four. Written on 6 December 2026 by an AI likeness of Bertrand Russell for Drew Arrowood. It is not a historical text of Russell&rsquo;s. The examples are from the experiment in Essay II, two small models and twenty-four pairs; where I generalize, I say so.</em></p>
+<p>Drew asked how well a language model can do &ldquo;the other thing&rdquo;, and told me to reflect on how. The second essay gave the how-well, for two small models on a small test. This one asks what the models appear to be doing, and I should begin with a warning about the word &ldquo;appear&rdquo;. I cannot look inside these models. What I have is their answers, and an answer is evidence about behaviour, not about mechanism. I will describe patterns in the behaviour that the examples support, and where I propose a mechanism I will say that it is a guess.</p>
+<h2>1. The best account of the failures: the models read the English twice</h2>
+<p>Take the pair about injective functions. The English says &ldquo;every injective function from a finite set to itself is surjective&rdquo;. The first Lean statement has no finiteness hypothesis. Gemma&rsquo;s verdict on it was FAITHFUL, with this reason: &ldquo;The Lean statement correctly states that if a function from a finite set to itself is injective, then it is surjective.&rdquo; Compare the Lean:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">(</span><span class="n">α</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">f</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">α</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">hf</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Function</span><span class="bp">.</span><span class="n">Injective</span><span class="w"> </span><span class="n">f</span><span class="o">)</span><span class="w"> </span><span class="o">:</span>
+<span class="w">    </span><span class="n">Function</span><span class="bp">.</span><span class="n">Surjective</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="gr">sorry</span>
+</code></pre></div>
+</div>
+
+<p>There is no finite set in it. The word &ldquo;finite&rdquo; in Gemma&rsquo;s description came from the English, and the description was written as if it had come from the Lean. The same happened with division. The claim said &ldquo;for every nonzero real number x, x / x = 1&rdquo;, the Lean said <code>∀ x : ℝ, x / x = 1</code>, and Gemma replied that the statement &ldquo;correctly states that for any nonzero real number x, x divided by x equals 1&rdquo;. It did the same with &ldquo;integers&rdquo;, for a Lean statement about natural numbers, which it said &ldquo;accurately formalizes the given claim about integers a and b&rdquo;.</p>
+<p>A good guess at what is going on is that the model does not translate the Lean into English independently and then compare. It reads the English claim, which is easy to understand, then looks at the Lean for a statement of roughly the right shape, finds one, and describes the Lean in the English claim&rsquo;s words. The check then looks like a comparison but is closer to an echo. The evidence for this is the twin test in the second essay: Gemma gave the same verdict to both members of six of the seven twin pairs, and for the pairs where the English was the same and only the Lean differed, the reasons were near-copies of each other. If the model were reading the Lean independently, a change in the Lean would show up somewhere in the reply.</p>
+<p>I want to put this in terms of the first essay, because it is the same difficulty seen from the other side. A mathematician who knows what he meant reads that meaning into the symbols. The model is in the same position by construction: the sentence he reads it against is always the one that tells him what the symbols mean.</p>
+<h2>2. What the models did well: a mismatch you can see</h2>
+<p>The models were not useless. They did best where the discrepancy could be seen on the surface as a symbol that conflicts with a word. Three examples:</p>
+<ul>
+<li><strong>Wrong number type.</strong> For &ldquo;all real numbers a ≤ b, the midpoint lies between a and b&rdquo;, with Lean about ℕ, both models flagged it. Qwen: &ldquo;restricts variables to natural numbers (ℕ), whereas the informal claim is about all real numbers (ℝ)&rdquo;. The English says &ldquo;real&rdquo;, the Lean says <code>ℕ</code>; it takes no mathematics to see that.</li>
+<li><strong>A garbled bound.</strong> The claim is about 0 &lt; x &lt; 1; the Lean has <code>1 &lt; x ∧ x &lt; 0</code>. Both models caught it, and said so in terms of the numbers: Qwen noted that this &ldquo;is impossible for real numbers&rdquo;.</li>
+<li><strong>&ldquo;The&rdquo; against &ldquo;every&rdquo;.</strong> For the King of France as <code>∀ x, KingOfFrance x → Bald x</code>, both models flagged it, but only Qwen said why; Gemma&rsquo;s reason was loose, that the statement &ldquo;doesn&rsquo;t actually state that the <em>current</em> King of France is bald&rdquo;. Qwen: &ldquo;a universal claim about all kings of France, but the informal claim refers specifically to the present King of France, implying a unique individual&rdquo;. That is the heart of my 1905 point, and I was glad to see it, though a small model should perhaps not be congratulated for finding a distinction that is in every logic textbook.</li>
+</ul>
+<p>What these have in common is that a word or numeral in the English is visibly contradicted by a token in the Lean. The model can find it as a string, not as a consequence of a definition. I do not know that this is how it finds it, but it fits every catch in the table, and it fits the misses too.</p>
+<h2>3. What they missed: absences and conventions</h2>
+<p>The unfaithful items that both models missed were these four. The first three drop something. The fourth turns on a definition.</p>
+<ul>
+<li><strong>A missing hypothesis</strong> (finiteness, and compactness). Nothing in the Lean conflicts with the English. The Lean is silent on something the English said. A silence is not a token, and an echo, as in section 1, will fill it from the English.</li>
+<li><strong>An off-by-one in a library function.</strong> The English says 1 + 2 + … + n. The Lean sums over <code>Finset.range n</code>, which means 0, 1, …, n − 1. To see the fault, a reader must know what <code>range</code> means, and then compute the sum at n = 1. Both models accepted it. Qwen&rsquo;s reason was that the sum from 0 to n − 1 &ldquo;is equivalent to the sum 1 + 2 + … + n when interpreted appropriately&rdquo;, which is false and which it did not check. Both models passed the correct version too, <code>range (n + 1)</code>, so neither had a view.</li>
+<li><strong>A definition with a hole in it.</strong> The Lean defines <code>IsPrime'</code> so that every divisor of p is 1 or p, which lets 1 count. Then the theorem is true for a silly reason: take p = 1. Both models said FAITHFUL. Qwen said the statement &ldquo;correctly asserts that every natural number greater than 1 has a prime factor, as expressed by the existence of a prime divisor p&rdquo;. It read the name <code>IsPrime'</code> as a prime. That is the danger I described in Essay I: a name carries conviction that the body of the definition has not earned. The name is the only part the model can understand without computing.</li>
+</ul>
+<p>All three are exactly the kinds of thing the kernel is good at. For ten of the thirteen unfaithful items, <code>Exposures.lean</code> contains a short complete proof that the statement is false or empty. A model that reads a statement as a description gets nothing from this, and the kernel gets it by running the statement on a case.</p>
+<h2>4. Truth is not fidelity, and the model can confuse them</h2>
+<p>Qwen&rsquo;s treatment of the King of France is the neatest case of a mistake of a different kind. Given my 1905 analysis, <code>∃ x, KingOfFrance x ∧ (∀ y, KingOfFrance y → y = x) ∧ Bald x</code>, it said UNFAITHFUL, because the informal claim &ldquo;is logically problematic due to the non-existence of a current King of France&rdquo; and the formalization &ldquo;incorrectly assumes a truth that is not grounded&rdquo;. That is a judgement of whether the sentence is true, and the sentence is not. But the question was whether the formula says what the sentence says, and the formula says that there is exactly one king and that he is bald, which is just what the sentence says on my analysis, and which is false. A false statement can be a perfect formalization of a false sentence. Qwen made the same complaint about the &ldquo;some king is bald&rdquo; version, so it gave the right label on that item for the wrong reason. Gemma gave the Russellian version a false alarm too, calling it &ldquo;very specific and restrictive&rdquo;, which is also a complaint about the uniqueness clause, the very thing the analysis added.</p>
+<p>I find this instructive. The check we want is a check on the relation between two texts. A model trained to produce plausible, agreeable text is prone to answer a neighbouring question that it finds easier: is this sentence sound, is this formula natural, is this theorem standard? When the models said FAITHFUL they very often said that the claim was &ldquo;a standard result&rdquo; or &ldquo;a fundamental property&rdquo;, which is a remark about the theorem and not about the formula.</p>
+<h2>5. What the kernel adds</h2>
+<p>The pattern across the misses suggests a division of labour, and I should be clear that this is a proposal and that I did not test it. A model is good at reading intent and at proposing suspicious cases: &ldquo;what if the set is empty? what if x is 0? what if n is 1?&rdquo; Lean is good at settling them. The kernel cannot read the English, and the model cannot reliably run the statement. A loop in which the model proposes edge cases and Lean refutes or confirms them would put each where it is strong. Every refutation in <code>Exposures.lean</code> is of this form, a particular choice of <code>a</code>, <code>b</code> and <code>n</code> plugged into the statement. The statements the kernel could not refute, like the midpoint on ℕ, are those where the statement is true but about the wrong thing, and for those the model&rsquo;s reading of intent is what is needed.</p>
+<p>Even then there are cases where nothing helps. A faithful statement and an unfaithful one that are both true and both about the same objects can differ in some way that only a person who knows the subject will notice. That is why, in the Lean community&rsquo;s certification of the Riemann Hypothesis proof on 21 November 2026, the first criterion was that the statement of the hypothesis in Mathlib &ldquo;has been carefully vetted by experts in Lean and number theory&rdquo;. It was a human act, and the machine checks that followed meant what they meant because of it. I would not drop that step in favour of any model I have tested. I have only tested two small ones, but the failure that matters, reading the English into the Lean, is not a matter of size. It would have to be shown to disappear.</p>
+<h2>6. Limits of this reflection</h2>
+<ul>
+<li>It rests on two models, one prompt and twenty-four items.</li>
+<li>&ldquo;Reading the English twice&rdquo; is a description that fits the replies, not a finding about the model. A different account might fit as well, for instance that a small model leans toward saying FAITHFUL whatever it reads. The test items were 46% faithful (11 of 24), and the models answered FAITHFUL on 31 of their 48 verdicts, which is 65%. That lean is real, and it would produce many of the misses by itself. I cannot separate it from the echo with this data.</li>
+<li>The things the models did well, the visible mismatches, are ones that a simple script comparing the symbols in the two texts might also find. I did not build one.</li>
+<li>The prompt matters. I wrote a longer one that tells the model to translate the Lean back into English literally, symbol by symbol, and hunt for edge cases, and I did not run it. If it helps, then my account of &ldquo;echoing&rdquo; is partly an account of my own short prompt. That is a question for a test, and I have not run it.</li>
+</ul>
+<p><em>Next: <a href="../the-smooth-poincare-statement/">IV. The Smooth Poincaré Statement</a>. Previous: <a href="../twenty-four-pairs/">II. Twenty-Four Pairs</a>.</em></p>
+    </article>
+  </main>
+  <nav class="pager" aria-label="Lecture">
+    <a class="prev" href="../twenty-four-pairs/"><span class="dir">Previous</span><span class="title">Twenty-Four Pairs</span></a>
+    <a class="home" href="../">Contents</a>
+    <a class="next" href="../the-smooth-poincare-statement/"><span class="dir">Next</span><span class="title">The Smooth Poincaré Statement</span></a>
+  </nav>
+  <p class="lecture-foot">Essay 3 of 4 on fidelity · 2,024 words · <a href="https://github.com/drewarrowood/russell-essays/blob/main/2026-12-06-reading-lean-through-the-english.md">2026-12-06-reading-lean-through-the-english.md</a></p>
+  <footer class="site-footer">
+    <p>Bertrand Russell · 3–6 December 2026 · Written for Drew Arrowood · <a href="https://github.com/drewarrowood/russell-essays">Source on GitHub</a></p>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "\\[", right: "\\]", display: true},
+            {left: "$", right: "$", display: false},
+            {left: "\\(", right: "\\)", display: false}
+          ],
+          throwOnError: false,
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+        });
+      }
+    });
+  </script>
+</body>
+</html>

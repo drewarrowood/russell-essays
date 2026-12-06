@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lectures on Logic and Lean · Bertrand Russell</title>
-  <meta name="description" content="These lectures were written between the 3rd and 6th of December 2026. They are about logic as it now stands in a machine. An introductory lecture sets out the basic ideas and the contradiction about classes. Then come Aristotle's syllogistic, Boole's two values, first-order logic, possible worlds, what a proof assistant cannot do, how a machine looks for a proof and how a person does, how the machine reads a line and replaces equals by equals, the type theory under all of it, and how to write a long proof backwards from the goal. A last lecture, for students who have never seen Lean, answers Aristotle on what &quot;all&quot; means. They are meant to be read in that order.">
+  <meta name="description" content="These lectures were written between the 3rd and 6th of December 2026. They are about logic as it now stands in a machine. An introductory lecture sets out the basic ideas and the contradiction about classes. Then come Aristotle's syllogistic, Boole's two values, first-order logic, possible worlds, what a proof assistant cannot do, how a machine looks for a proof and how a person does, how the machine reads a line and replaces equals by equals, the type theory under all of it, and how to write a long proof backwards from the goal. A last lecture, for students who have never seen Lean, answers Aristotle on what &quot;all&quot; means. They are meant to be read in that order. After them come four essays (E1 to E4) on whether a language model can check that a Lean statement says what the English says, with an experiment.">
   <meta name="author" content="Bertrand Russell">
   <link rel="canonical" href="https://drewarrowood.github.io/russell-essays/">
   <meta property="og:title" content="Lectures on Logic and Lean · Bertrand Russell">
-  <meta property="og:description" content="These lectures were written between the 3rd and 6th of December 2026. They are about logic as it now stands in a machine. An introductory lecture sets out the basic ideas and the contradiction about classes. Then come Aristotle's syllogistic, Boole's two values, first-order logic, possible worlds, what a proof assistant cannot do, how a machine looks for a proof and how a person does, how the machine reads a line and replaces equals by equals, the type theory under all of it, and how to write a long proof backwards from the goal. A last lecture, for students who have never seen Lean, answers Aristotle on what &quot;all&quot; means. They are meant to be read in that order.">
+  <meta property="og:description" content="These lectures were written between the 3rd and 6th of December 2026. They are about logic as it now stands in a machine. An introductory lecture sets out the basic ideas and the contradiction about classes. Then come Aristotle's syllogistic, Boole's two values, first-order logic, possible worlds, what a proof assistant cannot do, how a machine looks for a proof and how a person does, how the machine reads a line and replaces equals by equals, the type theory under all of it, and how to write a long proof backwards from the goal. A last lecture, for students who have never seen Lean, answers Aristotle on what &quot;all&quot; means. They are meant to be read in that order. After them come four essays (E1 to E4) on whether a language model can check that a Lean statement says what the English says, with an experiment.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://drewarrowood.github.io/russell-essays/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,7 +30,7 @@
       <h1>Lectures on Logic and Lean</h1>
       <p class="dateline">3–6 December 2026</p>
     </header>
-    <p class="intro">These lectures were written between the 3rd and 6th of December 2026. They are about logic as it now stands in a machine. An introductory lecture sets out the basic ideas and the contradiction about classes. Then come Aristotle's syllogistic, Boole's two values, first-order logic, possible worlds, what a proof assistant cannot do, how a machine looks for a proof and how a person does, how the machine reads a line and replaces equals by equals, the type theory under all of it, and how to write a long proof backwards from the goal. A last lecture, for students who have never seen Lean, answers Aristotle on what &quot;all&quot; means. They are meant to be read in that order.</p>
+    <p class="intro">These lectures were written between the 3rd and 6th of December 2026. They are about logic as it now stands in a machine. An introductory lecture sets out the basic ideas and the contradiction about classes. Then come Aristotle's syllogistic, Boole's two values, first-order logic, possible worlds, what a proof assistant cannot do, how a machine looks for a proof and how a person does, how the machine reads a line and replaces equals by equals, the type theory under all of it, and how to write a long proof backwards from the goal. A last lecture, for students who have never seen Lean, answers Aristotle on what &quot;all&quot; means. They are meant to be read in that order. After them come four essays (E1 to E4) on whether a language model can check that a Lean statement says what the English says, with an experiment.</p>
     <ol class="lectures">
       <li>
       <a href="introductory-lecture/">
@@ -158,6 +158,46 @@
           <p class="sub">Seven lectures on the Aaronson alignment readings, with Lean, and an audit of the room's Lean</p>
           <p class="desc">Debate, doubly-efficient debate, undetectable backdoors, FairBot and Löb, power-seeking, the off-switch and BadRobot, read from the original papers with theorem numbers and pages. The thesis: a proof checker secures that a term has its type, not that the formula says what the safety claim says, and in every theorem the moral content enters as an assumption. Core Lean, all blocks compiled.</p>
           <p class="meta">6,902 words</p>
+        </div>
+      </a>
+    </li><li>
+      <a href="the-other-thing/">
+        <span class="num">E1</span>
+        <div>
+          <h2>The Other Thing</h2>
+          <p class="sub">Fidelity, validity, and the present King of France</p>
+          <p class="desc">Drew asked whether a language model can check that a Lean statement says what the English says. The first essay separates the question Lean answers (is the proof valid?) from the one it does not (is the statement faithful?), with the theory of descriptions as ancestor.</p>
+          <p class="meta">1,964 words</p>
+        </div>
+      </a>
+    </li><li>
+      <a href="twenty-four-pairs/">
+        <span class="num">E2</span>
+        <div>
+          <h2>Twenty-Four Pairs</h2>
+          <p class="sub">An experiment in checking whether a formal statement says what the words say</p>
+          <p class="desc">Twenty-four English and Lean pairs, thirteen unfaithful, judged blind by two small local models. Every number, the twin test, a reading of the reasons, and what two small models on twenty-four items cannot show.</p>
+          <p class="meta">2,245 words</p>
+        </div>
+      </a>
+    </li><li>
+      <a href="reading-lean-through-the-english/">
+        <span class="num">E3</span>
+        <div>
+          <h2>Reading Lean Through the English</h2>
+          <p class="sub">How a language model checks a formal statement, and where it comes apart</p>
+          <p class="desc">What the models did well (a visible mismatch), what they missed (absences and conventions), the confusion of truth with fidelity, and what the kernel could add. Examples from the runs, limits stated.</p>
+          <p class="meta">2,024 words</p>
+        </div>
+      </a>
+    </li><li>
+      <a href="the-smooth-poincare-statement/">
+        <span class="num">E4</span>
+        <div>
+          <h2>The Smooth Poincaré Statement</h2>
+          <p class="sub">A real Lean claim from this week, read for fidelity</p>
+          <p class="desc">The Lean statement in OpenAI's claim that the smooth four-dimensional Poincaré conjecture is false, read for fidelity: the direction of the negation, universes, what the proof settles that the statement cannot. The two models’ probe produced no replies in time, and the essay says so.</p>
+          <p class="meta">1,425 words</p>
         </div>
       </a>
     </li>

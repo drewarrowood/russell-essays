@@ -244,6 +244,60 @@ LECTURES = [
             "enters as an assumption. Core Lean, all blocks compiled."
         ),
     },
+    {
+        "slug": "the-other-thing",
+        "file": "2026-12-06-the-other-thing.md",
+        "num": "E1",
+        "label": "Essay 1 of 4 on fidelity",
+        "slides": False,
+        "subtitle": "Fidelity, validity, and the present King of France",
+        "description": (
+            "Drew asked whether a language model can check that a Lean statement "
+            "says what the English says. The first essay separates the question "
+            "Lean answers (is the proof valid?) from the one it does not (is the "
+            "statement faithful?), with the theory of descriptions as ancestor."
+        ),
+    },
+    {
+        "slug": "twenty-four-pairs",
+        "file": "2026-12-06-twenty-four-pairs.md",
+        "num": "E2",
+        "label": "Essay 2 of 4 on fidelity",
+        "slides": False,
+        "subtitle": "An experiment in checking whether a formal statement says what the words say",
+        "description": (
+            "Twenty-four English and Lean pairs, thirteen unfaithful, judged blind "
+            "by two small local models. Every number, the twin test, a reading of "
+            "the reasons, and what two small models on twenty-four items cannot show."
+        ),
+    },
+    {
+        "slug": "reading-lean-through-the-english",
+        "file": "2026-12-06-reading-lean-through-the-english.md",
+        "num": "E3",
+        "label": "Essay 3 of 4 on fidelity",
+        "slides": False,
+        "subtitle": "How a language model checks a formal statement, and where it comes apart",
+        "description": (
+            "What the models did well (a visible mismatch), what they missed "
+            "(absences and conventions), the confusion of truth with fidelity, and "
+            "what the kernel could add. Examples from the runs, limits stated."
+        ),
+    },
+    {
+        "slug": "the-smooth-poincare-statement",
+        "file": "2026-12-06-the-smooth-poincare-statement.md",
+        "num": "E4",
+        "label": "Essay 4 of 4 on fidelity",
+        "slides": False,
+        "subtitle": "A real Lean claim from this week, read for fidelity",
+        "description": (
+            "The Lean statement in OpenAI's claim that the smooth four-dimensional "
+            "Poincar\u00e9 conjecture is false, read for fidelity: the direction of "
+            "the negation, universes, what the proof settles that the statement "
+            "cannot. The two models\u2019 probe produced no replies in time, and the essay says so."
+        ),
+    },
 ]
 
 REFERENCES = [
@@ -279,7 +333,7 @@ INTRO = (
     "proof assistant cannot do, how a machine looks for a proof and how a person "
     "does, how the machine reads a line and replaces equals by equals, the type "
     "theory under all of it, and how to write a long proof backwards from the "
-    "goal. A last lecture, for students who have never seen Lean, answers Aristotle on what \"all\" means. They are meant to be read in that order."
+    "goal. A last lecture, for students who have never seen Lean, answers Aristotle on what \"all\" means. They are meant to be read in that order. After them come four essays (E1 to E4) on whether a language model can check that a Lean statement says what the English says, with an experiment."
 )
 
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]

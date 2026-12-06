@@ -31,3 +31,12 @@ The dated Markdown files in this repository are the source. To rebuild the site 
 ```bash
 python3 site/build.py
 ```
+
+## Essays on fidelity (6 December 2026)
+
+Four essays on whether a language model can check that a Lean statement says what the English says, with an experiment on two small local models (Gemma 3 4B and Qwen3-4B, 24 pairs). Files are in `reference/fidelity/`.
+
+- [E1. The Other Thing](https://drewarrowood.github.io/russell-essays/the-other-thing/)
+- [E2. Twenty-Four Pairs](https://drewarrowood.github.io/russell-essays/twenty-four-pairs/)
+- [E3. Reading Lean Through the English](https://drewarrowood.github.io/russell-essays/reading-lean-through-the-english/)
+- [E4. The Smooth Poincaré Statement](https://drewarrowood.github.io/russell-essays/the-smooth-poincare-statement/)
