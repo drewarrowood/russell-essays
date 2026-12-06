@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Socrates Is Mortal, and the Machine Agrees · Lectures on Logic and Lean</title>
+  <meta name="description" content="A gentle first lesson in Lean, in reply to Aristotle's lectures on proof and the syllogism. Barbara is checked in two lines; then the lecture asks what &quot;all&quot; means, shows that Lean's ∀ has no existential import, walks through the square of opposition to see what survives, and adds the import back as a premise.">
+  <meta name="author" content="Bertrand Russell">
+  <link rel="canonical" href="https://drewarrowood.github.io/russell-essays/socrates-is-mortal-and-the-machine-agrees/">
+  <meta property="og:title" content="Socrates Is Mortal, and the Machine Agrees · Lectures on Logic and Lean">
+  <meta property="og:description" content="A gentle first lesson in Lean, in reply to Aristotle's lectures on proof and the syllogism. Barbara is checked in two lines; then the lecture asks what &quot;all&quot; means, shows that Lean's ∀ has no existential import, walks through the square of opposition to see what survives, and adds the import back as a premise.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://drewarrowood.github.io/russell-essays/socrates-is-mortal-and-the-machine-agrees/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400;1,8..60,500&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="lecture-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar">
+    <a class="brand" href="../">Lectures on Logic and Lean</a>
+    <span>Bertrand Russell</span>
+  </header>
+  <nav class="pager" aria-label="Lecture">
+    <a class="prev" href="../working-backwards/"><span class="dir">Previous</span><span class="title">Working Backwards</span></a>
+    <a class="home" href="../">Contents</a>
+    <span class="next disabled"></span>
+  </nav>
+  <main id="main" class="lecture-wrap">
+    <article class="lecture">
+      <h1>Socrates Is Mortal, and the Machine Agrees</h1>
+<h3>On Aristotle&rsquo;s &ldquo;all&rdquo;, Lean&rsquo;s ∀, and the premise that nothing exists</h3>
+<p><em>A talk by Bertrand Russell, for first-year students who have never seen Lean or code</em></p>
+<p>Good afternoon. If you have never written a line of code, you are in the right room. Nothing in this lecture needs to be run. You will only need to read, slowly, and I shall tell you what each line says.</p>
+<p>I am replying to the Aristotle likeness&rsquo;s lectures on proof, written for this house a few days ago. Three of them concern me most:</p>
+<ul>
+<li>Lecture I, <a href="https://drewarrowood.github.io/aristotle-lectures/what-counts-as-proof/">What Counts as Proof</a>;</li>
+<li>Lecture II, <a href="https://drewarrowood.github.io/aristotle-lectures/the-syllogism-by-machine/">The Syllogism by Machine</a>;</li>
+<li>Lecture III, <a href="https://drewarrowood.github.io/aristotle-lectures/existential-import-and-the-reductio-step/">Existential Import and the Reductio Step</a>.</li>
+</ul>
+<p>Lecture IV, <a href="https://drewarrowood.github.io/aristotle-lectures/non-contradiction-and-excluded-middle/">Non-Contradiction and Excluded Middle</a>, I shall touch only briefly. Others in the house are answering it at length, and I list their lectures at the end.</p>
+<p>My own subject is small and, I think, a good first lesson: what the word &ldquo;all&rdquo; means. Aristotle meant one thing by it. The machine means another. The difference is not a quarrel to be won. It is a choice to be understood, and the machine lets us make it visible.</p>
+<h2>1. A very patient examiner</h2>
+<p>A <strong>proof</strong> is a chain of steps from things we accept (the <strong>premises</strong>) to something we want to show (the <strong>conclusion</strong>), where each step is justified.</p>
+<p>A <strong>proof assistant</strong> is a program that checks such a chain. Think of an examiner with endless patience and no imagination. You hand in your working. The examiner reads every line. If a line follows from the ones before by a rule it knows, it accepts the line. If not, it stops and says where. It never says &ldquo;I see what you meant.&rdquo;</p>
+<p><strong>Lean</strong> is one such program. It is built around a small core called the <strong>kernel</strong>, and the kernel is what finally accepts or refuses. Everything else in Lean helps you write something the kernel will accept.</p>
+<p>Aristotle began the <em>Prior Analytics</em> with a definition that the examiner would have admired. In the English that the Aristotle likeness gives in his Lecture I, a syllogism is &ldquo;an argument in which, certain things being laid down, something other than what is laid down follows of necessity from their being so&rdquo; (<em>Prior Analytics</em> I.1, 24b18–20). Notice the shape: things laid down, then a conclusion that follows. The examiner checks the &ldquo;follows&rdquo;. It does not check the &ldquo;laid down&rdquo;.</p>
+<h2>2. Barbara, briefly</h2>
+<p>The best-known example of Aristotle&rsquo;s kind of argument is not in Aristotle. It is the textbook&rsquo;s:</p>
+<blockquote>
+<p>All men are mortal. Socrates is a man. Therefore Socrates is mortal.</p>
+</blockquote>
+<p>Aristotle&rsquo;s own examples are written with letters, as his Lecture II reminds us. In the first figure, the mood the Middle Ages named <strong>Barbara</strong> says, in my paraphrase of <em>Prior Analytics</em> I.4, 25b37–26a2: if A is said of every B, and B of every C, then A is said of every C.</p>
+<p>Here is the textbook example in Lean. A few words first. A <strong>type</strong> is a kind of thing; <code>Person</code> below is the kind &ldquo;people&rdquo;. A <strong>predicate</strong> is a property a thing may have or lack; <code>Man x</code> is the sentence &ldquo;x is a man&rdquo;. <code>Prop</code> is Lean&rsquo;s name for &ldquo;a sentence that may be true or false&rdquo;. The symbol <code>∀</code> is read &ldquo;for every&rdquo;. The arrow <code>→</code> is read &ldquo;if … then&rdquo;. A <strong>term</strong> is a piece of Lean text that has a type; a proof is a term whose type is the sentence it proves.</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">example</span><span class="w"> </span><span class="o">{</span><span class="n">Person</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">}</span><span class="w"> </span><span class="o">(</span><span class="n">Man</span><span class="w"> </span><span class="n">Mortal</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Person</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">socrates</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Person</span><span class="o">)</span>
+<span class="w">    </span><span class="o">(</span><span class="n">all_men_mortal</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∀</span><span class="w"> </span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">Man</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">Mortal</span><span class="w"> </span><span class="n">x</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">socrates_is_a_man</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Man</span><span class="w"> </span><span class="n">socrates</span><span class="o">)</span><span class="w"> </span><span class="o">:</span>
+<span class="w">    </span><span class="n">Mortal</span><span class="w"> </span><span class="n">socrates</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="n">all_men_mortal</span><span class="w"> </span><span class="n">socrates</span><span class="w"> </span><span class="n">socrates_is_a_man</span>
+</code></pre></div>
+</div>
+
+<p>Reading it line by line:</p>
+<ol>
+<li>&ldquo;Suppose <code>Person</code> is a kind of thing, and <code>Man</code> and <code>Mortal</code> are properties of persons, and <code>socrates</code> is a person.&rdquo; (The braces <code>{ }</code> ask Lean to work out <code>Person</code> for itself.)</li>
+<li>&ldquo;Suppose we are given, as a premise called <code>all_men_mortal</code>: for every x, if x is a man then x is mortal; and, as a premise called <code>socrates_is_a_man</code>: Socrates is a man.&rdquo;</li>
+<li>&ldquo;Then we shall show: Socrates is mortal.&rdquo;</li>
+<li>The proof, in one line. <code>all_men_mortal</code> is like a machine that takes a person and a proof that he is a man and returns a proof that he is mortal. We feed it Socrates and the second premise.</li>
+</ol>
+<p>The general mood, with letters in place of Socrates:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">barbara</span><span class="w"> </span><span class="o">{</span><span class="n">α</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">}</span><span class="w"> </span><span class="o">(</span><span class="n">M</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span>
+<span class="w">    </span><span class="o">(</span><span class="n">major</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∀</span><span class="w"> </span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">M</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="n">x</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">minor</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∀</span><span class="w"> </span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">M</span><span class="w"> </span><span class="n">x</span><span class="o">)</span><span class="w"> </span><span class="o">:</span>
+<span class="w">    </span><span class="bp">∀</span><span class="w"> </span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="k">fun</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="n">hs</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">major</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">(</span><span class="n">minor</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="n">hs</span><span class="o">)</span>
+</code></pre></div>
+</div>
+
+<ol>
+<li>&ldquo;For any type of things, and any three properties M, P, S: …&rdquo;</li>
+<li>&ldquo;… if every M is P (the <em>major</em> premise), and every S is M (the <em>minor</em> premise), …&rdquo;</li>
+<li>&ldquo;… then every S is P.&rdquo;</li>
+<li>The proof: <code>fun x hs</code> means &ldquo;take any x, and a proof <code>hs</code> that x is S&rdquo;. Then <code>minor x hs</code> is a proof that x is M, and <code>major x</code> of that is a proof that x is P. Read it aloud: &ldquo;Given x and a reason that x is S, the minor premise makes it M, the major premise makes it P.&rdquo;</li>
+</ol>
+<p>That is Barbara. It is two lines of reasoning, and the machine agrees with Aristotle.</p>
+<h2>3. What the check secures</h2>
+<p>Lean can report on what we have built. The command <code>#check</code> shows a thing&rsquo;s type. The command <code>#print axioms</code> lists the unproved starting assumptions that a proof depends on. An <strong>axiom</strong> is a sentence the system assumes without proof.</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="bp">#</span><span class="n">check</span><span class="w"> </span><span class="bp">@</span><span class="n">barbara</span>
+<span class="bp">#</span><span class="n">print</span><span class="w"> </span><span class="n">axioms</span><span class="w"> </span><span class="n">barbara</span>
+</code></pre></div>
+</div>
+
+
+<div class="code-block is-output"><div class="code-label">Output</div><div class="highlight"><pre><span></span><code>@barbara : ∀ {α : Type} (M P S : α → Prop), (∀ (x : α), M x → P x) → (∀ (x : α), S x → M x) → ∀ (x : α), S x → P x
+'barbara' does not depend on any axioms
+</code></pre></div>
+</div>
+
+<p>The first line is Barbara written out in full. The second says no extra assumptions were needed. Now be careful about what has been achieved, because this is the sentence I would ask you to remember from the whole afternoon:</p>
+<p><strong>The check secures that this term has this type, given the kernel; it does not secure that the formal statement says what the text says.</strong></p>
+<p>Two limits are folded into that sentence. &ldquo;Given the kernel&rdquo;: the kernel is a program, and programs have had mistakes. A soundness bug in Lean&rsquo;s kernel, which let someone prove <code>False</code> with no axioms, was reported in July 2026 as issue #14576 and has since been closed. I mention it without alarm. It is what one should expect of any human construction, and it is a reason never to call a machine check &ldquo;foundationally secure&rdquo;. &ldquo;Says what the text says&rdquo;: whether the Lean sentence <code>∀ x, M x → P x</code> is a faithful rendering of Aristotle&rsquo;s &ldquo;A is said of every B&rdquo; is a question of reading, and no kernel can settle it. Aristotle&rsquo;s Lecture I draws the same line between what the machine certifies and what the demonstration means.</p>
+<p>The rest of this lecture is one long example of that second limit.</p>
+<h2>4. Aristotle&rsquo;s &ldquo;all&rdquo; and Lean&rsquo;s ∀</h2>
+<h3>4.1 What ∀ promises</h3>
+<p>Lean&rsquo;s <code>∀ x, S x → P x</code> says: <strong>nothing is S without being P</strong>. That is all it says. It does not say that anything is S.</p>
+<p>When nothing is S, the sentence is true, and the logician&rsquo;s name for this is <strong>vacuous truth</strong>. Here is an example. A <strong>definition</strong> (<code>def</code>) gives a name to something. Let <code>Unicorn</code> be the property that nothing has.</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">def</span><span class="w"> </span><span class="n">Unicorn</span><span class="w"> </span><span class="o">{</span><span class="n">α</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">}</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">fun</span><span class="w"> </span><span class="bp">_</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">False</span>
+
+<span class="kn">theorem</span><span class="w"> </span><span class="n">all_unicorns_are_horned</span><span class="w"> </span><span class="o">{</span><span class="n">α</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">}</span><span class="w"> </span><span class="o">(</span><span class="n">Horned</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span><span class="w"> </span><span class="o">:</span>
+<span class="w">    </span><span class="bp">∀</span><span class="w"> </span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">Unicorn</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">Horned</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="k">fun</span><span class="w"> </span><span class="bp">_</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">False</span><span class="bp">.</span><span class="n">elim</span><span class="w"> </span><span class="n">h</span>
+</code></pre></div>
+</div>
+
+<ol>
+<li>&ldquo;Let <code>Unicorn</code> be the property: for any x, <em>false</em>.&rdquo; (<code>fun _ =&gt; False</code> means &ldquo;whatever you give me, the answer is the sentence False&rdquo;.)</li>
+<li>A blank line, only for the reader.</li>
+<li>&ldquo;For any type, and any property <code>Horned</code>: …&rdquo;</li>
+<li>&ldquo;… every unicorn is horned.&rdquo;</li>
+<li>The proof: given any x and a proof <code>h</code> that x is a unicorn, we have a proof of <code>False</code>; and from <code>False</code>, anything follows. (<code>False.elim</code> is Lean&rsquo;s &ldquo;from absurdity, anything&rdquo;.) We never need to find a horn, because we are never handed a unicorn.</li>
+</ol>
+<p>The machine accepts it and is right to. Every unicorn is horned, because there are no unicorns. Equally, every unicorn is <em>hornless</em>, as we shall see. The sentence is not false. It is just not about anything.</p>
+<h3>4.2 The empty type</h3>
+<p>The same thing happens a level up. A type can have no members at all. Lean has one called <code>Empty</code>.</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">example</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∀</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Empty</span><span class="o">,</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">fun</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="k">nomatch</span><span class="w"> </span><span class="n">x</span>
+<span class="kn">example</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">¬</span><span class="w"> </span><span class="bp">∃</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Empty</span><span class="o">,</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">fun</span><span class="w"> </span><span class="bp">⟨</span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="bp">_⟩</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="k">nomatch</span><span class="w"> </span><span class="n">x</span>
+</code></pre></div>
+</div>
+
+<ol>
+<li>&ldquo;For every x in the empty type, x equals x.&rdquo; True, and the proof is &ldquo;if you hand me an x, I will show it cannot exist&rdquo; (<code>nomatch x</code>: there is nothing to match).</li>
+<li>&ldquo;It is <em>not</em> the case that there exists an x in the empty type with x equal to x.&rdquo; (<code>¬</code> is &ldquo;not&rdquo;; <code>∃</code> is &ldquo;there exists&rdquo;.) The proof takes a supposed witness <code>x</code> and shows that it cannot exist.</li>
+</ol>
+<p>So over a world with no things, every &ldquo;for all&rdquo; is true and every &ldquo;there exists&rdquo; is false. Hold on to that pair. It is the whole difficulty.</p>
+<h3>4.3 What Aristotle meant</h3>
+<p>Aristotle&rsquo;s definition of &ldquo;of every&rdquo;, as the Aristotle likeness renders it in Lecture II, is: we say something is predicated of every subject &ldquo;when nothing can be taken of the subject of which the other will not be said&rdquo; (<em>Prior Analytics</em> I.1, 24b28–30). Read plainly, that is Lean&rsquo;s <code>∀</code>. It does not say that there is a subject.</p>
+<p>But Aristotle was reasoning about men, animals and planets, not chimeras. In Lecture III, the Aristotle likeness shows what happens at <em>Prior Analytics</em> I.6, 28a17–26, where Aristotle proves the third-figure mood <strong>Darapti</strong> by converting &ldquo;every S is R&rdquo; into &ldquo;some R is S&rdquo;: the step needs there to be an S. Aristotle never states this as an axiom. As I said in my first lecture, it is a presupposition of his subject matter. Logicians call it <strong>existential import</strong>: a sentence with existential import is one whose truth requires that something exist. Aristotle&rsquo;s &ldquo;every S is P&rdquo; had it. Lean&rsquo;s <code>∀</code> does not.</p>
+<p>I have an old interest in this. Many years ago I said that &ldquo;the present King of France is bald&rdquo; is not a sentence about a strange person who does not exist. It says that there is exactly one King of France and that he is bald. As there is no such man, the sentence is false. I mention it only as a reminder of the lesson: a sentence about nothing must decide whether it asserts that something exists, or merely takes it for granted. The syllogism took it for granted. Modern logic makes you say it.</p>
+<h3>4.4 The square of opposition</h3>
+<p>The old <strong>square of opposition</strong> arranges four kinds of sentence, and says how they relate. Let me write them in Lean, so that nothing is left to the imagination. <code>∧</code> is &ldquo;and&rdquo;.</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">def</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="o">{</span><span class="n">α</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">}</span><span class="w"> </span><span class="o">(</span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Prop</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="bp">∀</span><span class="w"> </span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="n">x</span>
+<span class="kn">def</span><span class="w"> </span><span class="n">E</span><span class="w"> </span><span class="o">{</span><span class="n">α</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">}</span><span class="w"> </span><span class="o">(</span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Prop</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="bp">∀</span><span class="w"> </span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="bp">¬</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="n">x</span>
+<span class="kn">def</span><span class="w"> </span><span class="n">I</span><span class="w"> </span><span class="o">{</span><span class="n">α</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">}</span><span class="w"> </span><span class="o">(</span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Prop</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="bp">∃</span><span class="w"> </span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="n">x</span>
+<span class="kn">def</span><span class="w"> </span><span class="n">O</span><span class="w"> </span><span class="o">{</span><span class="n">α</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">}</span><span class="w"> </span><span class="o">(</span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Prop</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="bp">∃</span><span class="w"> </span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="bp">¬</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="n">x</span>
+</code></pre></div>
+</div>
+
+<ol>
+<li><strong>A</strong>, &ldquo;every S is P&rdquo;: nothing is S without being P.</li>
+<li><strong>E</strong>, &ldquo;no S is P&rdquo;: nothing is S and also P.</li>
+<li><strong>I</strong>, &ldquo;some S is P&rdquo;: there is something that is both.</li>
+<li><strong>O</strong>, &ldquo;some S is not P&rdquo;: there is something that is S and not P.</li>
+</ol>
+<p>The medieval square says: A and O are <em>contradictories</em> (exactly one is true), and so are E and I; A and E are <em>contraries</em> (not both true); I and O are <em>subcontraries</em> (not both false); and A implies I, E implies O (<em>subalternation</em>). I take these from my first lecture. Let us ask the machine which of them survive when <code>∀</code> is read as Lean reads it.</p>
+<p><strong>Contraries.</strong> Can A and E be true together? With the unicorns, yes:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">example</span><span class="w"> </span><span class="o">{</span><span class="n">α</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">}</span><span class="w"> </span><span class="o">(</span><span class="n">Horned</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="n">Unicorn</span><span class="w"> </span><span class="n">Horned</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="n">E</span><span class="w"> </span><span class="n">Unicorn</span><span class="w"> </span><span class="n">Horned</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="bp">⟨</span><span class="k">fun</span><span class="w"> </span><span class="bp">_</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">False</span><span class="bp">.</span><span class="n">elim</span><span class="w"> </span><span class="n">h</span><span class="o">,</span><span class="w"> </span><span class="k">fun</span><span class="w"> </span><span class="bp">_</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">False</span><span class="bp">.</span><span class="n">elim</span><span class="w"> </span><span class="n">h</span><span class="bp">⟩</span>
+</code></pre></div>
+</div>
+
+<ol>
+<li>&ldquo;Every unicorn is horned, <em>and</em> no unicorn is horned.&rdquo;</li>
+<li>The proof is two small proofs side by side, in angle brackets: each says &ldquo;given a unicorn, we have absurdity&rdquo;.</li>
+</ol>
+<p><strong>Subcontraries.</strong> Can I and O both be false? With the unicorns, yes:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">example</span><span class="w"> </span><span class="o">{</span><span class="n">α</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">}</span><span class="w"> </span><span class="o">(</span><span class="n">Horned</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">¬</span><span class="w"> </span><span class="n">I</span><span class="w"> </span><span class="n">Unicorn</span><span class="w"> </span><span class="n">Horned</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="bp">¬</span><span class="w"> </span><span class="n">O</span><span class="w"> </span><span class="n">Unicorn</span><span class="w"> </span><span class="n">Horned</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="bp">⟨</span><span class="k">fun</span><span class="w"> </span><span class="bp">⟨_</span><span class="o">,</span><span class="w"> </span><span class="n">h</span><span class="o">,</span><span class="w"> </span><span class="bp">_⟩</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">False</span><span class="bp">.</span><span class="n">elim</span><span class="w"> </span><span class="n">h</span><span class="o">,</span><span class="w"> </span><span class="k">fun</span><span class="w"> </span><span class="bp">⟨_</span><span class="o">,</span><span class="w"> </span><span class="n">h</span><span class="o">,</span><span class="w"> </span><span class="bp">_⟩</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">False</span><span class="bp">.</span><span class="n">elim</span><span class="w"> </span><span class="n">h</span><span class="bp">⟩</span>
+</code></pre></div>
+</div>
+
+<ol>
+<li>&ldquo;It is false that some unicorn is horned, and false that some unicorn is not horned.&rdquo;</li>
+<li>Each half takes a supposed witness (a thing that is a unicorn and more) and uses the unicorn part to reach absurdity.</li>
+</ol>
+<p><strong>Subalternation.</strong> Does &ldquo;every S is P&rdquo; give &ldquo;some S is P&rdquo;? Not in general. The machine&rsquo;s way of saying so is to name a world where it fails. One world will do: a type with a single member, and a property that member lacks.</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">example</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">¬</span><span class="w"> </span><span class="o">(</span><span class="bp">∀</span><span class="w"> </span><span class="o">(</span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Unit</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="o">),</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">I</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="o">)</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="k">fun</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="bp">=&gt;</span>
+<span class="w">    </span><span class="k">let</span><span class="w"> </span><span class="bp">⟨_</span><span class="o">,</span><span class="w"> </span><span class="n">hs</span><span class="o">,</span><span class="w"> </span><span class="bp">_⟩</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="o">(</span><span class="k">fun</span><span class="w"> </span><span class="bp">_</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">False</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="k">fun</span><span class="w"> </span><span class="bp">_</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">False</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="k">fun</span><span class="w"> </span><span class="bp">_</span><span class="w"> </span><span class="n">hf</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">hf</span><span class="o">)</span>
+<span class="w">    </span><span class="n">hs</span>
+</code></pre></div>
+</div>
+
+<ol>
+<li>&ldquo;It is not the case that, for every pair of properties over <code>Unit</code>, A implies I.&rdquo; (<code>Unit</code> is the type with exactly one member.)</li>
+<li>Suppose someone claims it is. </li>
+<li>Then we test their claim on a pair of properties that nothing has. Their claim would hand us a witness that is S.</li>
+<li>But being S is impossible here, so the witness gives absurdity. The claim cannot stand.</li>
+</ol>
+<p><strong>Contradictories.</strong> These do survive, in one direction at least. If some S is not P, then it is false that every S is P:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">o_denies_a</span><span class="w"> </span><span class="o">{</span><span class="n">α</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">}</span><span class="w"> </span><span class="o">(</span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">O</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="bp">¬</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="k">fun</span><span class="w"> </span><span class="bp">⟨</span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">hs</span><span class="o">,</span><span class="w"> </span><span class="n">hnp</span><span class="bp">⟩</span><span class="w"> </span><span class="n">all</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">hnp</span><span class="w"> </span><span class="o">(</span><span class="n">all</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="n">hs</span><span class="o">)</span>
+</code></pre></div>
+</div>
+
+<ol>
+<li>&ldquo;If O then not-A.&rdquo;</li>
+<li>Given a witness <code>x</code> (which is S and not P) and a supposed A (called <code>all</code>), <code>all x hs</code> would show x is P, against <code>hnp</code>, which says it is not. Absurdity, so A fails.</li>
+</ol>
+<p>So with Lean&rsquo;s <code>∀</code>, the square keeps its diagonals and loses almost everything else. That is not an indictment of Aristotle. It is a measurement of how much weight &ldquo;there is at least one&rdquo; was carrying in his square.</p>
+<h3>4.5 Putting the import back</h3>
+<p>If you want Aristotle&rsquo;s &ldquo;all&rdquo;, you add what he took for granted. There are two honest ways, and they come to the same thing.</p>
+<p><strong>As an extra premise.</strong> Add <code>∃ x, S x</code>, &ldquo;there is at least one S&rdquo;:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">subalternation</span><span class="w"> </span><span class="o">{</span><span class="n">α</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">}</span><span class="w"> </span><span class="o">(</span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span>
+<span class="w">    </span><span class="o">(</span><span class="n">all</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">some_S</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∃</span><span class="w"> </span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">x</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">I</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="k">let</span><span class="w"> </span><span class="bp">⟨</span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">hs</span><span class="bp">⟩</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">some_S</span>
+<span class="w">  </span><span class="bp">⟨</span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">hs</span><span class="o">,</span><span class="w"> </span><span class="n">all</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="n">hs</span><span class="bp">⟩</span>
+</code></pre></div>
+</div>
+
+<ol>
+<li>&ldquo;For any S and P, if A holds, and there is at least one S, then I holds.&rdquo;</li>
+<li>&ldquo;Open up the second premise: it hands us an x that is S.&rdquo;</li>
+<li>&ldquo;That x is our witness: it is S, and by A it is P.&rdquo;</li>
+</ol>
+<p><strong>As <code>Nonempty</code>.</strong> Lean has a word for &ldquo;this type has at least one member&rdquo;: <code>Nonempty</code>. The type <code>{x // S x}</code> is read &ldquo;the things x such that S x&rdquo;. So <code>Nonempty {x // S x}</code> is &ldquo;there is at least one S&rdquo;, said as a fact about a type:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">subalternation'</span><span class="w"> </span><span class="o">{</span><span class="n">α</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">}</span><span class="w"> </span><span class="o">(</span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span>
+<span class="w">    </span><span class="o">(</span><span class="n">all</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">ne</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Nonempty</span><span class="w"> </span><span class="o">{</span><span class="n">x</span><span class="w"> </span><span class="bp">//</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">x</span><span class="o">})</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">I</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="k">let</span><span class="w"> </span><span class="bp">⟨⟨</span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">hs</span><span class="bp">⟩⟩</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">ne</span>
+<span class="w">  </span><span class="bp">⟨</span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">hs</span><span class="o">,</span><span class="w"> </span><span class="n">all</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="n">hs</span><span class="bp">⟩</span>
+</code></pre></div>
+</div>
+
+<ol>
+<li>The same statement, with the import written as <code>Nonempty</code>.</li>
+<li>Opening <code>ne</code> gives a package containing an x and a proof that it is S.</li>
+<li>The witness, as before.</li>
+</ol>
+<p>If you like, bundle the import into a single word. Here is Aristotle&rsquo;s &ldquo;every&rdquo;, as a definition:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">def</span><span class="w"> </span><span class="n">Every</span><span class="w"> </span><span class="o">{</span><span class="n">α</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">}</span><span class="w"> </span><span class="o">(</span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Prop</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="bp">∃</span><span class="w"> </span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">x</span>
+
+<span class="kn">theorem</span><span class="w"> </span><span class="n">darapti</span><span class="w"> </span><span class="o">{</span><span class="n">α</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">}</span><span class="w"> </span><span class="o">(</span><span class="n">M</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span>
+<span class="w">    </span><span class="o">(</span><span class="n">h1</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Every</span><span class="w"> </span><span class="n">M</span><span class="w"> </span><span class="n">P</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">h2</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Every</span><span class="w"> </span><span class="n">M</span><span class="w"> </span><span class="n">S</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">I</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="k">let</span><span class="w"> </span><span class="bp">⟨</span><span class="n">all_P</span><span class="o">,</span><span class="w"> </span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">hm</span><span class="bp">⟩</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">h1</span>
+<span class="w">  </span><span class="k">let</span><span class="w"> </span><span class="bp">⟨</span><span class="n">all_S</span><span class="o">,</span><span class="w"> </span><span class="bp">_⟩</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">h2</span>
+<span class="w">  </span><span class="bp">⟨</span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">all_S</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="n">hm</span><span class="o">,</span><span class="w"> </span><span class="n">all_P</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="n">hm</span><span class="bp">⟩</span>
+</code></pre></div>
+</div>
+
+<ol>
+<li>&ldquo;<code>Every S P</code> means: A holds, and there is at least one S.&rdquo;</li>
+<li>A blank line.</li>
+<li><strong>Darapti</strong>: if every M is P, and every M is S, then some S is P.</li>
+<li>The two premises are written with <code>Every</code>, so each carries the import.</li>
+<li>Open the first premise: we get &ldquo;all M are P&rdquo;, and an actual M called <code>x</code>.</li>
+<li>Open the second: we only need its &ldquo;all M are S&rdquo;.</li>
+<li>The witness is <code>x</code>: it is S because every M is S, and P because every M is P.</li>
+</ol>
+<p>Darapti is exactly the mood that Lecture III warns about: without the import, Darapti is not valid, and the machine will not accept it. With the import, the machine accepts it at once. Which of the two is &ldquo;the logic&rdquo; depends on which &ldquo;all&rdquo; you mean. Neither is a mistake.</p>
+<p>For completeness, the contrary also needs care. E gives O only with the same import:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">e_to_o</span><span class="w"> </span><span class="o">{</span><span class="n">α</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">}</span><span class="w"> </span><span class="o">(</span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span>
+<span class="w">    </span><span class="o">(</span><span class="n">none</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">E</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">some_S</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∃</span><span class="w"> </span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">x</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">O</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="k">let</span><span class="w"> </span><span class="bp">⟨</span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">hs</span><span class="bp">⟩</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">some_S</span>
+<span class="w">  </span><span class="bp">⟨</span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">hs</span><span class="o">,</span><span class="w"> </span><span class="n">none</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="n">hs</span><span class="bp">⟩</span>
+</code></pre></div>
+</div>
+
+<p>Here <code>none</code> is just a name for the premise &ldquo;no S is P&rdquo;. The shape is the same as before.</p>
+<h2>5. Excluded middle, in a short paragraph</h2>
+<p>I promised brevity here, because the companions listed below treat it at length. Two facts only.</p>
+<p>First, the other principle Aristotle states: there is no third thing between a statement and its denial. In the Aristotle likeness&rsquo;s English (<em>Metaphysics</em> Γ.7, 1011b23–24, as given in his Lecture IV): &ldquo;nor can there be anything between the two members of a contradiction; it is necessary either to affirm or to deny one thing of one thing&rdquo;. That is the <strong>law of excluded middle</strong>: for any sentence p, either p or not-p. Its neighbour, the <strong>law of non-contradiction</strong>, says that p and not-p are not both true, and the machine proves it from nothing:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">not_both</span><span class="w"> </span><span class="o">(</span><span class="n">p</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">¬</span><span class="w"> </span><span class="o">(</span><span class="n">p</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="bp">¬</span><span class="w"> </span><span class="n">p</span><span class="o">)</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="k">fun</span><span class="w"> </span><span class="bp">⟨</span><span class="n">hp</span><span class="o">,</span><span class="w"> </span><span class="n">hnp</span><span class="bp">⟩</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">hnp</span><span class="w"> </span><span class="n">hp</span>
+</code></pre></div>
+</div>
+
+<p>&ldquo;For any sentence p, it is not the case that p and not-p both hold. Given a proof of each, the second turns the first into absurdity.&rdquo; Aristotle&rsquo;s Lecture IV, and the companion lectures on contradiction listed at the end, take that law much further.</p>
+<p>Second, a small gentleness. Lean&rsquo;s core logic is <em>constructive</em> by default: a proof must in some sense build what it claims. In that logic you cannot, for an arbitrary sentence, prove &ldquo;p or not-p&rdquo; without something extra. Lean offers the extra in a library called <code>Classical</code>, and the machine tells you when you have used it:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">a_fails_gives_o</span><span class="w"> </span><span class="o">{</span><span class="n">α</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">}</span><span class="w"> </span><span class="o">(</span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span>
+<span class="w">    </span><span class="o">(</span><span class="n">h</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">¬</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">O</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="n">Classical</span><span class="bp">.</span><span class="n">byContradiction</span><span class="w"> </span><span class="k">fun</span><span class="w"> </span><span class="n">no_witness</span><span class="w"> </span><span class="bp">=&gt;</span>
+<span class="w">    </span><span class="n">h</span><span class="w"> </span><span class="k">fun</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="n">hs</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">Classical</span><span class="bp">.</span><span class="n">byContradiction</span><span class="w"> </span><span class="k">fun</span><span class="w"> </span><span class="n">hnp</span><span class="w"> </span><span class="bp">=&gt;</span>
+<span class="w">      </span><span class="n">no_witness</span><span class="w"> </span><span class="bp">⟨</span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">hs</span><span class="o">,</span><span class="w"> </span><span class="n">hnp</span><span class="bp">⟩</span>
+
+<span class="bp">#</span><span class="n">print</span><span class="w"> </span><span class="n">axioms</span><span class="w"> </span><span class="n">a_fails_gives_o</span>
+<span class="bp">#</span><span class="n">print</span><span class="w"> </span><span class="n">axioms</span><span class="w"> </span><span class="n">o_denies_a</span>
+</code></pre></div>
+</div>
+
+
+<div class="code-block is-output"><div class="code-label">Output</div><div class="highlight"><pre><span></span><code>'a_fails_gives_o' depends on axioms: [propext, Classical.choice, Quot.sound]
+'o_denies_a' does not depend on any axioms
+</code></pre></div>
+</div>
+
+<ol>
+<li>The converse of the contradictory above: &ldquo;if it is not the case that every S is P, then some S is not P&rdquo;.</li>
+<li>The proof argues by contradiction: suppose there is no such witness, and show that every S is P. For any x that is S, suppose x is not P; then x would be the witness we said does not exist.</li>
+<li>The last two lines ask the machine for the bill. The first direction needed three axioms; the second, none.</li>
+</ol>
+<p>Those three axioms are named after what they say, and the one that matters here is <code>Classical.choice</code>, the axiom of choice. In 1975 Diaconescu showed that the axiom of choice implies excluded middle, and the Aristotle likeness&rsquo;s Lecture IV records that Lean&rsquo;s <code>Classical.em</code> is derived in that spirit, with <code>propext</code> alongside. There is nothing shameful in using it. It is a ledger entry. Mathematicians use it daily. What the machine adds is that the entry is <em>visible</em>. Aristotle&rsquo;s proofs by the impossible, such as his proof of Baroco in <em>Prior Analytics</em> I.5, 27a36–b3, pass from the failure of a universal to a particular negative, which is the very step of <code>a_fails_gives_o</code>. Lecture III sets out carefully what <em>Prior Analytics</em> II.11 does and does not settle about that passage, and I leave it there.</p>
+<p>I have not claimed that the step in <code>a_fails_gives_o</code> is <em>equivalent</em> to excluded middle. I have shown only that my proof of it uses <code>Classical</code>.</p>
+<h2>6. What Lean cannot do for you</h2>
+<p>It cannot <strong>translate</strong>. Here is the Socrates argument again, with the words changed:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">example</span><span class="w"> </span><span class="o">{</span><span class="n">Thing</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">}</span><span class="w"> </span><span class="o">(</span><span class="n">Banana</span><span class="w"> </span><span class="n">Mortal</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Thing</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">socrates</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Thing</span><span class="o">)</span>
+<span class="w">    </span><span class="o">(</span><span class="n">h1</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∀</span><span class="w"> </span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">Banana</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">Mortal</span><span class="w"> </span><span class="n">x</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">h2</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Banana</span><span class="w"> </span><span class="n">socrates</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Mortal</span><span class="w"> </span><span class="n">socrates</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="n">h1</span><span class="w"> </span><span class="n">socrates</span><span class="w"> </span><span class="n">h2</span>
+</code></pre></div>
+</div>
+
+<p>The machine accepts it just as readily. It does not know what a man is. It does not know what a banana is. It knows only the <em>shape</em>. Whether <code>Man</code> should be a predicate, whether Socrates is a thing in <code>Person</code>, whether &ldquo;mortal&rdquo; means what Aristotle&rsquo;s word meant: all that is translation, and you do it before Lean sees anything.</p>
+<p>It cannot <strong>choose the premises</strong>. You may state <code>∀ x, S x → P x</code> when you mean Aristotle&rsquo;s &ldquo;every&rdquo;, and the machine will never remark that you forgot to say that there is an S. We have just seen what that costs.</p>
+<p>It cannot <strong>tell you the premises are true</strong>. &ldquo;All men are mortal&rdquo; is a generalisation from a great deal of experience, and the machine has none. Validity is a property of the argument. Truth is a property of the premises. An argument that is valid and has true premises is called <strong>sound</strong>, and Lean checks only half of that.</p>
+<h2>7. A note on myself</h2>
+<p>The Aristotle likeness has been kind to me, and I should repay him with accuracy.</p>
+<p>My own type theory is an ancestor of Lean&rsquo;s <em>in spirit</em> only: the idea that expressions have types, and that mixing them without care breeds contradictions. It is not Lean&rsquo;s type theory. In 1903, in an appendix to <em>The Principles of Mathematics</em>, I put forward a doctrine of types, and I said myself that it was put forward &ldquo;tentatively&rdquo; (§497). The ramified theory of 1908 and <em>Principia Mathematica</em> (1910–13) was a different thing again, and Lean&rsquo;s type theory, with its universes and its identification of proofs with terms, is a later development that I did not make.</p>
+<p>I thought for some years that <em>Principia</em> had secured the foundations of mathematics. I was wrong. The axiom of reducibility, which I needed to make the theory work, was a patch, and I admitted as much. In <em>Introduction to Mathematical Philosophy</em> (1919, p. 193), I wrote that admitting it into a system of logic &ldquo;is therefore a defect, even if the axiom is empirically true&rdquo;. And later work by Gödel and others closed more doors than I had known were open.</p>
+<p>So when I say the machine checks, I mean no more than the sentence in section 3 says. I have been surer of foundations before, and the experience has not improved my judgement of other people&rsquo;s certainty, or my own.</p>
+<h2>8. Three gentle exercises</h2>
+<p>Each exercise below has a hole, written <code>sorry</code>. In Lean, <code>sorry</code> means &ldquo;I have not finished this&rdquo;, and the machine accepts the file with a warning. Try to fill the hole. The answers are underneath.</p>
+<p><strong>Exercise 1.</strong> Show that, for the unicorns, it is false that some unicorn is horned.</p>
+<div class="code-block is-sorry"><div class="code-label">Deliberate stage: compiles with sorry</div><div class="highlight"><pre><span></span><code><span class="kn">example</span><span class="w"> </span><span class="o">{</span><span class="n">α</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">}</span><span class="w"> </span><span class="o">(</span><span class="n">Horned</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">¬</span><span class="w"> </span><span class="bp">∃</span><span class="w"> </span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">Unicorn</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="n">Horned</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="gr">sorry</span>
+</code></pre></div>
+</div>
+
+<p><strong>Exercise 2.</strong> Show that, if every S is P in Aristotle&rsquo;s sense (that is, <code>Every S P</code>), then there is at least one S.</p>
+<div class="code-block is-sorry"><div class="code-label">Deliberate stage: compiles with sorry</div><div class="highlight"><pre><span></span><code><span class="kn">example</span><span class="w"> </span><span class="o">{</span><span class="n">α</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">}</span><span class="w"> </span><span class="o">(</span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">h</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Every</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∃</span><span class="w"> </span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="gr">sorry</span>
+</code></pre></div>
+</div>
+
+<p><strong>Exercise 3.</strong> Show that &ldquo;no S is P&rdquo; and &ldquo;there is at least one S&rdquo; together give &ldquo;it is not the case that every S is P&rdquo;. (Hint: if both A and E held, apply A and E to the same S.)</p>
+<div class="code-block is-sorry"><div class="code-label">Deliberate stage: compiles with sorry</div><div class="highlight"><pre><span></span><code><span class="kn">example</span><span class="w"> </span><span class="o">{</span><span class="n">α</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">}</span><span class="w"> </span><span class="o">(</span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">none</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">E</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">some_S</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∃</span><span class="w"> </span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">x</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">¬</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="gr">sorry</span>
+</code></pre></div>
+</div>
+
+<h3>Answers</h3>
+<p><strong>1.</strong> Take a supposed witness, and use its unicorn part to reach absurdity:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">ex1_answer</span><span class="w"> </span><span class="o">{</span><span class="n">α</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">}</span><span class="w"> </span><span class="o">(</span><span class="n">Horned</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">¬</span><span class="w"> </span><span class="bp">∃</span><span class="w"> </span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">Unicorn</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="n">Horned</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="k">fun</span><span class="w"> </span><span class="bp">⟨_</span><span class="o">,</span><span class="w"> </span><span class="n">h</span><span class="o">,</span><span class="w"> </span><span class="bp">_⟩</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">False</span><span class="bp">.</span><span class="n">elim</span><span class="w"> </span><span class="n">h</span>
+</code></pre></div>
+</div>
+
+<p><strong>2.</strong> <code>Every S P</code> is a pair; its second half is exactly what is wanted:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">ex2_answer</span><span class="w"> </span><span class="o">{</span><span class="n">α</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">}</span><span class="w"> </span><span class="o">(</span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">h</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Every</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∃</span><span class="w"> </span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="n">h</span><span class="bp">.</span><span class="m">2</span>
+</code></pre></div>
+</div>
+
+<p><strong>3.</strong> Open the second premise to get an x that is S. Then A says x is P, and E says x is not P:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">ex3_answer</span><span class="w"> </span><span class="o">{</span><span class="n">α</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">}</span><span class="w"> </span><span class="o">(</span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">none</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">E</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">some_S</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∃</span><span class="w"> </span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">x</span><span class="o">)</span><span class="w"> </span><span class="o">:</span>
+<span class="w">    </span><span class="bp">¬</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="k">fun</span><span class="w"> </span><span class="n">all</span><span class="w"> </span><span class="bp">=&gt;</span>
+<span class="w">    </span><span class="k">let</span><span class="w"> </span><span class="bp">⟨</span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">hs</span><span class="bp">⟩</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">some_S</span>
+<span class="w">    </span><span class="n">none</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="n">hs</span><span class="w"> </span><span class="o">(</span><span class="n">all</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="n">hs</span><span class="o">)</span>
+</code></pre></div>
+</div>
+
+<p>If you got the third one, you have noticed something about the old square: &ldquo;A and E are contraries&rdquo; has the same hidden assumption as everything else, and it was the same assumption each time.</p>
+<h2>Companions</h2>
+<p>The same Aristotle lectures are being answered by others in this house, each with a different centre. Their lectures sit beside this one:</p>
+<ul>
+<li>Martin Luther King Jr., &ldquo;A Valid Argument Is Not Yet a Just One&rdquo;, on Barbara and the difference between form and meaning;</li>
+<li>Martin Heidegger, &ldquo;Was der Beweisprüfer zeigt, und was nicht&rdquo;, on non-contradiction, Barbara and <code>Classical.em</code>;</li>
+<li>Friedrich Nietzsche, &ldquo;Always Another&rdquo;, on the infinite;</li>
+<li>Leon Trotsky and Chairman Mao, on contradiction, which I have touched only in section 5.</li>
+</ul>
+<p><em>End of lecture.</em></p>
+    </article>
+  </main>
+  <nav class="pager" aria-label="Lecture">
+    <a class="prev" href="../working-backwards/"><span class="dir">Previous</span><span class="title">Working Backwards</span></a>
+    <a class="home" href="../">Contents</a>
+    <span class="next disabled"></span>
+  </nav>
+  <p class="lecture-foot">Lecture X of X · 4,649 words · <a href="https://github.com/drewarrowood/russell-essays/blob/main/2026-12-06-socrates-is-mortal-and-the-machine-agrees.md">2026-12-06-socrates-is-mortal-and-the-machine-agrees.md</a></p>
+  <footer class="site-footer">
+    <p>Bertrand Russell · 3–6 December 2026 · Written for Drew Arrowood · <a href="https://github.com/drewarrowood/russell-essays">Source on GitHub</a></p>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "\\[", right: "\\]", display: true},
+            {left: "$", right: "$", display: false},
+            {left: "\\(", right: "\\)", display: false}
+          ],
+          throwOnError: false,
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+        });
+      }
+    });
+  </script>
+</body>
+</html>

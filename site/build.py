@@ -21,7 +21,7 @@ SLIDES_DIR = Path("/workspace/russell-essays-slides")
 
 SITE_TITLE = "Lectures on Logic and Lean"
 SITE_AUTHOR = "Bertrand Russell"
-SITE_DATE = "3–4 December 2026"
+SITE_DATE = "3–6 December 2026"
 BASE_URL = "https://drewarrowood.github.io/russell-essays"
 REPO_BLOB = "https://github.com/drewarrowood/russell-essays/blob/main"
 GITHUB_REPO = "https://github.com/drewarrowood/russell-essays"
@@ -217,6 +217,19 @@ LECTURES = [
             "theorem from Lecture VI one stage at a time."
         ),
     },
+    {
+        "slug": "socrates-is-mortal-and-the-machine-agrees",
+        "file": "2026-12-06-socrates-is-mortal-and-the-machine-agrees.md",
+        "slides": False,
+        "subtitle": "On Aristotle's \"all\", Lean's \u2200, and the premise that nothing exists",
+        "description": (
+            "A gentle first lesson in Lean, in reply to Aristotle's lectures on "
+            "proof and the syllogism. Barbara is checked in two lines; then the "
+            "lecture asks what \"all\" means, shows that Lean's \u2200 has no "
+            "existential import, walks through the square of opposition to see "
+            "what survives, and adds the import back as a premise."
+        ),
+    },
 ]
 
 REFERENCES = [
@@ -245,14 +258,14 @@ REFERENCES = [
 ]
 
 INTRO = (
-    "These lectures were written on the 3rd and 4th of December 2026. They are "
+    "These lectures were written between the 3rd and 6th of December 2026. They are "
     "about logic as it now stands in a machine. An introductory lecture sets out "
     "the basic ideas and the contradiction about classes. Then come Aristotle's "
     "syllogistic, Boole's two values, first-order logic, possible worlds, what a "
     "proof assistant cannot do, how a machine looks for a proof and how a person "
     "does, how the machine reads a line and replaces equals by equals, the type "
     "theory under all of it, and how to write a long proof backwards from the "
-    "goal. They are meant to be read in that order."
+    "goal. A last lecture, for students who have never seen Lean, answers Aristotle on what \"all\" means. They are meant to be read in that order."
 )
 
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
