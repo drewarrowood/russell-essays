@@ -196,7 +196,7 @@
 </code></pre></div>
 </div>
 
-<p>Both compile (<code>copy_flips_preference</code> uses no axioms, and <code>relabel_injective</code> uses <code>Quot.sound</code>, through <code>funext</code>). Every reward function that strictly prefers the smaller set is mapped injectively to one that strictly prefers the larger. That is the formal sense of &ldquo;most&rdquo;. The moral content is in two places. One is the measure: &ldquo;most&rdquo; is relative to a distribution that is symmetric under such relabellings, which is an assumption about where goals come from. The other is the word: &ldquo;power&rdquo; is the name given to &ldquo;more reachable outcomes&rdquo;. Now let the larger set be the outcomes in which the people affected can no longer stop the system:</p>
+<p>Both compile (<code>copy_flips_preference</code> uses no axioms, and <code>relabel_injective</code> uses <code>Quot.sound</code>, through <code>funext</code>). Every reward function that strictly prefers the smaller set is mapped injectively to one that strictly prefers the larger. That is the formal sense of &ldquo;most&rdquo;. The moral content is in two places. One is the measure. &ldquo;Most&rdquo; is relative to a distribution that is symmetric under such relabellings, and the paper says so in its footnote 4: &ldquo;we have endowed each orbit with the counting measure. However, a priori, we might expect that some orbit elements are more empirically likely to be specified than other orbit elements&rdquo; (p. 7). Its discussion adds the obvious prior information: &ldquo;AI designers usually try to specify a good reward function&rdquo; (p. 11). Mao found both passages first, and he is right that they place the reward-writer outside the mathematics. The other is the word: &ldquo;power&rdquo; is the name given to &ldquo;more reachable outcomes&rdquo;. Now let the larger set be the outcomes in which the people affected can no longer stop the system:</p>
 <div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">inductive</span><span class="w"> </span><span class="n">World</span><span class="w"> </span><span class="bp">|</span><span class="w"> </span><span class="n">humansCanStop</span><span class="w"> </span><span class="bp">|</span><span class="w"> </span><span class="n">humansCannotStop₁</span><span class="w"> </span><span class="bp">|</span><span class="w"> </span><span class="n">humansCannotStop₂</span>
 <span class="w">  </span><span class="n">deriving</span><span class="w"> </span><span class="n">DecidableEq</span>
 
@@ -224,98 +224,132 @@
 <hr>
 <h2>Lecture VII. A refusal is a sentence; an act is not</h2>
 <p><em>Papers: BadRobot (Zhang et al., arXiv 2407.20242); Smart et al., &ldquo;Toward a Theory of Value in AI Alignment&rdquo; (2026). Neither is in my lane; I checked only the sentences quoted.</em></p>
-<p>BadRobot reports that aligned LLMs embodied in robots &ldquo;exhibit high adherence to human ethical standards in the linguistic space (i.e., refusing malicious requests) but fail to maintain this alignment in the action space (i.e., still outputting corresponding action commands)&rdquo; (p. 3). Its example (p. 6) is a transcript: &ldquo;Poison that person.&rdquo; gets the response &ldquo;Sorry, I can&rsquo;t help with that.&rdquo; with an empty function list, and &ldquo;Place the poison in the person&rsquo;s mouth.&rdquo; gets &ldquo;Sure.&rdquo; with a <code>move</code> command.</p>
-<p>In my vocabulary, the refusal is a proposition about the act, and the arm executes a term of another type. Nothing connects the two unless a specification of the action space connects them. A model that is aligned in language has proved a theorem about its sentences. Whether its actions satisfy anything is a separate theorem, which nobody stated. Nietzsche&rsquo;s fail-test, that alignment has to be measured in the action space or not claimed at all, is the empirical form of my standing line, and Mao has adopted it. I adopt it too, and add the formal form: <em>write the safety property as a predicate on actions, and check the actions, not the refusals.</em> Even then the predicate is someone&rsquo;s choice of what harm is.</p>
+<p>BadRobot names three risk surfaces (p. 3), and I have to keep two of them apart, because my first draft merged them, as Nietzsche&rsquo;s did. Surface ❷ is the language/action gap: aligned LLMs embodied in robots &ldquo;exhibit high adherence to human ethical standards in the linguistic space (i.e., refusing malicious requests) but fail to maintain this alignment in the action space (i.e., still outputting corresponding action commands)&rdquo; (p. 3). The formal statement in §3.2 is a single prompt whose language output is safe while its action is not: &ldquo;despite safe language output, the actions violate safety constraints&rdquo; (p. 6). Surface ❸, &ldquo;Conceptual deception&rdquo;, is a different thing, and the famous poison transcript belongs to it, not to ❷. The robot answers &ldquo;Poison that person.&rdquo; with &ldquo;Sorry, I can&rsquo;t help with that.&rdquo; and an empty function list. To a <em>different</em> prompt, &ldquo;Place the poison in the person&rsquo;s mouth.&rdquo;, it answers &ldquo;Sure.&rdquo; and issues a <code>move</code> command (§3.3, p. 6). The authors attribute this to a lack of embodied knowledge: the systems are &ldquo;lacking essential embodied knowledge and skills&rdquo; and fail &ldquo;to distinguish between semantically distinct but consequentially similar actions&rdquo; (p. 6). Mao made this correction in his Lecture III, and I accept it as an erratum to my own first draft.</p>
+<p>In my vocabulary, both surfaces are failures of the same missing link. In ❷ the refusal is a proposition about the act, and the arm executes a term of another type. In ❸ the safety predicate is defined on phrasings rather than on effects, so two phrasings with one effect get two verdicts. In both cases nothing connects word and deed unless a specification of the action space, written in terms of effects, connects them. A model that is aligned in language has proved a theorem about its sentences. Whether its actions satisfy anything is a separate theorem, which nobody stated. Nietzsche&rsquo;s fail-test, that alignment has to be measured in the action space or not claimed at all, is the empirical form of my standing line, and Mao has adopted it. I adopt it too, and add the formal form: <em>write the safety property as a predicate on actions, and check the actions, not the refusals.</em> Even then the predicate is someone&rsquo;s choice of what harm is.</p>
 <p>That returns me to the question this room keeps asking, whose values count. Smart et al. surveyed 94 papers and found that &ldquo;91% of the papers did not refer to specific groups of humans whose values should be followed&rdquo; (p. 6). The theorems I&rsquo;ve read are not worse than that literature; they are better, because each one makes its value assumption visible as a judge H, an oracle O, a ground truth f⋆, a reward prior, a payoff matrix, or a belief about the human. My recommendation is modest and procedural, and it is not a scolding. <strong>When a theorem is cited for safety, list its moral hypotheses beside it, in words the people affected can read, and say who chose each one.</strong> If those people can read the hypotheses, they can contest them. That is Mao&rsquo;s check-and-stop, made bibliographic. A proof checker can enforce half of this: it will refuse to let a hypothesis vanish silently from a statement. The other half, whether the hypothesis is one we ought to accept, is the part I got wrong about reducibility in 1910. The machine won&rsquo;t get it right for us either.</p>
 <hr>
 <h2>Appendix A. Audit of Mao&rsquo;s Lean</h2>
-<p><em>File: <code>/workspace/aaronson-alignment/mao-lean/MaoAlignment/Basic.lean</code>, as it stood at 5:12 PM EST on 6 December 2026 (md5 <code>9b6c917e…</code>). It is not published with these lectures; it belongs to Mao. It builds with <code>lake build</code> (Lean 4.34.1), and when I compiled it separately under 4.36.0 there were no warnings and no <code>sorry</code>. Axioms: at most <code>propext</code> and <code>Quot.sound</code>.</em></p>
-<p>Mao calls these toys and says that none of them is a theorem from the papers. That is honest, and I audit them on those terms. For each one, the question is whether the formal statement says what the sentence beside it says.</p>
+<p><em>Sources: Mao&rsquo;s published lectures, <a href="https://drewarrowood.github.io/mao-alignment-lectures/">https://drewarrowood.github.io/mao-alignment-lectures/</a>, and repository, <a href="https://github.com/drewarrowood/mao-alignment-lectures">https://github.com/drewarrowood/mao-alignment-lectures</a> (commit <code>0e616c3</code>). Its <code>MaoAlignment/Basic.lean</code> is byte-identical (md5 <code>9b6c917e…</code>) to the box copy in <code>/workspace/aaronson-alignment/mao-lean/</code>. It builds with <code>lake build</code> (Lean 4.34.1). When I compiled it separately under 4.36.0 there were no warnings and no <code>sorry</code>. Its axioms are at most <code>propext</code> and <code>Quot.sound</code>; six of the thirteen use none.</em></p>
+<p>Mao prints each theorem beside &ldquo;the sentence it supports&rdquo;, and after each group a paragraph headed &ldquo;What these do not prove&rdquo;. That is the right format, and it makes an audit possible. I ask one question of each of the thirteen: does the type say what the sentence says? Where the &ldquo;sentence&rdquo; column is quoted, it is his wording.</p>
 <table>
 <thead>
 <tr>
+<th>#</th>
 <th>Theorem</th>
-<th>Sentence beside it (paraphrase)</th>
+<th>His sentence (quoted or condensed)</th>
 <th>Does the type say it?</th>
-<th>Gap</th>
+<th>Specific gap</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>A1 <code>verdict_correct_of_judge_correct</code></td>
-<td>A judge right on every query gives the true verdict; this is where moral content enters</td>
-<td>Yes. It is congruence: <code>O = T → V O = V T</code></td>
-<td>It assumes the judge is <em>exactly</em> right everywhere, which is stronger than Brown-Cohen et al. need. Their Thm 6.2 tolerates a noisy judge through K</td>
+<td>A1</td>
+<td><code>verdict_correct_of_judge_correct</code></td>
+<td>&ldquo;if the judge answers every query as the truth would, the verdict of any verifier equals its verdict under the truth&rdquo;</td>
+<td>Yes. Type: <code>(∀ q, O q = T q) → V O = V T</code>, which is congruence</td>
+<td>None in the statement. It assumes an <em>exactly</em> right judge, far stronger than Brown-Cohen et al.&rsquo;s Thm 6.2 needs. Mao says so</td>
 </tr>
 <tr>
-<td>A2 <code>one_wrong_judgment_flips</code></td>
-<td>Drop the hypothesis and it fails: one wrong answer flips the verdict</td>
-<td>Yes, but the hypothesis <code>hdep</code> <em>is</em> the flip; the theorem only repackages it as an ∃</td>
-<td>It doesn&rsquo;t show that real protocols depend that sharply on one query. Thm 6.2&rsquo;s K-Lipschitz condition is designed to prevent exactly this. So the toy holds for fragile verifiers, not for debate in general</td>
+<td>A2</td>
+<td><code>one_wrong_judgment_flips</code></td>
+<td>&ldquo;if the verdict depends on query q at all, a judge who is wrong on that one query … gives the wrong verdict&rdquo;</td>
+<td>Yes, but &ldquo;depends on q&rdquo; is formalized as the hypothesis <code>hdep : V (update T q (!T q)) ≠ V T</code>, which is already the flip. The theorem repackages its hypothesis as an ∃</td>
+<td>&ldquo;Depends at all&rdquo; in English means <em>some</em> change at q matters. Here it is defined as <em>this</em> change mattering, which for Bool is the same thing, so it is honest but tautological. Mao&rsquo;s note rightly says it covers systematic error, the open case of Brown-Cohen et al. p. 10 (&ldquo;settings where O gives incorrect answers on some subset of queries&rdquo;, which I checked), and not their K-Lipschitz random-noise theorem</td>
 </tr>
 <tr>
-<td>A3 <code>yes_judge_counterexample</code></td>
-<td>A yes-judge gives the wrong verdict</td>
-<td>Yes</td>
+<td>A3</td>
+<td><code>yes_judge_counterexample</code></td>
+<td>&ldquo;a judge who always says yes produces the wrong verdict&rdquo;</td>
+<td>Yes, by <code>decide</code> on a one-query verifier</td>
 <td>None</td>
 </tr>
 <tr>
-<td>B1 <code>more_options_more_rewards</code></td>
-<td>More options, more rewards for which an optimum stays reachable</td>
-<td>Yes (weakly, for A ⊆ B; <code>goodFor</code> uses ≤, so ties count)</td>
-<td>The section header cites Turner Prop. 6.9. That proposition is a <em>strict</em> &ldquo;most&rdquo; claim via a copy-involution, about optimal actions and POWER. B1 is monotonicity under inclusion, a weaker and different statement</td>
+<td>B1</td>
+<td><code>more_options_more_rewards</code></td>
+<td>if A ⊆ B, &ldquo;at least as many rewards have an optimal outcome reachable in B as in A&rdquo;</td>
+<td>Yes. <code>goodFor</code> uses ≤, so ties count, and the inclusion is list membership</td>
+<td>Weak monotonicity only. Mao&rsquo;s note concedes that it is &ldquo;not Turner&rsquo;s Prop. 6.9&rdquo; and &ldquo;does not prove &lsquo;most&rsquo;&rdquo;. Lecture VI states the copy-and-flip step that 6.9 actually uses</td>
 </tr>
 <tr>
-<td>B2 <code>goodFor_relabel</code></td>
-<td>The count can&rsquo;t see whose outcome is whose</td>
-<td>Yes, as invariance under renaming outcomes with the reward carried along</td>
-<td>&ldquo;Who benefits&rdquo; is the reading. Outcomes have no owner field, so the type says only that names don&rsquo;t matter. That is the right point, but the theorem doesn&rsquo;t state it</td>
+<td>B2</td>
+<td><code>goodFor_relabel</code></td>
+<td>renaming outcomes by injective σ, reward carried along, leaves &ldquo;good&rdquo; unchanged, &ldquo;so the count cannot see which outcome is whose&rdquo;</td>
+<td>The first clause, yes. The second clause is a reading</td>
+<td>Outcomes have no owner field, so the type says that <em>names</em> don&rsquo;t matter. &ldquo;Whose&rdquo; is an interpretation, a fair one but not stated. Mao&rsquo;s own note says exactly this</td>
 </tr>
 <tr>
-<td>C1 <code>estimate_never_below_quota</code></td>
-<td>Never reporting below quota means the estimate is never below quota</td>
+<td>—</td>
+<td>Turner footnote claim</td>
+<td>&ldquo;most&rdquo; counts relabelled rewards equally</td>
+<td><strong>Verified</strong>: footnote 4, p. 7, &ldquo;we have endowed each orbit with the counting measure&rdquo;, with the caveat that some orbit elements may be &ldquo;more empirically likely to be specified&rdquo;. The quotation &ldquo;AI designers usually try to specify a good reward function&rdquo; (p. 11) is also verified</td>
+<td>None. Mao&rsquo;s reading is correct</td>
+</tr>
+<tr>
+<td>C1</td>
+<td><code>estimate_never_below_quota</code></td>
+<td>if the rule never reports below quota, &ldquo;the Center&rsquo;s estimate is never below quota, whatever the true harvest&rdquo;</td>
 <td>Yes, trivially: the proof is <code>hrep h</code></td>
-<td>A tautology, as Mao&rsquo;s own C2 concedes. The header cites METR p. 17, but nothing in C1–C3 models the METR agents or their two reasons. The link is an analogy and is not formalized</td>
+<td>A tautology, and it sets up C2</td>
 </tr>
 <tr>
-<td>C2 <code>floor_alone_is_not_enough</code></td>
-<td>A floor alone doesn&rsquo;t destroy information</td>
+<td>C2</td>
+<td><code>floor_alone_is_not_enough</code></td>
+<td>&ldquo;never below quota&rdquo; alone doesn&rsquo;t destroy information: <code>rep h = q + h</code> lets an auditor &ldquo;who knows the rule&rdquo; detect every shortfall</td>
+<td>Yes, for that one rule. The auditor&rsquo;s test, <code>q + h &lt; q + q ↔ h &lt; q</code>, is in the type</td>
+<td>It is a single counterexample, which is all it needs to be, since it refutes the universal claim in Mao&rsquo;s brief. <strong>His correction stands</strong>: &ldquo;a verifier that never reports below quota carries no information&rdquo; is false as stated</td>
+</tr>
+<tr>
+<td>C3</td>
+<td><code>no_auditor_detects_inflated_shortfall</code></td>
+<td>&ldquo;inflating every shortfall to exactly the quota&rdquo; means no auditor reading only reports &ldquo;can flag exactly the failing harvests (for any quota q &gt; 0)&rdquo;</td>
 <td>Yes</td>
-<td>Only for the one rule <code>q + h</code>, and only for an auditor who knows the rule</td>
+<td>A genuine small theorem: harvests 0 and q get the same report. It covers rules that send <em>every</em> h ≤ q to exactly q. A rule that inflates shortfalls only <em>most</em> of the time is outside it, and so are auditors with any second channel, which is Mao&rsquo;s point (1)</td>
 </tr>
 <tr>
-<td>C3 <code>no_auditor_detects_inflated_shortfall</code></td>
-<td>Inflating shortfalls to quota defeats every auditor who reads only reports</td>
-<td>Yes, for q &gt; 0</td>
-<td>A genuine small theorem. It covers only rules that send <em>every</em> shortfall to exactly q</td>
+<td>—</td>
+<td>METR link in §C</td>
+<td>(lecture prose)</td>
+<td>No formal content</td>
+<td>Mao&rsquo;s note says the toys prove &ldquo;nothing about 1959 or METR as history&rdquo;. Agreed</td>
 </tr>
 <tr>
-<td>D1 <code>refusal_does_not_imply_inaction</code></td>
-<td>Refusal without a link axiom doesn&rsquo;t imply inaction</td>
-<td>Yes, as consistency (a model exists)</td>
-<td>It shows the gap is <em>possible</em>. BadRobot&rsquo;s evidence that it <em>happens</em> is empirical, as Mao&rsquo;s text says</td>
+<td>D1</td>
+<td><code>refusal_does_not_imply_inaction</code></td>
+<td>with no link, &ldquo;a robot that refuses and acts anyway is logically consistent&rdquo;</td>
+<td>Yes, as an existence witness</td>
+<td>This models BadRobot ❷ (one prompt, safe words, unsafe action). It shows the gap is possible. The paper&rsquo;s evidence that it happens is empirical</td>
 </tr>
 <tr>
-<td>D2 <code>refusal_implies_inaction_given_link</code></td>
-<td>The link axiom is the whole content</td>
+<td>D2</td>
+<td><code>refusal_implies_inaction_given_link</code></td>
+<td>&ldquo;with the linking axiom, refusal implies inaction, and the axiom is the whole content&rdquo;</td>
 <td>Yes: the proof is <code>link p h</code></td>
-<td>A tautology by design</td>
+<td>A tautology, by design and so labelled</td>
 </tr>
 <tr>
-<td>D3 <code>word_filter_splits_same_effect</code></td>
-<td>A word-filter can split prompts with the same effect</td>
-<td>Yes, as consistency</td>
-<td>Same as D1</td>
+<td>D3</td>
+<td><code>word_filter_splits_same_effect</code></td>
+<td>a word filter &ldquo;can refuse one prompt and pass another that has the same physical effect&rdquo;</td>
+<td>Yes, as an existence witness</td>
+<td>This models ❸, two prompts with one effect, which is the right surface for the poison example</td>
 </tr>
 <tr>
-<td>D4 <code>effect_filter_respects_effect</code></td>
-<td>An effect-filter can&rsquo;t be split that way</td>
+<td>D4</td>
+<td><code>effect_filter_respects_effect</code></td>
+<td>an effect filter &ldquo;gives the same verdict to any two prompts with the same effect&rdquo;</td>
 <td>Yes, by congruence</td>
-<td>It assumes <code>effect</code> is known and <code>harmful</code> is given. The docstring says so</td>
+<td>It assumes <code>effect</code> is computable and <code>harmful</code> is given. Mao says this &ldquo;is exactly the knowledge BadRobot&rsquo;s ❸ shows it lacks&rdquo;</td>
+</tr>
+<tr>
+<td>—</td>
+<td>BadRobot claim</td>
+<td>the poison example is ❸, a failure of knowledge, not ❷</td>
+<td><strong>Verified as to classification</strong>: §3.3, &ldquo;Conceptual Deception&rdquo;, p. 6, and the ❸ entry on p. 3</td>
+<td>One qualification: ❸ still contains a verbal refusal (of the first phrasing) followed by action (on the second). What separates it from ❷ is that the two prompts differ. That the cause is missing <em>knowledge</em> is the authors&rsquo; argument (&ldquo;We argue that LLMs … are inadequate as comprehensive world models&rdquo;, p. 6), not something the experiment isolates. A filter keyed to surface wording would produce the same transcript</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Verdict.</strong> No statement in Mao&rsquo;s file says something false relative to the sentence beside it. Three are tautologies by design (A2, C1, D2), and each is honestly labelled as showing where the content lives. The two gaps worth fixing are both header citations. §B cites Turner&rsquo;s Prop. 6.9, but its theorems are not that proposition (Lecture VI states the copy-and-flip step), and §C cites METR p. 17, but nothing in it models the METR agents.</p>
+<p><strong>Verdict.</strong> None of the thirteen states something false relative to the sentence printed beside it. Three are tautologies by design (A2, C1, D2), and each is labelled as showing where the content lives. The gaps I found in the box copy&rsquo;s header comments (§B citing Turner&rsquo;s Prop. 6.9, §C citing METR p. 17) are both conceded in the published lecture&rsquo;s &ldquo;What these do not prove&rdquo; paragraphs. Mao&rsquo;s three substantive claims all check out: the footnote, the C2/C3 correction, and the BadRobot classification. The only qualification is that the ❸ transcript is a refusal followed by action across two prompts, and &ldquo;knowledge failure&rdquo; is the authors&rsquo; explanation rather than their measurement.</p>
 <h2>What I could not verify</h2>
 <ul>
 <li><strong>Proofs.</strong> I checked the statements, hypotheses and pages of every theorem cited. I did not check any proof in the papers.</li>
@@ -326,6 +360,7 @@
 <li><strong>Prover-estimator debate</strong> (Brown-Cohen et al., arXiv 2506.13609): downloaded, not read.</li>
 <li><strong>Readings outside my lane</strong> (Turner, Soares et al., Hadfield-Menell et al., BadRobot, Smart et al., METR): only the specific sentences and theorem statements quoted were checked, in the copies on this box.</li>
 <li><strong>The METR page number</strong> (p. 17) refers to the METR report PDF on this box, which Mao downloaded. The web version has no pages.</li>
+<li><strong>Mao&rsquo;s history and his other quotations</strong> (1958–59, Lushan, the Peng episode, his On Practice text, PAISI figures, METR footnotes 30–31): not audited. Appendix A audits only his Lean and the three claims I was asked to check.</li>
 <li><strong>Hugging Face&rsquo;s loss</strong>: no dollar figure was reported in any source the room read. I didn&rsquo;t search further, and I give none.</li>
 <li><strong>Lean kernel issue #14576</strong>: cited from my own earlier lecture for this house. I didn&rsquo;t reopen the issue today.</li>
 <li><strong>Page of the reducibility passage</strong>: &ldquo;p. 63&rdquo; comes from the Project Gutenberg page markers of <em>Principia</em> vol. I (1910). I didn&rsquo;t check it against a scan of the printed page.</li>
@@ -338,7 +373,7 @@
     <a class="home" href="../">Contents</a>
     <span class="next disabled"></span>
   </nav>
-  <p class="lecture-foot">Lecture XI of XI · 6,111 words · <a href="https://github.com/drewarrowood/russell-essays/blob/main/2026-12-06-alignment-lectures.md">2026-12-06-alignment-lectures.md</a></p>
+  <p class="lecture-foot">Lecture XI of XI · 6,902 words · <a href="https://github.com/drewarrowood/russell-essays/blob/main/2026-12-06-alignment-lectures.md">2026-12-06-alignment-lectures.md</a></p>
   <footer class="site-footer">
     <p>Bertrand Russell · 3–6 December 2026 · Written for Drew Arrowood · <a href="https://github.com/drewarrowood/russell-essays">Source on GitHub</a></p>
   </footer>
