@@ -17,13 +17,14 @@ They are meant to be read in this order:
 8. [The Types Under the Proofs](https://drewarrowood.github.io/russell-essays/the-types-under-the-proofs/) — Type theory, Church, and induction
 9. [Working Backwards](https://drewarrowood.github.io/russell-essays/working-backwards/) — apply, suffices and sorry, axioms audited, negations pushed, and Euclid rebuilt from the goal
 10. [Socrates Is Mortal, and the Machine Agrees](https://drewarrowood.github.io/russell-essays/socrates-is-mortal-and-the-machine-agrees/) — A first lesson for new students, in reply to Aristotle: Barbara, Aristotle's "all" against Lean's ∀, the square of opposition, and existential import added as a premise
+11. [What the Theorems Assume](https://drewarrowood.github.io/russell-essays/alignment-lectures/) — Seven lectures on the Aaronson alignment readings (debate, doubly-efficient debate, backdoors, FairBot and Löb, power-seeking, the off-switch, BadRobot), read from the original papers, with core Lean and an audit of the room's Lean
 
 Two reference pages go with them:
 
 - [Glossary of the Lean Used](https://drewarrowood.github.io/russell-essays/lean-glossary/): every Lean element the lectures use, with its meaning, what it is to the elaborator or kernel, a compiled example, and where it appears
 - [What the Lectures Left Out](https://drewarrowood.github.io/russell-essays/what-the-lectures-left-out/): the Lean needed for long proofs that the lectures never use, ranked, with compiled examples
 
-Their sources are in `reference/`. `reference/lean/` holds the files used to compile every example: `GlossaryCheck.lean` and `GapsCheck.lean` for the two reference pages, and `IntroductoryLectureCheck.lean` and `WorkingBackwardsCheck.lean` for the introductory lecture and Lecture IX (Lean 4.34.1, Mathlib v4.34.1). `AristotleReplyCheck.lean` holds every Lean block of Lecture X (Lean 4.36.0, core Lean only, no Mathlib); its three `sorry` warnings are the exercises. In `WorkingBackwardsCheck.lean` the `sorry` warnings are the deliberate unfinished stages of Lecture IX, and the one deprecation warning is the `push_neg` example.
+Their sources are in `reference/`. `reference/lean/` holds the files used to compile every example: `GlossaryCheck.lean` and `GapsCheck.lean` for the two reference pages, and `IntroductoryLectureCheck.lean` and `WorkingBackwardsCheck.lean` for the introductory lecture and Lecture IX (Lean 4.34.1, Mathlib v4.34.1). `AristotleReplyCheck.lean` holds every Lean block of Lecture X (Lean 4.36.0, core Lean only, no Mathlib); its three `sorry` warnings are the exercises. `AlignmentLecturesCheck.lean` holds every Lean block of Lecture XI (Lean 4.36.0, core Lean only, no Mathlib; no warnings, no `sorry`). In `WorkingBackwardsCheck.lean` the `sorry` warnings are the deliberate unfinished stages of Lecture IX, and the one deprecation warning is the `push_neg` example.
 
 The dated Markdown files in this repository are the source. To rebuild the site after editing a lecture:
 

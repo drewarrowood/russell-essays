@@ -230,6 +230,20 @@ LECTURES = [
             "what survives, and adds the import back as a premise."
         ),
     },
+    {
+        "slug": "alignment-lectures",
+        "file": "2026-12-06-alignment-lectures.md",
+        "slides": False,
+        "subtitle": "Seven lectures on the Aaronson alignment readings, with Lean, and an audit of the room's Lean",
+        "description": (
+            "Debate, doubly-efficient debate, undetectable backdoors, FairBot and "
+            "L\u00f6b, power-seeking, the off-switch and BadRobot, read from the "
+            "original papers with theorem numbers and pages. The thesis: a proof "
+            "checker secures that a term has its type, not that the formula says "
+            "what the safety claim says, and in every theorem the moral content "
+            "enters as an assumption. Core Lean, all blocks compiled."
+        ),
+    },
 ]
 
 REFERENCES = [
@@ -268,7 +282,7 @@ INTRO = (
     "goal. A last lecture, for students who have never seen Lean, answers Aristotle on what \"all\" means. They are meant to be read in that order."
 )
 
-ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
+ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
 
 
 def lec_num(lectures, i: int) -> str:
