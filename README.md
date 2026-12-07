@@ -40,3 +40,11 @@ Four essays on whether a language model can check that a Lean statement says wha
 - [E2. Twenty-Four Pairs](https://drewarrowood.github.io/russell-essays/twenty-four-pairs/)
 - [E3. Reading Lean Through the English](https://drewarrowood.github.io/russell-essays/reading-lean-through-the-english/)
 - [E4. The Smooth Poincaré Statement](https://drewarrowood.github.io/russell-essays/the-smooth-poincare-statement/)
+
+## Essay on interpretability (6 December 2026)
+
+What it means to look inside a language model, with a probe of Qwen3-4B on the 24 fidelity items, and six closing questions (responses to be added).
+
+- [E5. What Looking Inside Means](https://drewarrowood.github.io/russell-essays/what-looking-inside-means/)
+- [Looking Inside: A Glossary](https://drewarrowood.github.io/russell-essays/looking-inside-glossary/) (`reference/looking-inside/glossary.md`)
+- [Looking Inside: A Review of the Literature](https://drewarrowood.github.io/russell-essays/looking-inside-literature/) (`reference/looking-inside/literature.md`)

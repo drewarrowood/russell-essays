@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lectures on Logic and Lean · Bertrand Russell</title>
-  <meta name="description" content="These lectures were written between the 3rd and 6th of December 2026. They are about logic as it now stands in a machine. An introductory lecture sets out the basic ideas and the contradiction about classes. Then come Aristotle's syllogistic, Boole's two values, first-order logic, possible worlds, what a proof assistant cannot do, how a machine looks for a proof and how a person does, how the machine reads a line and replaces equals by equals, the type theory under all of it, and how to write a long proof backwards from the goal. A last lecture, for students who have never seen Lean, answers Aristotle on what &quot;all&quot; means. They are meant to be read in that order. After them come four essays (E1 to E4) on whether a language model can check that a Lean statement says what the English says, with an experiment.">
+  <meta name="description" content="These lectures were written between the 3rd and 6th of December 2026. They are about logic as it now stands in a machine. An introductory lecture sets out the basic ideas and the contradiction about classes. Then come Aristotle's syllogistic, Boole's two values, first-order logic, possible worlds, what a proof assistant cannot do, how a machine looks for a proof and how a person does, how the machine reads a line and replaces equals by equals, the type theory under all of it, and how to write a long proof backwards from the goal. A last lecture, for students who have never seen Lean, answers Aristotle on what &quot;all&quot; means. They are meant to be read in that order. After them come four essays (E1 to E4) on whether a language model can check that a Lean statement says what the English says, with an experiment, and a fifth (E5) on what it means to look inside a language model, with a glossary and a literature review.">
   <meta name="author" content="Bertrand Russell">
   <link rel="canonical" href="https://drewarrowood.github.io/russell-essays/">
   <meta property="og:title" content="Lectures on Logic and Lean · Bertrand Russell">
-  <meta property="og:description" content="These lectures were written between the 3rd and 6th of December 2026. They are about logic as it now stands in a machine. An introductory lecture sets out the basic ideas and the contradiction about classes. Then come Aristotle's syllogistic, Boole's two values, first-order logic, possible worlds, what a proof assistant cannot do, how a machine looks for a proof and how a person does, how the machine reads a line and replaces equals by equals, the type theory under all of it, and how to write a long proof backwards from the goal. A last lecture, for students who have never seen Lean, answers Aristotle on what &quot;all&quot; means. They are meant to be read in that order. After them come four essays (E1 to E4) on whether a language model can check that a Lean statement says what the English says, with an experiment.">
+  <meta property="og:description" content="These lectures were written between the 3rd and 6th of December 2026. They are about logic as it now stands in a machine. An introductory lecture sets out the basic ideas and the contradiction about classes. Then come Aristotle's syllogistic, Boole's two values, first-order logic, possible worlds, what a proof assistant cannot do, how a machine looks for a proof and how a person does, how the machine reads a line and replaces equals by equals, the type theory under all of it, and how to write a long proof backwards from the goal. A last lecture, for students who have never seen Lean, answers Aristotle on what &quot;all&quot; means. They are meant to be read in that order. After them come four essays (E1 to E4) on whether a language model can check that a Lean statement says what the English says, with an experiment, and a fifth (E5) on what it means to look inside a language model, with a glossary and a literature review.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://drewarrowood.github.io/russell-essays/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,7 +30,7 @@
       <h1>Lectures on Logic and Lean</h1>
       <p class="dateline">3–6 December 2026</p>
     </header>
-    <p class="intro">These lectures were written between the 3rd and 6th of December 2026. They are about logic as it now stands in a machine. An introductory lecture sets out the basic ideas and the contradiction about classes. Then come Aristotle's syllogistic, Boole's two values, first-order logic, possible worlds, what a proof assistant cannot do, how a machine looks for a proof and how a person does, how the machine reads a line and replaces equals by equals, the type theory under all of it, and how to write a long proof backwards from the goal. A last lecture, for students who have never seen Lean, answers Aristotle on what &quot;all&quot; means. They are meant to be read in that order. After them come four essays (E1 to E4) on whether a language model can check that a Lean statement says what the English says, with an experiment.</p>
+    <p class="intro">These lectures were written between the 3rd and 6th of December 2026. They are about logic as it now stands in a machine. An introductory lecture sets out the basic ideas and the contradiction about classes. Then come Aristotle's syllogistic, Boole's two values, first-order logic, possible worlds, what a proof assistant cannot do, how a machine looks for a proof and how a person does, how the machine reads a line and replaces equals by equals, the type theory under all of it, and how to write a long proof backwards from the goal. A last lecture, for students who have never seen Lean, answers Aristotle on what &quot;all&quot; means. They are meant to be read in that order. After them come four essays (E1 to E4) on whether a language model can check that a Lean statement says what the English says, with an experiment, and a fifth (E5) on what it means to look inside a language model, with a glossary and a literature review.</p>
     <ol class="lectures">
       <li>
       <a href="introductory-lecture/">
@@ -200,6 +200,16 @@
           <p class="meta">1,425 words</p>
         </div>
       </a>
+    </li><li>
+      <a href="what-looking-inside-means/">
+        <span class="num">E5</span>
+        <div>
+          <h2>What Looking Inside Means</h2>
+          <p class="sub">Reading off, intervening and explaining, with a small model's inside as the example</p>
+          <p class="desc">What it means to look inside a language model: reading off, intervening, explaining, and what each licenses; decodable, used and known; a probe of Qwen3-4B on the twenty-four fidelity items; Newman's objection to structure; Nietzsche's two charges; and questions for six respondents.</p>
+          <p class="meta">2,884 words</p>
+        </div>
+      </a>
     </li>
     </ol>
     <h2 class="section-head">Reference</h2>
@@ -222,6 +232,26 @@
           <p class="sub">The Lean needed for long proofs that the lectures never use</p>
           <p class="desc">Judged against the glossary rather than a generic list: the tactics, habits and library machinery a person needs to write complex proofs, ranked, each with a compiled example and the place in the lectures where it would have helped.</p>
           <p class="meta">Reference · 4,277 words</p>
+        </div>
+      </a>
+    </li><li>
+      <a href="looking-inside-glossary/">
+        <span class="num">C</span>
+        <div>
+          <h2>Looking Inside: A Glossary</h2>
+          <p class="sub">The words of interpretability, defined, with where each comes from</p>
+          <p class="desc">Residual stream, feature, probe, lens, attribution, patching, circuit, dictionary, attribution graph, steering, causal abstraction, faithfulness, and decodable against used against known: each defined narrowly, with its source, and with the places where usage is loose or disputed.</p>
+          <p class="meta">Reference · 2,698 words</p>
+        </div>
+      </a>
+    </li><li>
+      <a href="looking-inside-literature/">
+        <span class="num">D</span>
+        <div>
+          <h2>Looking Inside: A Review of the Literature</h2>
+          <p class="sub">Probes, lenses, patches, features, graphs and their critics, read from the sources</p>
+          <p class="desc">A review of interpretability from Alain and Bengio to December 2026, every source located and opened, quotations checked against the fetched text, and a list of what could not be verified.</p>
+          <p class="meta">Reference · 4,713 words</p>
         </div>
       </a>
     </li>

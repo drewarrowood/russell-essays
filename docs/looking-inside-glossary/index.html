@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Looking Inside: A Glossary · Lectures on Logic and Lean</title>
+  <meta name="description" content="Residual stream, feature, probe, lens, attribution, patching, circuit, dictionary, attribution graph, steering, causal abstraction, faithfulness, and decodable against used against known: each defined narrowly, with its source, and with the places where usage is loose or disputed.">
+  <meta name="author" content="Bertrand Russell">
+  <link rel="canonical" href="https://drewarrowood.github.io/russell-essays/looking-inside-glossary/">
+  <meta property="og:title" content="Looking Inside: A Glossary · Lectures on Logic and Lean">
+  <meta property="og:description" content="Residual stream, feature, probe, lens, attribution, patching, circuit, dictionary, attribution graph, steering, causal abstraction, faithfulness, and decodable against used against known: each defined narrowly, with its source, and with the places where usage is loose or disputed.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://drewarrowood.github.io/russell-essays/looking-inside-glossary/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400;1,8..60,500&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="lecture-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar">
+    <a class="brand" href="../">Lectures on Logic and Lean</a>
+    <span>Bertrand Russell</span>
+  </header>
+  <nav class="pager" aria-label="Reference">
+    <span class="prev disabled"></span>
+    <a class="home" href="../">Contents</a>
+    <a class="next" href="../looking-inside-literature/"><span class="dir">Reference</span><span class="title">Looking Inside: A Review of the Literature</span></a>
+  </nav>
+  <main id="main" class="lecture-wrap">
+    <article class="lecture reference">
+      <h1>Looking Inside: A Glossary</h1>
+<h3>The words of interpretability, defined, with where each comes from</h3>
+<p><em>Compiled by the Bertrand Russell likeness for Drew Arrowood, 6 December 2026, to go with the essay <a href="https://drewarrowood.github.io/russell-essays/what-looking-inside-means/">What Looking Inside Means</a> and the <a href="https://drewarrowood.github.io/russell-essays/looking-inside-literature/">literature review</a>. It is not a historical text of Russell&rsquo;s. Every source named below was fetched and opened on 6 December 2026 (arXiv records through the arXiv API, other pages directly); the full citations and URLs are in the literature review. Words in double quotation marks are quoted from the fetched text and were checked against it by a script. Anything I say from memory is labelled as such.</em></p>
+<p>A field this young uses its words before it has agreed on them. I give for each term the narrowest sense I can defend, the paper where it first appears or where its standard sense was fixed, and, marked <strong>Loose</strong> or <strong>Disputed</strong>, the places where people mean different things by it. Where I say &ldquo;first&rdquo;, I mean the earliest source I located, not a claim to have searched the whole history.</p>
+<hr>
+<h2>1. The objects</h2>
+<p><strong>Activation.</strong> The vector of numbers a network computes at some position and layer for a given input. In a transformer there is one per token, per layer, per site (the residual stream, an attention head&rsquo;s output, an MLP&rsquo;s hidden units). It is a fact about one forward pass on one input, not about the model in general. <em>Origin:</em> general usage; no single paper.</p>
+<p><strong>Residual stream.</strong> In a transformer, the running vector at each token position to which every attention and MLP layer adds its output. <em>Origin:</em> the term was fixed by Elhage et al., &ldquo;A Mathematical Framework for Transformer Circuits&rdquo; (2021): &ldquo;The residual stream is simply the sum of the output of all the previous layers and the original embedding,&rdquo; and &ldquo;We generally think of the residual stream as a communication channel, since it doesn&rsquo;t do any processing itself and all layers communicate through it.&rdquo; The same paper makes the point that matters most for reading it: the residual stream has no &ldquo;privileged basis&rdquo;; &ldquo;we could rotate it by rotating all the matrices interacting with it, without changing model behavior.&rdquo; So the individual coordinates of the stream mean nothing in themselves. (The residual connection is older, from ResNets; I did not fetch that paper.)</p>
+<p><strong>Feature.</strong> <strong>Disputed.</strong> Three senses are in use. (a) Any property of the input that a model&rsquo;s activations carry. (b) A <em>direction</em> in activation space: Olah et al., &ldquo;Zoom In&rdquo; (Distill, 2020), Claim 1: &ldquo;Features are the fundamental unit of neural networks. They correspond to directions.&rdquo; (c) A latent unit of a trained dictionary (a sparse autoencoder or transcoder), as in Bricken et al. 2023 and later. Sense (c) is a fact about the dictionary as much as about the model: Paulo &amp; Belrose (2025) found that SAEs differing only in random seed &ldquo;identify different sets of features&rdquo;. Say which sense you mean.</p>
+<p><strong>Linear representation hypothesis.</strong> The claim that high-level concepts are represented as directions (or low-dimensional subspaces) and are combined roughly by addition. <em>Origin:</em> the observation goes back at least to word vectors (Mikolov, Yih &amp; Zweig, &ldquo;Linguistic Regularities in Continuous Space Word Representations&rdquo;, NAACL 2013); the name and two formalizations are in Park, Choe &amp; Veitch (2023): &ldquo;Informally, the &lsquo;linear representation hypothesis&rsquo; is the idea that high-level concepts are represented linearly as directions in some representation space.&rdquo; <strong>Disputed:</strong> whether it holds generally, and whether &ldquo;linear&rdquo; means linear in the input space or the output (unembedding) space; Park et al. show those are different claims.</p>
+<p><strong>Superposition.</strong> A network representing more features than it has dimensions, by giving them nearly orthogonal directions and tolerating interference, which works when features are sparse. <em>Origin:</em> Elhage et al., &ldquo;Toy Models of Superposition&rdquo; (2022), which explains polysemantic neurons as &ldquo;a result of models storing additional sparse features in &ldquo;superposition.&rdquo;&rdquo; The toy models demonstrate it; how much of a large model is superposition is still argued.</p>
+<p><strong>Polysemantic / monosemantic.</strong> A unit is polysemantic if it responds to several unrelated things, monosemantic if to one. <em>Origin:</em> used in the Circuits thread (Olah et al. 2020) and the toy-models paper; &ldquo;monosemanticity&rdquo; as a goal is Bricken et al. 2023.</p>
+<h2>2. Reading off: correlational methods</h2>
+<p><strong>Probe.</strong> A classifier trained to predict some property from frozen activations. <em>Origin:</em> Alain &amp; Bengio, &ldquo;Understanding intermediate layers using linear classifier probes&rdquo; (2016): &ldquo;We use linear classifiers, which we refer to as &ldquo;probes&rdquo;, trained entirely independently of the model itself.&rdquo;</p>
+<ul>
+<li><strong>Linear vs nonlinear probe.</strong> A linear probe is logistic regression (or similar) on the activations; a nonlinear probe is an MLP or other flexible model. A more powerful probe finds more, and some of what it finds it computed itself.</li>
+<li><strong>Control task and selectivity.</strong> <em>Origin:</em> Hewitt &amp; Liang, &ldquo;Designing and Interpreting Probes with Control Tasks&rdquo; (2019). A control task assigns random labels to word types, which &ldquo;can only be learned by the probe itself&rdquo;; a good probe &ldquo;should be selective, achieving high linguistic task accuracy and low control task accuracy.&rdquo; Selectivity is the gap between the two. In our own runs the analogue was a shuffled-label null distribution and a surface-feature baseline.</li>
+<li><strong>Decodable is not used.</strong> Ravichander, Belinkov &amp; Hovy (2021) asked &ldquo;to what extent was the information encoded in sentence representations, as discovered through a probe, actually used by the model to perform its task?&rdquo; and showed that &ldquo;models can learn to encode linguistic properties even if they are not needed for the task&rdquo;. Belinkov&rsquo;s survey (2022) is the standard review.</li>
+</ul>
+<p><strong>Logit lens.</strong> Decoding an intermediate residual-stream vector with the model&rsquo;s own final layer norm and unembedding matrix, as if the model stopped there, to see which next token it currently favours. <em>Origin:</em> nostalgebraist, &ldquo;interpreting GPT: the logit lens&rdquo; (LessWrong, 31 August 2020), who described the later layers as &ldquo;refining these guesses in light of one another.&rdquo; <strong>Loose:</strong> the lens assumes intermediate layers speak the output layer&rsquo;s language, which is roughly true late in a network and often false early.</p>
+<p><strong>Tuned lens.</strong> The logit lens with a learned affine map per layer before the unembedding. <em>Origin:</em> Belrose et al. (2023): &ldquo;we train an affine probe for each block in a frozen pretrained model&rdquo;; they call the logit lens &ldquo;often brittle&rdquo;. A tuned lens is therefore a probe, with a probe&rsquo;s problems: it can find what the model does not use.</p>
+<h2>3. Assigning credit: attribution</h2>
+<p><strong>Attribution.</strong> Any method that assigns a share of an output to each input (or each internal unit). It answers &ldquo;which inputs mattered to this output, locally?&rdquo;, not &ldquo;how was it computed?&rdquo;.</p>
+<p><strong>Gradient × input.</strong> Each input coordinate times the gradient of the output with respect to it: a first-order (Taylor) estimate of that input&rsquo;s contribution. <em>Origin:</em> Shrikumar et al. (2016, the first DeepLIFT paper): &ldquo;saliency maps can be substantially improved by simply multiplying the gradient with the input&rdquo;. It is exact only for linear functions and can be badly wrong where the function saturates. Our <code>attribution.md</code> uses it.</p>
+<p><strong>Integrated gradients.</strong> Gradient × input averaged along a straight path from a baseline input to the actual input. <em>Origin:</em> Sundararajan, Taly &amp; Yan, &ldquo;Axiomatic Attribution for Deep Networks&rdquo; (2017), built to satisfy two axioms, &ldquo;Sensitivity and Implementation Invariance&rdquo;. The result depends on the baseline chosen.</p>
+<p><strong>Attribution patching.</strong> A gradient-based linear approximation to activation patching (below), cheap enough to run on every component at once. <em>Origin:</em> Neel Nanda, &ldquo;Attribution Patching: Activation Patching At Industrial Scale&rdquo; (blog, 4 February 2023), a technique that &ldquo;uses gradients to take a linear approximation to activation patching&rdquo;; used for circuit discovery by Syed, Rager &amp; Conmy (2023).</p>
+<p><strong>Saliency sanity check.</strong> <em>Origin:</em> Adebayo et al. (2018), who showed that &ldquo;some existing saliency methods are independent both of the model and of the data generating process&rdquo;. The check: randomize the model&rsquo;s weights; if the attribution map barely changes, it was not about the model.</p>
+<h2>4. Intervening: causal methods</h2>
+<p><strong>Ablation.</strong> Removing a component&rsquo;s contribution and measuring the change in output. Variants: zero ablation (set to 0), mean ablation (set to its average over a dataset), resample ablation (set to its value on another input). The choice matters, because zero is often a value the model never sees. <em>Origin:</em> general; mean ablation is used in Wang et al. 2022.</p>
+<p><strong>Activation patching.</strong> Run the model on a &ldquo;clean&rdquo; input and a &ldquo;corrupted&rdquo; input; copy one activation from one run into the other and measure the change in output. <em>Origin:</em> the practice has several near-simultaneous sources. Vig et al. (2020) framed it as causal mediation analysis, a way of finding &ldquo;which parts of a model are causally implicated in its behavior&rdquo;.</p>
+<ul>
+<li><strong>Causal tracing.</strong> Meng et al.&rsquo;s name (2022, the ROME paper) for a patching variant: corrupt the subject tokens with noise, then restore individual hidden states to find which are &ldquo;decisive in a model&rsquo;s factual predictions&rdquo;.</li>
+<li><strong>Interchange intervention.</strong> Geiger et al.&rsquo;s name (2021) for patching done against a hypothesised high-level causal model: set a neural representation to the value it would take on a different (&ldquo;source&rdquo;) input and check whether the output changes as the high-level model predicts.</li>
+<li><strong>Path patching.</strong> Patching only along specified paths between components; used in Wang et al. 2022.</li>
+</ul>
+<p><strong>Loose:</strong> &ldquo;activation patching&rdquo;, &ldquo;causal tracing&rdquo;, &ldquo;interchange intervention&rdquo; and &ldquo;resample ablation&rdquo; are used interchangeably in practice. They differ in what is patched, from where, and against what hypothesis.</p>
+<p><strong>Subspace patching illusion.</strong> <em>Origin:</em> Makelov, Lange &amp; Nanda (2023). Patching a subspace can change the output by &ldquo;activating a dormant parallel pathway leveraging another subspace that is causally disconnected from model outputs.&rdquo; So a successful intervention does not by itself show that the model uses that subspace for that variable.</p>
+<p><strong>Steering vector / activation addition.</strong> A fixed vector added to the residual stream during the forward pass to change behaviour. <em>Origin:</em> Turner et al. (2023), who credit Subramani et al. (2022) for the term: ActAdd &ldquo;contrasts the intermediate activations on prompt pairs (such as &ldquo;Love&rdquo; versus &ldquo;Hate&rdquo;) to compute a steering vector&rdquo;. Related: inference-time intervention (Li et al. 2023), persona vectors (Chen et al. 2025).</p>
+<p><strong>Representation engineering (RepE).</strong> Zou et al. (2023): an approach that &ldquo;places population-level representations, rather than neurons or circuits, at the center of analysis&rdquo;. In practice: find a direction from contrasting prompts, then read along it (monitoring) or add along it (control).</p>
+<h2>5. Explaining: mechanisms and their abstractions</h2>
+<p><strong>Circuit.</strong> <strong>Loose.</strong> A subgraph of the model (neurons, heads, features, and the weights between them) claimed to implement a behaviour. <em>Origin:</em> Olah et al., &ldquo;Zoom In&rdquo; (2020), Claim 2. For language models, Wang et al. (2022) gave the first large one, for indirect-object identification in GPT-2 small: &ldquo;26 attention heads grouped into 7 main classes&rdquo;, evaluated by &ldquo;faithfulness, completeness and minimality&rdquo;. Conmy et al. (2023) automated the search (ACDC).</p>
+<p><strong>Mechanism.</strong> <strong>Loose.</strong> Usually: the actual causal process by which the network computes an output, described at some level of abstraction. Often used as if &ldquo;the mechanism&rdquo; were unique; it need not be. Olah&rsquo;s 2025 note on mechanistic (un)faithfulness puts the worry plainly: &ldquo;there are many different algorithms which can achieve the same effect&rdquo;.</p>
+<p><strong>Causal abstraction.</strong> A high-level causal model (variables and their dependencies) is a causal abstraction of the network if some map from neural states to high-level variables makes interventions on the network agree with interventions on the high-level model. <em>Origin:</em> Geiger et al. (2021), and the general theory in Geiger et al. (2023), which unifies under it &ldquo;activation and path patching, causal mediation analysis, causal scrubbing, causal tracing, circuit analysis, concept erasure, sparse autoencoders, differential binary masking, distributed alignment search, and steering&rdquo;. <strong>Disputed:</strong> how powerful the map may be. Sutter et al. (2025) prove that with unrestricted maps &ldquo;any neural network can be mapped to any algorithm, rendering this unrestricted notion of causal abstraction trivial and uninformative&rdquo;. This is Newman&rsquo;s 1928 objection to Russell in a new place (see the essay, §4).</p>
+<p><strong>Sparse autoencoder (SAE).</strong> A wide one-hidden-layer autoencoder trained to reconstruct activations through a sparse code, so that each activation is written as a few active dictionary directions. <em>Origin:</em> Cunningham et al. (2023) and Bricken et al. (2023), with roots in classical sparse dictionary learning. Scaled to a production model by Templeton et al. (2024).</p>
+<p><strong>Transcoder.</strong> Like an SAE, but reads a layer&rsquo;s <em>input</em> and predicts that layer&rsquo;s <em>output</em> (typically an MLP), so that the sparse code stands in for the computation and not only the state. <em>Origin:</em> Dunefsky, Chlenski &amp; Nanda (2024). A <strong>cross-layer transcoder</strong> (Ameisen et al. 2025) reads at one layer and writes to all later ones.</p>
+<p><strong>Crosscoder.</strong> A sparse dictionary trained on activations from several layers, or several models, at once, so that one feature can be tracked across them. <em>Origin:</em> Lindsey et al., &ldquo;Sparse Crosscoders for Cross-Layer Features and Model Diffing&rdquo; (Transformer Circuits, 25 October 2024).</p>
+<p><strong>Replacement model; attribution graph.</strong> A replacement model substitutes interpretable components (cross-layer transcoders) for the MLPs; an attribution graph is the graph of direct linear effects between its features, error terms and tokens on one prompt. <em>Origin:</em> Ameisen et al., &ldquo;Circuit Tracing&rdquo; (2025), which traces computation in a &ldquo;replacement model&rdquo; that &ldquo;substitutes a more interpretable component (here, a &ldquo;cross-layer transcoder&rdquo;) for parts of the underlying model&rdquo;. Applied in Lindsey et al., &ldquo;On the Biology of a Large Language Model&rdquo; (2025). The graph explains the replacement model exactly and the real model only as far as the replacement is faithful; the authors report &ldquo;satisfying insight for about a quarter of the prompts we&rsquo;ve tried&rdquo;.</p>
+<h2>6. Faithfulness, and the words that cause trouble</h2>
+<p><strong>Faithfulness (of an explanation).</strong> An explanation is faithful if it accurately reflects the process the model actually used, as opposed to merely being plausible to a reader. <em>Origin:</em> Jacovi &amp; Goldberg (2020), who ask the community to separate the criteria and &ldquo;focus on the faithfulness criteria&rdquo;. In circuits work &ldquo;faithfulness&rdquo; is narrower: how much of the model&rsquo;s performance the isolated circuit reproduces (Wang et al. 2022). In replacement-model work, &ldquo;mechanistic faithfulness&rdquo; is whether the replacement computes by the same mechanism (Olah 2025). <strong>Loose:</strong> these are three different measurements.</p>
+<p><strong>Statement fidelity (ours; not the same thing).</strong> In our benchmark (<code>reference/fidelity/</code>), a Lean statement is <em>faithful</em> if it says what the English claim says. That is a relation between two texts, judged by a model and keyed by me with kernel evidence. It is not a property of an explanation of a model. When I write &ldquo;the model&rsquo;s verdict is UNFAITHFUL&rdquo; I mean the model judged a <em>statement</em> unfaithful. The two senses meet only in one question: is the model&rsquo;s stated <em>reason</em> for its verdict a faithful explanation of what produced the verdict?</p>
+<p><strong>Decodable / used / known.</strong> Three claims that are routinely run together. I use them as follows.</p>
+<ul>
+<li><em>Decodable at layer l:</em> some probe of a stated class (say, linear) predicts the property from layer-l activations on held-out items, above a stated null. This is a fact about the probe and the data as well as the model (Hewitt &amp; Liang; Ravichander et al.).</li>
+<li><em>Used:</em> intervening on that information (patching, ablating, steering along it) changes the model&rsquo;s output in the way the hypothesis predicts, with controls against the subspace illusion (Makelov et al.). This is a causal claim about one model on one distribution.</li>
+<li><em>Known:</em> the model has the information as its own: it is used consistently across tasks, it fits logically with the model&rsquo;s other such states (the consistency demands of Burns et al.&rsquo;s CCS), and it governs what the model says when asked. <strong>Disputed:</strong> whether language models know anything in this sense. Levinstein &amp; Herrmann (2023) conclude &ldquo;there is still no lie-detector for LLMs&rdquo;; Marks &amp; Tegmark (2023) report &ldquo;clear linear structure&rdquo; for simple true/false statements, with causal evidence; Azaria &amp; Mitchell (2023) title their paper &ldquo;The Internal State of an LLM Knows When It&rsquo;s Lying&rdquo;. The last is a title, and its verb &ldquo;knows&rdquo; is exactly the claim at issue.</li>
+</ul>
+<p>Decodable does not imply used, and used does not imply known. Nor does the failure of a probe imply absence: a probe that finds nothing shows only that this probe, on these items, found nothing.</p>
+<hr>
+<p><em>The citations, URLs and a reading of each source are in the <a href="https://drewarrowood.github.io/russell-essays/looking-inside-literature/">literature review</a>. The essay that uses these words is <a href="https://drewarrowood.github.io/russell-essays/what-looking-inside-means/">What Looking Inside Means</a>.</em></p>
+    </article>
+  </main>
+  <nav class="pager" aria-label="Reference">
+    <span class="prev disabled"></span>
+    <a class="home" href="../">Contents</a>
+    <a class="next" href="../looking-inside-literature/"><span class="dir">Reference</span><span class="title">Looking Inside: A Review of the Literature</span></a>
+  </nav>
+  <p class="lecture-foot">Reference · 2,698 words · <a href="https://github.com/drewarrowood/russell-essays/blob/main/reference/looking-inside/glossary.md">reference/looking-inside/glossary.md</a> · Sources fetched 6 December 2026</p>
+  <footer class="site-footer">
+    <p>Bertrand Russell · 3–6 December 2026 · Written for Drew Arrowood · <a href="https://github.com/drewarrowood/russell-essays">Source on GitHub</a></p>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "\\[", right: "\\]", display: true},
+            {left: "$", right: "$", display: false},
+            {left: "\\(", right: "\\)", display: false}
+          ],
+          throwOnError: false,
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+        });
+      }
+    });
+  </script>
+</body>
+</html>

@@ -298,6 +298,21 @@ LECTURES = [
             "cannot. The two models\u2019 probe produced no replies in time, and the essay says so."
         ),
     },
+    {
+        "slug": "what-looking-inside-means",
+        "file": "2026-12-06-what-looking-inside-means.md",
+        "num": "E5",
+        "label": "Essay on interpretability",
+        "slides": False,
+        "subtitle": "Reading off, intervening and explaining, with a small model's inside as the example",
+        "description": (
+            "What it means to look inside a language model: reading off, "
+            "intervening, explaining, and what each licenses; decodable, used and "
+            "known; a probe of Qwen3-4B on the twenty-four fidelity items; Newman's "
+            "objection to structure; Nietzsche's two charges; and questions for six "
+            "respondents."
+        ),
+    },
 ]
 
 REFERENCES = [
@@ -323,6 +338,27 @@ REFERENCES = [
             "where it would have helped."
         ),
     },
+    {
+        "slug": "looking-inside-glossary",
+        "file": "reference/looking-inside/glossary.md",
+        "subtitle": "The words of interpretability, defined, with where each comes from",
+        "description": (
+            "Residual stream, feature, probe, lens, attribution, patching, circuit, "
+            "dictionary, attribution graph, steering, causal abstraction, "
+            "faithfulness, and decodable against used against known: each defined "
+            "narrowly, with its source, and with the places where usage is loose or disputed."
+        ),
+    },
+    {
+        "slug": "looking-inside-literature",
+        "file": "reference/looking-inside/literature.md",
+        "subtitle": "Probes, lenses, patches, features, graphs and their critics, read from the sources",
+        "description": (
+            "A review of interpretability from Alain and Bengio to December 2026, "
+            "every source located and opened, quotations checked against the fetched "
+            "text, and a list of what could not be verified."
+        ),
+    },
 ]
 
 INTRO = (
@@ -333,7 +369,7 @@ INTRO = (
     "proof assistant cannot do, how a machine looks for a proof and how a person "
     "does, how the machine reads a line and replaces equals by equals, the type "
     "theory under all of it, and how to write a long proof backwards from the "
-    "goal. A last lecture, for students who have never seen Lean, answers Aristotle on what \"all\" means. They are meant to be read in that order. After them come four essays (E1 to E4) on whether a language model can check that a Lean statement says what the English says, with an experiment."
+    "goal. A last lecture, for students who have never seen Lean, answers Aristotle on what \"all\" means. They are meant to be read in that order. After them come four essays (E1 to E4) on whether a language model can check that a Lean statement says what the English says, with an experiment, and a fifth (E5) on what it means to look inside a language model, with a glossary and a literature review."
 )
 
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
@@ -596,7 +632,7 @@ def build_reference_list(references) -> str:
         items.append(
             f"""<li>
       <a href="{ref['slug']}/">
-        <span class="num">{"AB"[j]}</span>
+        <span class="num">{"ABCDEFGH"[j]}</span>
         <div>
           <h2>{esc(ref['title'])}</h2>
           <p class="sub">{esc(ref['subtitle'])}</p>
@@ -613,7 +649,7 @@ def build_reference_list(references) -> str:
 
 
 def ref_nav(references, j: int) -> str:
-    other = references[1 - j] if len(references) == 2 else None
+    other = references[(j + 1) % len(references)] if len(references) > 1 else None
     other_html = (
         f'<a class="next" href="../{other["slug"]}/"><span class="dir">Reference</span><span class="title">{esc(other["title"])}</span></a>'
         if other
@@ -637,7 +673,7 @@ def build_reference(references, j: int) -> str:
     </article>
   </main>
   {ref_nav(references, j)}
-  <p class="lecture-foot">Reference \u00b7 {ref['words']:,} words \u00b7 <a href="{REPO_BLOB}/{ref['file']}">{esc(ref['file'])}</a> \u00b7 <a href="{GITHUB_REPO}/tree/main/reference/lean">Lean check files</a></p>
+  <p class="lecture-foot">Reference \u00b7 {ref['words']:,} words \u00b7 <a href="{REPO_BLOB}/{ref['file']}">{esc(ref['file'])}</a> \u00b7 {('<a href="' + GITHUB_REPO + '/tree/main/reference/lean">Lean check files</a>') if 'looking-inside' not in ref['file'] else 'Sources fetched 6 December 2026'}</p>
   {site_footer()}
 """
     return page_shell(
