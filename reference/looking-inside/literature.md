@@ -239,4 +239,4 @@ Anthropic's team has shifted from "a long-term research agenda aimed at fully un
 - **Leibniz, Monadology §17**: verified in Jonathan Bennett's translation (Early Modern Texts, 2017) <https://www.earlymoderntexts.com/assets/pdfs/leibniz1714b.pdf>, and against the 1879 German translation on Project Gutenberg (eBook 39441). The French original was not fetched.
 - **Dropped:** none of the papers Drew's brief named. Every one was located. Nothing in this review is cited that I did not open, except the items in this list, which are marked.
 
-*Source texts (HTML, PDFs, arXiv records) are kept on the box at `/workspace/russell-essays-sources/looking-inside/`, not in this repository.*
+*Source texts (HTML, PDFs, arXiv records) are kept with the working sources for this review, not in this repository.*
