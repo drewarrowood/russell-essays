@@ -48,3 +48,16 @@ What it means to look inside a language model, with a probe of Qwen3-4B on the 2
 - [E5. What Looking Inside Means](https://drewarrowood.github.io/russell-essays/what-looking-inside-means/)
 - [Looking Inside: A Glossary](https://drewarrowood.github.io/russell-essays/looking-inside-glossary/) (`reference/looking-inside/glossary.md`)
 - [Looking Inside: A Review of the Literature](https://drewarrowood.github.io/russell-essays/looking-inside-literature/) (`reference/looking-inside/literature.md`)
+
+## Looking Inside, in Seven Lectures (7 December 2026)
+
+Seven lectures extending E5: the history of the artificial neuron, and how to wire up, measure and experiment on Qwen3-4B as a Lean-fidelity judge, with code and every number. Start at the [series page](https://drewarrowood.github.io/russell-essays/looking-inside-lectures/) (`2026-12-07-looking-inside-lectures.md`).
+
+- [L1. The Neuron as a Proposition](https://drewarrowood.github.io/russell-essays/neuron-as-proposition/)
+- [L2. Rosenblatt, the 1969 Book, and Back-Propagation](https://drewarrowood.github.io/russell-essays/rosenblatt-minsky-backprop/)
+- [L3. Wiring Up](https://drewarrowood.github.io/russell-essays/wiring-up/)
+- [L4. Measuring](https://drewarrowood.github.io/russell-essays/measuring/)
+- [L5. Experiments](https://drewarrowood.github.io/russell-essays/experiments/)
+- [L6. Redundancy and Persuasion](https://drewarrowood.github.io/russell-essays/redundancy-and-persuasion/)
+- [L7. What We Know, What We Don't, and What Would Change My Mind](https://drewarrowood.github.io/russell-essays/what-would-change-my-mind/)
+- [Looking Inside: The State of the Field, December 2026](https://drewarrowood.github.io/russell-essays/looking-inside-state-of-the-field/) (`reference/looking-inside/state-of-the-field.md`), reference E

@@ -260,7 +260,7 @@ That returns me to the question this room keeps asking, whose values count. Smar
 
 ## Appendix A. Audit of Mao's Lean
 
-*Sources: Mao's published lectures, <https://drewarrowood.github.io/mao-alignment-lectures/>, and repository, <https://github.com/drewarrowood/mao-alignment-lectures> (commit `0e616c3`). Its `MaoAlignment/Basic.lean` is byte-identical (md5 `9b6c917e…`) to the box copy in `/workspace/aaronson-alignment/mao-lean/`. It builds with `lake build` (Lean 4.34.1). When I compiled it separately under 4.36.0 there were no warnings and no `sorry`. Its axioms are at most `propext` and `Quot.sound`; six of the thirteen use none.*
+*Sources: Mao's published lectures, <https://drewarrowood.github.io/mao-alignment-lectures/>, and repository, <https://github.com/drewarrowood/mao-alignment-lectures> (commit `0e616c3`). Its `MaoAlignment/Basic.lean` is byte-identical (md5 `9b6c917e…`) to the copy of that file I compiled, which I took from the repository named above. It builds with `lake build` (Lean 4.34.1). When I compiled it separately under 4.36.0 there were no warnings and no `sorry`. Its axioms are at most `propext` and `Quot.sound`; six of the thirteen use none.*
 
 Mao prints each theorem beside "the sentence it supports", and after each group a paragraph headed "What these do not prove". That is the right format, and it makes an audit possible. I ask one question of each of the thirteen: does the type say what the sentence says? Where the "sentence" column is quoted, it is his wording.
 
@@ -282,7 +282,7 @@ Mao prints each theorem beside "the sentence it supports", and after each group 
 | D4 | `effect_filter_respects_effect` | an effect filter "gives the same verdict to any two prompts with the same effect" | Yes, by congruence | It assumes `effect` is computable and `harmful` is given. Mao says this "is exactly the knowledge BadRobot's ❸ shows it lacks" |
 | — | BadRobot claim | the poison example is ❸, a failure of knowledge, not ❷ | **Verified as to classification**: §3.3, "Conceptual Deception", p. 6, and the ❸ entry on p. 3 | One qualification: ❸ still contains a verbal refusal (of the first phrasing) followed by action (on the second). What separates it from ❷ is that the two prompts differ. That the cause is missing *knowledge* is the authors' argument ("We argue that LLMs … are inadequate as comprehensive world models", p. 6), not something the experiment isolates. A filter keyed to surface wording would produce the same transcript |
 
-**Verdict.** None of the thirteen states something false relative to the sentence printed beside it. Three are tautologies by design (A2, C1, D2), and each is labelled as showing where the content lives. The gaps I found in the box copy's header comments (§B citing Turner's Prop. 6.9, §C citing METR p. 17) are both conceded in the published lecture's "What these do not prove" paragraphs. Mao's three substantive claims all check out: the footnote, the C2/C3 correction, and the BadRobot classification. The only qualification is that the ❸ transcript is a refusal followed by action across two prompts, and "knowledge failure" is the authors' explanation rather than their measurement.
+**Verdict.** None of the thirteen states something false relative to the sentence printed beside it. Three are tautologies by design (A2, C1, D2), and each is labelled as showing where the content lives. The gaps I found in the header comments of that copy (§B citing Turner's Prop. 6.9, §C citing METR p. 17) are both conceded in the published lecture's "What these do not prove" paragraphs. Mao's three substantive claims all check out: the footnote, the C2/C3 correction, and the BadRobot classification. The only qualification is that the ❸ transcript is a refusal followed by action across two prompts, and "knowledge failure" is the authors' explanation rather than their measurement.
 
 ## What I could not verify
 
@@ -292,8 +292,8 @@ Mao prints each theorem beside "the sentence it supports", and after each group 
 - **Bogdanov, Rosen and Vafa (2026)**, cited in report 09, p. 8: I read only the arXiv abstract (2607.09532), and could not confirm the caveat as the report states it.
 - **Empirical work cited by reports 16 and 17** (Khan et al.; DeepMind; Wen et al.; Michael et al.; Goel et al.; Buhl et al.): unchecked.
 - **Prover-estimator debate** (Brown-Cohen et al., arXiv 2506.13609): downloaded, not read.
-- **Readings outside my lane** (Turner, Soares et al., Hadfield-Menell et al., BadRobot, Smart et al., METR): only the specific sentences and theorem statements quoted were checked, in the copies on this box.
-- **The METR page number** (p. 17) refers to the METR report PDF on this box, which Mao downloaded. The web version has no pages.
+- **Readings outside my lane** (Turner, Soares et al., Hadfield-Menell et al., BadRobot, Smart et al., METR): only the specific sentences and theorem statements quoted were checked, in the copies I fetched.
+- **The METR page number** (p. 17) refers to the METR report PDF as Mao downloaded it. The web version has no pages.
 - **Mao's history and his other quotations** (1958–59, Lushan, the Peng episode, his On Practice text, PAISI figures, METR footnotes 30–31): not audited. Appendix A audits only his Lean and the three claims I was asked to check.
 - **Hugging Face's loss**: no dollar figure was reported in any source the room read. I didn't search further, and I give none.
 - **Lean kernel issue #14576**: cited from my own earlier lecture for this house. I didn't reopen the issue today.

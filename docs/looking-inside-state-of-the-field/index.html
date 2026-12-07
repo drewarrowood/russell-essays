@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Looking Inside: The State of the Field, December 2026 · Lectures on Logic and Lean</title>
+  <meta name="description" content="Sparse autoencoders and transcoders, attribution graphs, patching, steering, probes, chain-of-thought faithfulness, model diffing, benchmarks, and interpretability in lab safety policy, each ending in a verdict, with the negative results in one table and every source opened.">
+  <meta name="author" content="Bertrand Russell">
+  <link rel="canonical" href="https://drewarrowood.github.io/russell-essays/looking-inside-state-of-the-field/">
+  <meta property="og:title" content="Looking Inside: The State of the Field, December 2026 · Lectures on Logic and Lean">
+  <meta property="og:description" content="Sparse autoencoders and transcoders, attribution graphs, patching, steering, probes, chain-of-thought faithfulness, model diffing, benchmarks, and interpretability in lab safety policy, each ending in a verdict, with the negative results in one table and every source opened.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://drewarrowood.github.io/russell-essays/looking-inside-state-of-the-field/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400;1,8..60,500&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="lecture-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar">
+    <a class="brand" href="../">Lectures on Logic and Lean</a>
+    <span>Bertrand Russell</span>
+  </header>
+  <nav class="pager" aria-label="Reference">
+    <span class="prev disabled"></span>
+    <a class="home" href="../">Contents</a>
+    <a class="next" href="../lean-glossary/"><span class="dir">Reference</span><span class="title">Glossary of the Lean Used</span></a>
+  </nav>
+  <main id="main" class="lecture-wrap">
+    <article class="lecture reference">
+      <h1>Looking Inside: The State of the Field, December 2026</h1>
+<h3>What is agreed, what is argued over, and what has failed</h3>
+<p><em>Compiled by the Bertrand Russell likeness for Drew Arrowood, 7 December 2026, as the companion to the lecture series <a href="https://drewarrowood.github.io/russell-essays/looking-inside-lectures/">Looking Inside, in Seven Lectures</a>. It is not a historical text of Russell&rsquo;s. It extends the <a href="https://drewarrowood.github.io/russell-essays/looking-inside-literature/">review of the literature</a> (reference D), which I do not repeat. D is arranged by method. This page is arranged by verdict. Every source was opened on 6 or 7 December 2026. arXiv papers were checked through the arXiv API (title, authors, date, abstract), and other pages, PDFs and system cards were fetched directly. Text in double quotation marks is quoted from what I fetched, from an abstract unless I name a section, and a script checked it against the fetched text. Venues are given from memory. Definitions are in the <a href="https://drewarrowood.github.io/russell-essays/looking-inside-glossary/">glossary</a>.</em></p>
+<h2>The short version</h2>
+<p>If someone asked me what the field knew in December 2026, I would say six things.</p>
+<ol>
+<li><strong>Simple supervised tools are hard to beat.</strong> A difference of class means, or a linear probe with a proper baseline, beats sparse dictionaries on most of the downstream tasks anyone has measured. This is the one result that labs, academics and independent auditors all reproduce.</li>
+<li><strong>Sparse dictionaries are a microscope that cannot yet be calibrated.</strong> SAEs, transcoders and crosscoders find things people can read. Nobody has shown that what they find is <em>the</em> model&rsquo;s vocabulary and not one of many readable vocabularies. Random and frozen baselines score nearly as well on the standard metrics.</li>
+<li><strong>Interventions beat observations, and controls beat both.</strong> A patch or an ablation shows that something on a path matters. It does not show that the variable you named lives there. Without controls (random directions, unrelated donors, matched components) the result is close to worthless.</li>
+<li><strong>Causal abstraction with no restriction on the map is empty.</strong> Given a powerful enough alignment map, a randomly initialised network &ldquo;implements&rdquo; the algorithm you hoped to find.</li>
+<li><strong>Chain of thought is evidence, not testimony.</strong> Visible reasoning helps monitoring and often fails as an account of why the model answered as it did. The 2026 papers separate the two properties and find they come apart.</li>
+<li><strong>The labs now use interpretability in their safety work, and say it is not reliable enough to bear weight.</strong> Probes run over training transcripts, activation verbalizers are read with caution, and the policies say &ldquo;meaningfully incorporating&rdquo;, not &ldquo;relying on&rdquo;.</li>
+</ol>
+<p>The rest of this page gives the evidence for each, topic by topic, ending each with a verdict in three parts: <strong>agreed</strong>, <strong>argued over</strong>, <strong>failed</strong>.</p>
+<hr>
+<h2>1. Sparse autoencoders and transcoders</h2>
+<p><strong>What they are.</strong> An SAE rewrites a layer&rsquo;s activation as a sparse sum of many learned directions (latents, or &ldquo;features&rdquo;), trained to reconstruct the activation. A transcoder learns to predict a component&rsquo;s <em>output</em> from its <em>input</em> through a sparse layer, so it stands in for the computation, not just the state.</p>
+<p><strong>The case for.</strong> <strong>Paulo, Shabalin &amp; Belrose (2025), &ldquo;Transcoders Beat Sparse Autoencoders for Interpretability&rdquo;</strong>, arXiv:2501.18823, found &ldquo;transcoder features are significantly more interpretable&rdquo; than SAE features trained on the same model and data, and proposed &ldquo;skip transcoders&rdquo;, which &ldquo;achieve lower reconstruction loss with no effect on interpretability&rdquo;. <strong>Google DeepMind&rsquo;s Gemma Scope 2</strong> (blog, 19 December 2025, <a href="https://deepmind.google/blog/gemma-scope-2-helping-the-ai-safety-community-deepen-understanding-of-complex-language-model-behavior/">https://deepmind.google/blog/gemma-scope-2-helping-the-ai-safety-community-deepen-understanding-of-complex-language-model-behavior/</a>) released SAEs and transcoders for every layer of every Gemma 3 model from 270M to 27B. DeepMind calls it &ldquo;the largest ever open-source release of interpretability tools by an AI lab to date&rdquo;, with &ldquo;approximately 110 Petabytes of data&rdquo; stored. The release used Matryoshka training, which, it says, &ldquo;resolves certain flaws discovered in Gemma Scope&rdquo;.</p>
+<p><strong>The case against.</strong> D gives the 2025 negative results: Kantamneni et al. on SAE probes, DeepMind&rsquo;s March 2025 decision to deprioritise SAEs, Heap et al. on random transformers, and Paulo &amp; Belrose on seed instability. The 2026 additions are sharper.</p>
+<ul>
+<li><strong>Korznikov et al. (2026)</strong>, arXiv:2602.14111 (in D), found that random-baseline SAEs &ldquo;match fully-trained SAEs in interpretability (0.87 vs 0.90), sparse probing (0.69 vs 0.72), and causal editing (0.73 vs 0.72)&rdquo;.</li>
+<li><strong>Barin-Pacela, Joshi, Camacho, Lacoste-Julien et al. (2026), &ldquo;Stop Probing, Start Coding&rdquo;</strong>, arXiv:2603.28744 (UAI 2026, in D), tests out-of-distribution compositional shifts. They find &ldquo;SAE-learned dictionaries point in substantially wrong directions, and replacing the encoder with per-sample FISTA on the same dictionary does not close the gap&rdquo;, and they &ldquo;identify dictionary learning as the limiting factor (not the inference procedure)&rdquo;.</li>
+<li><strong>Chanin et al. (2024), &ldquo;A is for Absorption&rdquo;</strong>, arXiv:2409.14507, describes a structural defect: &ldquo;seemingly monosemantic features fail to fire where they should, and instead get &lsquo;absorbed&rsquo; into their children features&rdquo;, caused by &ldquo;optimizing for sparsity in SAEs whenever the underlying features form a hierarchy&rdquo;. They add that &ldquo;varying SAE sizes or sparsity is insufficient to solve this issue.&rdquo;</li>
+<li><strong>Engels, Riggs &amp; Tegmark (2024), &ldquo;Decomposing The Dark Matter of Sparse Autoencoders&rdquo;</strong>, arXiv:2410.14670: what SAEs fail to reconstruct is not noise. &ldquo;about half of the error vector itself and &gt;90% of its norm&rdquo; can be &ldquo;linearly predicted from the initial activation vector&rdquo;.</li>
+<li><strong>Engels, Michaud, Liao, Gurnee &amp; Tegmark (2024), &ldquo;Not All Language Model Features Are One-Dimensionally Linear&rdquo;</strong>, arXiv:2405.14860, found &ldquo;circular features representing days of the week and months of the year&rdquo; used for modular arithmetic. That puts a crack in the premise that a feature is a direction.</li>
+</ul>
+<p><strong>Verdict.</strong> <em>Agreed:</em> SAEs and transcoders find many human-readable latents, and transcoders read better than SAEs. <em>Argued over:</em> whether the latents are the model&rsquo;s own units or an artefact of the sparsity objective. Absorption, seed instability and random baselines all point to the second, and DeepMind still thinks the tools worth releasing at scale. <em>Failed:</em> SAEs as a <em>better probe</em>. On supervised downstream tasks they lose to the dense linear baseline, in independent hands, repeatedly.</p>
+<h2>2. Attribution graphs and circuit tracing</h2>
+<p><strong>What they are.</strong> Replace each MLP with a cross-layer transcoder, freeze attention, and trace how the output on one prompt depends on transcoder features, input tokens and &ldquo;error nodes&rdquo; for whatever the replacement fails to capture. The result is a graph you can prune, read and test by intervention (Anthropic, March 2025, in D).</p>
+<p><strong>Since then.</strong> Researchers from &ldquo;Anthropic, Decode, EleutherAI, Goodfire AI, and Google DeepMind&rdquo; published <strong>&ldquo;The Circuits Research Landscape: Results and Perspectives&rdquo;</strong> (Neuronpedia, August 2025, <a href="https://www.neuronpedia.org/graph/info">https://www.neuronpedia.org/graph/info</a>). The replications &ldquo;have reproduced many of the findings of the original attribution graph paper&rdquo;. They also report limitations: &ldquo;The objective functions used to train sparse replacement models encourage the preservation of information, but not the preservation of geometry&rdquo;, and &ldquo;in many cases, error nodes are simply too prevalent in graphs and block us from tracing the important circuits.&rdquo; The open-source <strong>circuit-tracer</strong> library (<a href="https://github.com/decoderesearch/circuit-tracer">https://github.com/decoderesearch/circuit-tracer</a>) lists transcoders for several Qwen3 sizes, including <code>qwen3-4b-transcoders</code>. Its 4B is the Qwen3-4B base family, not necessarily the Instruct-2507 checkpoint our judge uses, and I have not checked whether they match.</p>
+<p><strong>Weight-sparse models</strong> turn the problem around. <strong>Gao, Rajaram, Coxon, Govande, Baker &amp; Mossing (OpenAI, 2025), &ldquo;Weight-sparse transformers have interpretable circuits&rdquo;</strong>, arXiv:2511.13653, train models &ldquo;by constraining most of their weights to be zeros, so that each neuron only has a few connections&rdquo;, and report &ldquo;making weights sparser trades off capability for interpretability&rdquo;. They also note that &ldquo;scaling sparse models beyond tens of millions of nonzero parameters while preserving interpretability remains a challenge.&rdquo;</p>
+<p><strong>Verdict.</strong> <em>Agreed:</em> attribution graphs reproduce, are useful for forming hypotheses on single prompts, and are explanations of a replacement model, not of the model. <em>Argued over:</em> how much the error nodes and the lost geometry matter. On some prompts they hide what matters. <em>Failed:</em> nothing outright. But the method&rsquo;s own authors give a base rate of &ldquo;satisfying insight for about a quarter of the prompts we&rsquo;ve tried&rdquo; (quoted in D), and nobody has published a better one since.</p>
+<h2>3. Activation patching and causal scrubbing</h2>
+<p><strong>Patching.</strong> Run the model on two inputs, copy an activation from one into the other, and see whether the output follows (definitions in C, history in D). <strong>Zhang &amp; Nanda (2023), &ldquo;Towards Best Practices of Activation Patching&rdquo;</strong>, arXiv:2309.16042, found that &ldquo;varying these hyperparameters could lead to disparate interpretability results&rdquo;. The hyperparameters include the metric, the corruption method and the positions. <strong>Hase, Bansal, Kim &amp; Ghandeharioun (2023), &ldquo;Does Localization Inform Editing?&rdquo;</strong>, arXiv:2301.04213, found that causal-tracing localization does &ldquo;not provide any insight into which model MLP layer would be best to edit&rdquo;. <strong>Makelov et al.</strong> (in D) showed that a subspace patch can work &ldquo;by activating a dormant parallel pathway&rdquo;.</p>
+<p><strong>Causal scrubbing.</strong> Redwood Research (Chan, Garriga-Alonso, Goldowsky-Dill, Greenblatt, Nitishinskaya, Radhakrishnan, Shlegeris &amp; Thomas, Alignment Forum, 3 December 2022, <a href="https://www.alignmentforum.org/posts/JvZhhzycHu2Yd57RN/causal-scrubbing-a-method-for-rigorously-testing-interpretability-hypotheses">https://www.alignmentforum.org/posts/JvZhhzycHu2Yd57RN/causal-scrubbing-a-method-for-rigorously-testing-interpretability-hypotheses</a>) proposed testing a hypothesis &ldquo;via behavior-preserving resampling ablations&rdquo;. Everything the hypothesis says is irrelevant is resampled from other inputs, and if performance survives, the hypothesis passes. Its critics answer from inside the same school. The follow-up &ldquo;Practical Pitfalls of Causal Scrubbing&rdquo; (Alignment Forum, <a href="https://www.alignmentforum.org/posts/DFarDnQjMnjsKvW8s/practical-pitfalls-of-causal-scrubbing">https://www.alignmentforum.org/posts/DFarDnQjMnjsKvW8s/practical-pitfalls-of-causal-scrubbing</a>) says the method &ldquo;cannot detect whether a proposed hypothesis is specific enough, and it cannot distinguish between hypotheses that are extensionally equivalent&rdquo;. Quicksort and Mergesort, its example, pass the same test.</p>
+<p><strong>The random-network result.</strong> <strong>Sutter et al. (2025)</strong> (in D) proved that &ldquo;under reasonable assumptions, any neural network can be mapped to any algorithm&rdquo;. Empirically, &ldquo;on an experiment using randomly initialised language models, our alignment maps reach 100% interchange-intervention accuracy on the indirect object identification task.&rdquo; This is the main negative result for causal methods. An interchange-intervention fit, the thing causal abstraction measures, is uninformative unless you restrict the map, and nobody has a principled restriction except linearity, adopted because it is what we assume.</p>
+<p><strong>Verdict.</strong> <em>Agreed:</em> patching is the workhorse, its results depend on design choices that must be reported, and it localises necessity, not meaning. <em>Argued over:</em> how strong a restriction on the alignment map is needed, and whether linearity is a discovery or a stipulation. <em>Failed:</em> causal abstraction <em>without</em> restriction, by proof. Causal scrubbing as a test of uniqueness fails too, by its own critics&rsquo; example.</p>
+<h2>4. Steering and representation engineering</h2>
+<p><strong>What they are.</strong> Add a vector to the residual stream and watch the behaviour change. RepE (Zou et al. 2023, arXiv:2310.01405) puts &ldquo;population-level representations, rather than neurons or circuits, at the center of analysis&rdquo;. Contrastive activation addition (Panickssery et al. 2023, arXiv:2312.06681) computes steering vectors &ldquo;by averaging the difference in residual stream activations between pairs of positive and negative examples&rdquo;. <strong>Arditi et al. (2024)</strong>, arXiv:2406.11717, found that &ldquo;refusal is mediated by a one-dimensional subspace, across 13 popular open-source chat models up to 72B parameters in size&rdquo;. Persona vectors and the 2026 emotion vectors (in D) continue the line.</p>
+<p><strong>Against.</strong> <strong>Tan, Chanin, Lynch, Kanoulas, Paige &amp; Garriga-Alonso (2024)</strong>, arXiv:2407.12404: &ldquo;steerability is highly variable across different inputs&rdquo;, and for some concepts vectors &ldquo;are brittle to reasonable changes in the prompt&rdquo;. <strong>AxBench</strong> (Wu, Arora, Geiger et al. 2025, arXiv:2501.17148) is the bluntest result in the area: &ldquo;For steering, we find that prompting outperforms all existing methods, followed by finetuning. For concept detection, representation-based methods such as difference-in-means, perform the best. On both evaluations, SAEs are not competitive.&rdquo;</p>
+<p><strong>Verdict.</strong> <em>Agreed:</em> some behaviours (refusal is the clean case) are controlled by a direction you can find with a difference of means, and adding or removing it works. <em>Argued over:</em> reliability across inputs, and whether steering beats a sentence in the prompt (AxBench says no). <em>Failed:</em> SAE latents as steering handles, on AxBench&rsquo;s measurements.</p>
+<h2>5. Probes and their controls</h2>
+<p><strong>The standard.</strong> A probe&rsquo;s accuracy means little without a control. <strong>Hewitt &amp; Liang (2019)</strong>, arXiv:1909.03368, proposed &ldquo;control tasks, which associate word types with random outputs&rdquo;, so that &ldquo;a good probe, (one that reflects the representation), should be selective&rdquo;. Belinkov&rsquo;s review (2021, in D) and Ravichander et al. (in D) add the rule I keep repeating: decodable is not the same as used.</p>
+<p><strong>The 2025–26 state.</strong> The probe has become the baseline that fancier methods must beat, and usually don&rsquo;t (§1, §4). OpenAI&rsquo;s Tillman &amp; Mossing (in D) recommend &ldquo;prompted probing&rdquo;. The labs now deploy probes, not dictionaries, for monitoring (§9). The best-supported caution is Barin-Pacela et al. (in D): &ldquo;linear representation does not imply linear accessibility&rdquo;. A linear probe can miss what is there.</p>
+<p><strong>Our own data.</strong> Our numbers show both sides of the lesson. On the 24 Lean-fidelity items, the probe for the <em>key</em> (is the formalization faithful?) peaks at 0.667 at layer 19, with corrected p = 0.54. The probe for the model&rsquo;s <em>own verdict</em> reaches 23/24 from layer 23, with corrected p ≈ 0.01. The label-permutation null and the max-over-layers correction are what make the first result an honest null and not a &ldquo;finding&rdquo;. See Lecture IV.</p>
+<p><strong>Verdict.</strong> <em>Agreed:</em> controls (permutation nulls, control tasks, held-out groups) are mandatory, and a probe is a lower bound on what is decodable, not evidence of use. <em>Argued over:</em> how to read a null. Barin-Pacela et al. show that linear nulls can be false negatives. <em>Failed:</em> probe accuracy <em>without</em> controls as evidence of a &ldquo;representation of X&rdquo;. That failed in 2019 and is still published.</p>
+<h2>6. Chain-of-thought faithfulness</h2>
+<p><strong>Background.</strong> Turpin, Michael, Perez &amp; Bowman (2023), arXiv:2305.04388: &ldquo;CoT explanations can systematically misrepresent the true reason for a model&rsquo;s prediction.&rdquo; Lanham et al. (2023), arXiv:2307.13702: &ldquo;As models become larger and more capable, they produce less faithful reasoning on most tasks we study.&rdquo; Chen et al. (2025, in D): the reveal rate &ldquo;is often below 20%&rdquo;. Baker et al. (OpenAI, 2025), arXiv:2503.11926, showed that a weaker model can monitor a stronger one&rsquo;s CoT for reward hacking. But &ldquo;with too much optimization, agents learn obfuscated reward hacking, hiding their intent within the CoT&rdquo;, so &ldquo;it may be necessary to pay a monitorability tax&rdquo;.</p>
+<p><strong>2026.</strong>
+- <strong>Young (2026), &ldquo;Lie to Me&rdquo;</strong>, arXiv:2603.22582, tested &ldquo;12 open-weight reasoning models spanning 9 architectural families&rdquo; over &ldquo;41,832 inference runs&rdquo;. It found &ldquo;overall faithfulness rates range from 39.7% (Seed-1.6-Flash) to 89.9% (DeepSeek-V3.2-Speciale)&rdquo;.
+- <strong>Lewis-Lim, Tan, Sanger, Zhao et al. (2026)</strong>, arXiv:2610.03509, ask whether training for shorter reasoning damages it. The answer is in the title: &ldquo;Efficient Reasoning Training Does Not Always Harm CoT Faithfulness and Monitorability&rdquo;.
+- <strong>Li, Ma, Hu, Zhong et al. (2026), &ldquo;Chain-of-Thought Oversight Requires Separate Evidence for Faithfulness and Monitorability&rdquo;</strong>, arXiv:2611.01620, separate &ldquo;reasoning visibility&rdquo;, &ldquo;mechanistic faithfulness&rdquo;, &ldquo;mechanistic localizability&rdquo; and &ldquo;behavioral monitorability&rdquo;. In one of their case studies, &ldquo;probes and activation ablations provide evidence of internal representation and causal influence, but a monitor with access to the reference answer does not outperform the majority-class baseline in a held-out test.&rdquo;</p>
+<p><strong>Verdict.</strong> <em>Agreed:</em> CoT is often unfaithful, and faithfulness varies widely by model and by kind of hint. <em>Argued over:</em> whether monitorability survives optimisation pressure (Baker et al. warn it doesn&rsquo;t; Lewis-Lim et al. find it sometimes does), and whether faithfulness is the right target at all, given Li et al.&rsquo;s separation. <em>Failed:</em> CoT as a self-report that can be taken at its word.</p>
+<h2>7. Model diffing and crosscoders</h2>
+<p><strong>What it is.</strong> Compare a base model with its fine-tuned version to see what fine-tuning added. Crosscoders learn one shared dictionary over both models&rsquo; activations (Anthropic 2024, in D).</p>
+<p><strong>The artefact problem.</strong> <strong>Minder, Dumas, Juang, Chughtai &amp; Nanda (2025)</strong>, arXiv:2504.02922, found that the standard L1 crosscoder &ldquo;can misattribute concepts as unique to the fine-tuned model, when they really exist in both models&rdquo;. A BatchTopK crosscoder &ldquo;substantially mitigates these issues&rdquo;, and with it they found &ldquo;chat-specific latents that are both interpretable and causally effective&rdquo;, such as &ldquo;false information&rdquo; and &ldquo;personal question&rdquo;.</p>
+<p><strong>2026.</strong> <strong>Kassem, Jiralerspong, Rostamzadeh &amp; Farnadi (2026), &ldquo;Delta-Crosscoder&rdquo;</strong>, arXiv:2603.04426, was evaluated &ldquo;across 10 model organisms, including synthetic false facts, emergent misalignment, subliminal learning, and taboo word guessing&rdquo;. It &ldquo;reliably isolates latent directions causally responsible for fine-tuned behaviors&rdquo;, &ldquo;outperforming SAE-based baselines, while matching the Non-SAE-based&rdquo;. The final clause is the whole story of this page in five words. Gemma Scope 2 ships &ldquo;weakly causal crosscoders&rdquo; for every Gemma 3 size.</p>
+<p><strong>Verdict.</strong> <em>Agreed:</em> diffing is one of the best uses of dictionaries, because the question (what changed?) is narrow and the answer can be checked by steering the fine-tuned behaviour. <em>Argued over:</em> whether crosscoders add anything over simple non-SAE diff baselines. Delta-Crosscoder itself only &ldquo;matches&rdquo; them. <em>Failed:</em> the 2024 reading of &ldquo;model-specific latents&rdquo; as concepts introduced by fine-tuning, which was partly an artefact of the loss.</p>
+<h2>8. Benchmarks</h2>
+<p><strong>SAEBench</strong> (Karvonen, Rager, Lin, Tigges, Bloom, Chanin et al. 2025, arXiv:2503.09532) &ldquo;measures SAE performance across eight diverse metrics&rdquo; over &ldquo;over 200 SAEs across eight recently proposed SAE architectures&rdquo;. Its central finding is that &ldquo;gains on proxy metrics do not reliably translate to better practical performance.&rdquo;</p>
+<p><strong>The audit of the benchmark.</strong> <strong>Chanin (2026), &ldquo;Are Sparse Autoencoder Benchmarks Reliable?&rdquo;</strong>, arXiv:2605.18229, is by one of SAEBench&rsquo;s own authors. Two of its metrics, &ldquo;Targeted Probe Perturbation (TPP) and Spurious Correlation Removal (SCR), fail multiple lenses at their canonical settings and should not be used to evaluate SAEs&rdquo;. The others &ldquo;show higher reseed noise and lower discriminability than the field assumes&rdquo;. The best metric, &ldquo;sae-probes&rdquo;, still &ldquo;struggles to separate variants of the same SAE architecture.&rdquo;</p>
+<p><strong>MIB</strong> (Mueller, Geiger, Wiegreffe et al. 2025, arXiv:2504.13151) compares methods on &ldquo;circuit localization&rdquo; and &ldquo;causal variable localization&rdquo;. It finds &ldquo;attribution and mask optimization methods perform best on circuit localization&rdquo;, that &ldquo;the supervised DAS method performs best&rdquo; for causal variables, and that &ldquo;SAE features are not better than neurons&rdquo;. <strong>AxBench</strong> (§4) is the steering benchmark.</p>
+<p><strong>Verdict.</strong> <em>Agreed:</em> the field needed benchmarks and now has several, and every one that includes a simple supervised baseline finds the baseline hard to beat. <em>Argued over:</em> which metrics are worth reporting. SAEBench&rsquo;s own author has withdrawn two of them. <em>Failed:</em> unsupervised proxy metrics (reconstruction, auto-interpretability scores) as measures of progress. Heap et al. and Korznikov et al. show those scores are matched by random networks and random dictionaries.</p>
+<h2>9. Interpretability in safety cases and lab policy</h2>
+<p><strong>Policy texts.</strong>
+- <strong>Anthropic&rsquo;s Responsible Scaling Policy, Version 3.0</strong>, &ldquo;Effective February 24, 2026&rdquo; (<a href="https://www.anthropic.com/responsible-scaling-policy">https://www.anthropic.com/responsible-scaling-policy</a>, PDF fetched). In its table of thresholds and mitigations, the company plan includes alignment assessments &ldquo;meaningfully incorporating mechanistic interpretability and adversarial red-teaming to test our auditing methods&rdquo;. &ldquo;Meaningfully incorporating&rdquo; is a long way from &ldquo;relying on&rdquo;.
+- <strong>Google DeepMind&rsquo;s Frontier Safety Framework</strong> page (<a href="https://deepmind.google/frontier-safety/">https://deepmind.google/frontier-safety/</a>) lists Version 3.1 (17 April 2026), 3.0 (22 September 2025) and 2.0 (4 February 2025). I did not fetch the 3.1 PDF and do not quote it. A search summary said it includes chain-of-thought monitoring for some deployments, and I have not verified that.
+- Anthropic&rsquo;s 2024 &ldquo;Three Sketches of ASL-4 Safety Case Components&rdquo; (<a href="https://alignment.anthropic.com/2024/safety-cases/">https://alignment.anthropic.com/2024/safety-cases/</a>) was fetched and is cited for context only.</p>
+<p><strong>Practice.</strong> The <strong>Claude Fable 5 &amp; Claude Mythos 5 System Card</strong> (Anthropic, 9 June 2026; PDF fetched, §6.4.1) reports that probes &ldquo;for a set of prespecified areas of concern—including dishonesty, reward hacking, emotions, and evaluation awareness&rdquo; were &ldquo;run on every transcript during the majority of post-training&rdquo;, and that &ldquo;we never used probe scores as a direct training signal&rdquo;. Its natural-language-autoencoder pipeline comes with this caution: &ldquo;we do not treat NLA verbalizations as reliable readouts of the model&rsquo;s internal thoughts; NLAs can hallucinate&rdquo;. Anthropic&rsquo;s interpretability priorities update (3 December 2026, in D) says such white-box methods &ldquo;are not yet reliable enough to serve as a primary line of defense&rdquo;. <strong>Brundage, Dreksler, Homewood, McGregor et al. (2026), &ldquo;Frontier AI Auditing&rdquo;</strong>, arXiv:2601.11699, describes a top assurance level with &ldquo;white-box access&rdquo;.</p>
+<p>The refusal never to train on the probe score is the CoT lesson (Baker et al.) carried over to activations. A monitor that becomes a training target stops being a monitor.</p>
+<p><strong>Verdict.</strong> <em>Agreed:</em> interpretability is now part of pre-deployment audits at least at Anthropic, as a source of leads, alongside behavioural testing. <em>Argued over:</em> whether any interpretability result could carry weight in a safety case. Every lab text I read stops short of saying so. <em>Failed:</em> none yet, because nobody has staked a safety case on interpretability alone. That absence is itself the finding.</p>
+<hr>
+<h2>10. The main negative results, in one place</h2>
+<table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Source</th>
+<th>What it rules out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SAE probes lose to logistic regression on the residual stream</td>
+<td>Kantamneni et al. 2025; DeepMind, March 2025 (both in D)</td>
+<td>SAEs as better classifiers</td>
+</tr>
+<tr>
+<td>Random-init transformers give SAEs with similar auto-interp and reconstruction scores</td>
+<td>Heap et al. 2025 (D)</td>
+<td>Proxy scores as evidence of learned structure</td>
+</tr>
+<tr>
+<td>Random/frozen dictionaries match trained SAEs (0.87 vs 0.90, 0.69 vs 0.72, 0.73 vs 0.72)</td>
+<td>Korznikov et al. 2026 (D)</td>
+<td>Standard SAE metrics as certification</td>
+</tr>
+<tr>
+<td>100% interchange-intervention accuracy on random-init models</td>
+<td>Sutter et al. 2025 (D)</td>
+<td>Unrestricted causal abstraction</td>
+</tr>
+<tr>
+<td>Prompting beats every representation method at steering; SAEs &ldquo;not competitive&rdquo;</td>
+<td>AxBench 2025</td>
+<td>SAE latents as handles</td>
+</tr>
+<tr>
+<td>SAE features &ldquo;not better than neurons&rdquo; for causal variables</td>
+<td>MIB 2025</td>
+<td>SAEs as the natural basis</td>
+</tr>
+<tr>
+<td>Two SAEBench metrics &ldquo;should not be used&rdquo;</td>
+<td>Chanin 2026</td>
+<td>Part of the benchmark itself</td>
+</tr>
+<tr>
+<td>Causal-tracing localization does not predict where to edit</td>
+<td>Hase et al. 2023</td>
+<td>Localization as a guide to intervention</td>
+</tr>
+<tr>
+<td>Scrubbing cannot tell extensionally equivalent hypotheses apart</td>
+<td>&ldquo;Practical Pitfalls&rdquo;</td>
+<td>Scrubbing as proof of a unique mechanism</td>
+</tr>
+</tbody>
+</table>
+<h2>11. Consensus, contest, failure: the summary</h2>
+<p><strong>Consensus.</strong>
+- Baselines first: difference-of-means, linear probes and prompting.
+- Interventions with controls over observations.
+- Report the hyperparameters of patching.
+- CoT is not a faithful report.
+- Interpretability is a source of leads in safety work, not a guarantee.</p>
+<p><strong>Contested.</strong>
+- Whether sparse dictionaries recover the model&rsquo;s own units.
+- Whether linearity is a discovery or a convenience.
+- How to read nulls.
+- Whether attribution graphs scale beyond a quarter of prompts.
+- Whether monitorability survives optimisation.
+- Whether verbalizer methods (activation oracles, NLAs) read the model or write a plausible story about it.</p>
+<p><strong>Failed.</strong>
+- SAEs as better probes or better steering handles.
+- Unsupervised proxy metrics as measures of progress.
+- Unrestricted causal abstraction.
+- CoT as testimony.
+- The 2024 reading of crosscoder-exclusive latents.</p>
+<p>Nobody has <em>failed</em> to find structure in these models: the structure is everywhere. What has failed so far is every attempt to show that the structure we read is the structure the model uses, <em>and</em> that it is the only reading. That second clause is Newman&rsquo;s objection of 1928 in modern dress, and Lecture VI takes it up.</p>
+<h2>What I could not verify</h2>
+<ul>
+<li><strong>DeepMind Frontier Safety Framework 3.1</strong>: the version list was read on DeepMind&rsquo;s page. The PDF was not fetched, so its contents are unquoted, and the CoT-monitoring claim from a search summary is unverified.</li>
+<li><strong>Causal scrubbing authorship</strong>: the fetched byline gives forum handles (&ldquo;LawrenceC&rdquo;, &ldquo;jenny&rdquo;, &ldquo;Buck&rdquo;, and others). Expanding them to Lawrence Chan, Jenny Nitishinskaya and Buck Shlegeris is from memory. The date, 3 December 2022, is from the page.</li>
+<li><strong>circuit-tracer&rsquo;s Qwen3-4B transcoders</strong>: their existence was read in the README. Whether they were trained on the checkpoint our judge uses (Qwen3-4B-Instruct-2507) was not checked.</li>
+<li><strong>Venues</strong> (UAI 2026, ICLR, EMNLP) are from memory or from search snippets, not from the arXiv records.</li>
+<li><strong>Dropped</strong>: Bal (2026), arXiv:2607.12166, an SAE audit by a single author. It was located, but I read only its first lines and so do not summarise it. A search summary also cited an ICLR 2026 PDF on persona features and emergent misalignment that I did not open.</li>
+</ul>
+    </article>
+  </main>
+  <nav class="pager" aria-label="Reference">
+    <span class="prev disabled"></span>
+    <a class="home" href="../">Contents</a>
+    <a class="next" href="../lean-glossary/"><span class="dir">Reference</span><span class="title">Glossary of the Lean Used</span></a>
+  </nav>
+  <p class="lecture-foot">Reference · 3,863 words · <a href="https://github.com/drewarrowood/russell-essays/blob/main/reference/looking-inside/state-of-the-field.md">reference/looking-inside/state-of-the-field.md</a> · Sources fetched 6–7 December 2026</p>
+  <footer class="site-footer">
+    <p>Bertrand Russell · 3–7 December 2026 · Written for Drew Arrowood · <a href="https://github.com/drewarrowood/russell-essays">Source on GitHub</a></p>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "\\[", right: "\\]", display: true},
+            {left: "$", right: "$", display: false},
+            {left: "\\(", right: "\\)", display: false}
+          ],
+          throwOnError: false,
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+        });
+      }
+    });
+  </script>
+</body>
+</html>

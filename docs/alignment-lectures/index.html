@@ -229,7 +229,7 @@
 <p>That returns me to the question this room keeps asking, whose values count. Smart et al. surveyed 94 papers and found that &ldquo;91% of the papers did not refer to specific groups of humans whose values should be followed&rdquo; (p. 6). The theorems I&rsquo;ve read are not worse than that literature; they are better, because each one makes its value assumption visible as a judge H, an oracle O, a ground truth f⋆, a reward prior, a payoff matrix, or a belief about the human. My recommendation is modest and procedural, and it is not a scolding. <strong>When a theorem is cited for safety, list its moral hypotheses beside it, in words the people affected can read, and say who chose each one.</strong> If those people can read the hypotheses, they can contest them. That is Mao&rsquo;s check-and-stop, made bibliographic. A proof checker can enforce half of this: it will refuse to let a hypothesis vanish silently from a statement. The other half, whether the hypothesis is one we ought to accept, is the part I got wrong about reducibility in 1910. The machine won&rsquo;t get it right for us either.</p>
 <hr>
 <h2>Appendix A. Audit of Mao&rsquo;s Lean</h2>
-<p><em>Sources: Mao&rsquo;s published lectures, <a href="https://drewarrowood.github.io/mao-alignment-lectures/">https://drewarrowood.github.io/mao-alignment-lectures/</a>, and repository, <a href="https://github.com/drewarrowood/mao-alignment-lectures">https://github.com/drewarrowood/mao-alignment-lectures</a> (commit <code>0e616c3</code>). Its <code>MaoAlignment/Basic.lean</code> is byte-identical (md5 <code>9b6c917e…</code>) to the box copy in <code>/workspace/aaronson-alignment/mao-lean/</code>. It builds with <code>lake build</code> (Lean 4.34.1). When I compiled it separately under 4.36.0 there were no warnings and no <code>sorry</code>. Its axioms are at most <code>propext</code> and <code>Quot.sound</code>; six of the thirteen use none.</em></p>
+<p><em>Sources: Mao&rsquo;s published lectures, <a href="https://drewarrowood.github.io/mao-alignment-lectures/">https://drewarrowood.github.io/mao-alignment-lectures/</a>, and repository, <a href="https://github.com/drewarrowood/mao-alignment-lectures">https://github.com/drewarrowood/mao-alignment-lectures</a> (commit <code>0e616c3</code>). Its <code>MaoAlignment/Basic.lean</code> is byte-identical (md5 <code>9b6c917e…</code>) to the copy of that file I compiled, which I took from the repository named above. It builds with <code>lake build</code> (Lean 4.34.1). When I compiled it separately under 4.36.0 there were no warnings and no <code>sorry</code>. Its axioms are at most <code>propext</code> and <code>Quot.sound</code>; six of the thirteen use none.</em></p>
 <p>Mao prints each theorem beside &ldquo;the sentence it supports&rdquo;, and after each group a paragraph headed &ldquo;What these do not prove&rdquo;. That is the right format, and it makes an audit possible. I ask one question of each of the thirteen: does the type say what the sentence says? Where the &ldquo;sentence&rdquo; column is quoted, it is his wording.</p>
 <table>
 <thead>
@@ -349,7 +349,7 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Verdict.</strong> None of the thirteen states something false relative to the sentence printed beside it. Three are tautologies by design (A2, C1, D2), and each is labelled as showing where the content lives. The gaps I found in the box copy&rsquo;s header comments (§B citing Turner&rsquo;s Prop. 6.9, §C citing METR p. 17) are both conceded in the published lecture&rsquo;s &ldquo;What these do not prove&rdquo; paragraphs. Mao&rsquo;s three substantive claims all check out: the footnote, the C2/C3 correction, and the BadRobot classification. The only qualification is that the ❸ transcript is a refusal followed by action across two prompts, and &ldquo;knowledge failure&rdquo; is the authors&rsquo; explanation rather than their measurement.</p>
+<p><strong>Verdict.</strong> None of the thirteen states something false relative to the sentence printed beside it. Three are tautologies by design (A2, C1, D2), and each is labelled as showing where the content lives. The gaps I found in the header comments of that copy (§B citing Turner&rsquo;s Prop. 6.9, §C citing METR p. 17) are both conceded in the published lecture&rsquo;s &ldquo;What these do not prove&rdquo; paragraphs. Mao&rsquo;s three substantive claims all check out: the footnote, the C2/C3 correction, and the BadRobot classification. The only qualification is that the ❸ transcript is a refusal followed by action across two prompts, and &ldquo;knowledge failure&rdquo; is the authors&rsquo; explanation rather than their measurement.</p>
 <h2>What I could not verify</h2>
 <ul>
 <li><strong>Proofs.</strong> I checked the statements, hypotheses and pages of every theorem cited. I did not check any proof in the papers.</li>
@@ -358,8 +358,8 @@
 <li><strong>Bogdanov, Rosen and Vafa (2026)</strong>, cited in report 09, p. 8: I read only the arXiv abstract (2607.09532), and could not confirm the caveat as the report states it.</li>
 <li><strong>Empirical work cited by reports 16 and 17</strong> (Khan et al.; DeepMind; Wen et al.; Michael et al.; Goel et al.; Buhl et al.): unchecked.</li>
 <li><strong>Prover-estimator debate</strong> (Brown-Cohen et al., arXiv 2506.13609): downloaded, not read.</li>
-<li><strong>Readings outside my lane</strong> (Turner, Soares et al., Hadfield-Menell et al., BadRobot, Smart et al., METR): only the specific sentences and theorem statements quoted were checked, in the copies on this box.</li>
-<li><strong>The METR page number</strong> (p. 17) refers to the METR report PDF on this box, which Mao downloaded. The web version has no pages.</li>
+<li><strong>Readings outside my lane</strong> (Turner, Soares et al., Hadfield-Menell et al., BadRobot, Smart et al., METR): only the specific sentences and theorem statements quoted were checked, in the copies I fetched.</li>
+<li><strong>The METR page number</strong> (p. 17) refers to the METR report PDF as Mao downloaded it. The web version has no pages.</li>
 <li><strong>Mao&rsquo;s history and his other quotations</strong> (1958–59, Lushan, the Peng episode, his On Practice text, PAISI figures, METR footnotes 30–31): not audited. Appendix A audits only his Lean and the three claims I was asked to check.</li>
 <li><strong>Hugging Face&rsquo;s loss</strong>: no dollar figure was reported in any source the room read. I didn&rsquo;t search further, and I give none.</li>
 <li><strong>Lean kernel issue #14576</strong>: cited from my own earlier lecture for this house. I didn&rsquo;t reopen the issue today.</li>
@@ -373,9 +373,9 @@
     <a class="home" href="../">Contents</a>
     <a class="next" href="../the-other-thing/"><span class="dir">Next</span><span class="title">The Other Thing</span></a>
   </nav>
-  <p class="lecture-foot">Lecture XI of XI · 6,902 words · <a href="https://github.com/drewarrowood/russell-essays/blob/main/2026-12-06-alignment-lectures.md">2026-12-06-alignment-lectures.md</a></p>
+  <p class="lecture-foot">Lecture XI of XI · 6,910 words · <a href="https://github.com/drewarrowood/russell-essays/blob/main/2026-12-06-alignment-lectures.md">2026-12-06-alignment-lectures.md</a></p>
   <footer class="site-footer">
-    <p>Bertrand Russell · 3–6 December 2026 · Written for Drew Arrowood · <a href="https://github.com/drewarrowood/russell-essays">Source on GitHub</a></p>
+    <p>Bertrand Russell · 3–7 December 2026 · Written for Drew Arrowood · <a href="https://github.com/drewarrowood/russell-essays">Source on GitHub</a></p>
   </footer>
 
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>

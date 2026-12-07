@@ -21,7 +21,7 @@ SLIDES_DIR = Path("/workspace/russell-essays-slides")
 
 SITE_TITLE = "Lectures on Logic and Lean"
 SITE_AUTHOR = "Bertrand Russell"
-SITE_DATE = "3–6 December 2026"
+SITE_DATE = "3–7 December 2026"
 BASE_URL = "https://drewarrowood.github.io/russell-essays"
 REPO_BLOB = "https://github.com/drewarrowood/russell-essays/blob/main"
 GITHUB_REPO = "https://github.com/drewarrowood/russell-essays"
@@ -313,6 +313,94 @@ LECTURES = [
             "respondents."
         ),
     },
+    {
+        "slug": 'looking-inside-lectures',
+        "file": '2026-12-07-looking-inside-lectures.md',
+        "num": 'L',
+        "label": 'Looking Inside: the series page',
+        "slides": False,
+        "subtitle": 'How the artificial neuron began, how to wire up, measure and experiment on a real model, and what that tells us',
+        "description": (
+            "The series page for seven lectures extending E5: a one-line thesis for each lecture, the experiment queue proposed by E5's six respondents, and how to read the numbers."
+        ),
+    },
+    {
+        "slug": 'neuron-as-proposition',
+        "file": '2026-12-07-L1-neuron-as-proposition.md',
+        "num": 'L1',
+        "label": 'Looking Inside, lecture I of VII',
+        "slides": False,
+        "subtitle": 'McCulloch and Pitts, 1943, and the notation they borrowed from Principia',
+        "description": (
+            "The 1943 neuron as a proposition written partly in Principia's notation; the five assumptions and the code; logical atomism as analogy; Pitts, Wiener and von Neumann; and why meanings that were assigned are now meant to be found."
+        ),
+    },
+    {
+        "slug": 'rosenblatt-minsky-backprop',
+        "file": '2026-12-07-L2-rosenblatt-minsky-backprop.md',
+        "num": 'L2',
+        "label": 'Looking Inside, lecture II of VII',
+        "slides": False,
+        "subtitle": 'Rosenblatt, Minsky and Papert, backpropagation, and how the winter story is told',
+        "description": (
+            'The perceptron as a brain model, what Perceptrons proved about restricted perceptrons, the folklore of the winter, and the 1986 paper in which hidden units come to represent; with a perceptron that never learns parity and a network that does.'
+        ),
+    },
+    {
+        "slug": 'wiring-up',
+        "file": '2026-12-07-L3-wiring-up.md',
+        "num": 'L3',
+        "label": 'Looking Inside, lecture III of VII',
+        "slides": False,
+        "subtitle": 'From a four-unit network to a four-billion-parameter judge, with hooks',
+        "description": (
+            'Hooks in a toy network, then Qwen3-4B run layer by layer on a shared CPU machine, a hand-written last-token layer for patching checked against the library, and a 1.17-nat error from 16-bit arithmetic.'
+        ),
+    },
+    {
+        "slug": 'measuring',
+        "file": '2026-12-07-L4-measuring.md',
+        "num": 'L4',
+        "label": 'Looking Inside, lecture IV of VII',
+        "slides": False,
+        "subtitle": 'Probes, lenses and attributions, and what each one measures about itself',
+        "description": (
+            'Baselines, probes with leave-one-category-out and permutation nulls, the logit lens, gradient-times-input attribution, and the King of France: the verdict is decodable, the right answer is not.'
+        ),
+    },
+    {
+        "slug": 'experiments',
+        "file": '2026-12-07-L5-experiments.md',
+        "num": 'L5',
+        "label": 'Looking Inside, lecture V of VII',
+        "slides": False,
+        "subtitle": "Patching, steering and ablation with controls; Minsky's two tests; Leibniz's mill",
+        "description": (
+            "Activation patching from twins and controls, rank-one patches and steering against random directions, group and single-component ablations, and the mill test, with every n and p."
+        ),
+    },
+    {
+        "slug": 'redundancy-and-persuasion',
+        "file": '2026-12-07-L6-redundancy-and-persuasion.md',
+        "num": 'L6',
+        "label": 'Looking Inside, lecture VI of VII',
+        "slides": False,
+        "subtitle": "Von Neumann's independence, Wittgenstein's outward criterion, Gödel's self-reference, and the sycophancy nudges",
+        "description": (
+            "Correlated errors across restatements, a judge that describes a gap and then judges there is none, self-referential items, and how a stated opinion moves the verdict."
+        ),
+    },
+    {
+        "slug": 'what-would-change-my-mind',
+        "file": '2026-12-07-L7-what-would-change-my-mind.md',
+        "num": 'L7',
+        "label": 'Looking Inside, lecture VII of VII',
+        "slides": False,
+        "subtitle": 'Decodable, used, known; Newman against the dictionaries; Gödel on machines that cannot understand themselves',
+        "description": (
+            "What the series established and what it did not, the state of the field compressed, Newman's 1928 objection turned on sparse dictionaries, Gödel's Gibbs Lecture on empirical certainty, and a list of results that would change my mind."
+        ),
+    },
 ]
 
 REFERENCES = [
@@ -359,17 +447,28 @@ REFERENCES = [
             "text, and a list of what could not be verified."
         ),
     },
+    {
+        "slug": "looking-inside-state-of-the-field",
+        "file": "reference/looking-inside/state-of-the-field.md",
+        "subtitle": "What is agreed, what is argued over, and what has failed, December 2026",
+        "description": (
+            "Sparse autoencoders and transcoders, attribution graphs, patching, steering, "
+            "probes, chain-of-thought faithfulness, model diffing, benchmarks, and "
+            "interpretability in lab safety policy, each ending in a verdict, with the "
+            "negative results in one table and every source opened."
+        ),
+    },
 ]
 
 INTRO = (
-    "These lectures were written between the 3rd and 6th of December 2026. They are "
+    "These lectures were written between the 3rd and 7th of December 2026. They are "
     "about logic as it now stands in a machine. An introductory lecture sets out "
     "the basic ideas and the contradiction about classes. Then come Aristotle's "
     "syllogistic, Boole's two values, first-order logic, possible worlds, what a "
     "proof assistant cannot do, how a machine looks for a proof and how a person "
     "does, how the machine reads a line and replaces equals by equals, the type "
     "theory under all of it, and how to write a long proof backwards from the "
-    "goal. A last lecture, for students who have never seen Lean, answers Aristotle on what \"all\" means. They are meant to be read in that order. After them come four essays (E1 to E4) on whether a language model can check that a Lean statement says what the English says, with an experiment, and a fifth (E5) on what it means to look inside a language model, with a glossary and a literature review."
+    "goal. A last lecture, for students who have never seen Lean, answers Aristotle on what \"all\" means. They are meant to be read in that order. After them come four essays (E1 to E4) on whether a language model can check that a Lean statement says what the English says, with an experiment, and a fifth (E5) on what it means to look inside a language model, with a glossary and a literature review. Last come six lectures (L1 to L6, 7 December) that extend E5: the history of the artificial neuron from McCulloch and Pitts, and how to wire up, measure and experiment on a real model, with a review of the state of the field."
 )
 
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
@@ -673,7 +772,7 @@ def build_reference(references, j: int) -> str:
     </article>
   </main>
   {ref_nav(references, j)}
-  <p class="lecture-foot">Reference \u00b7 {ref['words']:,} words \u00b7 <a href="{REPO_BLOB}/{ref['file']}">{esc(ref['file'])}</a> \u00b7 {('<a href="' + GITHUB_REPO + '/tree/main/reference/lean">Lean check files</a>') if 'looking-inside' not in ref['file'] else 'Sources fetched 6 December 2026'}</p>
+  <p class="lecture-foot">Reference \u00b7 {ref['words']:,} words \u00b7 <a href="{REPO_BLOB}/{ref['file']}">{esc(ref['file'])}</a> \u00b7 {('<a href="' + GITHUB_REPO + '/tree/main/reference/lean">Lean check files</a>') if 'looking-inside' not in ref['file'] else ('Sources fetched 6–7 December 2026' if 'state-of-the-field' in ref['file'] else 'Sources fetched 6 December 2026')}</p>
   {site_footer()}
 """
     return page_shell(

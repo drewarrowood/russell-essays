@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Looking Inside, in Seven Lectures · Lectures on Logic and Lean</title>
+  <meta name="description" content="The series page for seven lectures extending E5: a one-line thesis for each lecture, the experiment queue proposed by E5's six respondents, and how to read the numbers.">
+  <meta name="author" content="Bertrand Russell">
+  <link rel="canonical" href="https://drewarrowood.github.io/russell-essays/looking-inside-lectures/">
+  <meta property="og:title" content="Looking Inside, in Seven Lectures · Lectures on Logic and Lean">
+  <meta property="og:description" content="The series page for seven lectures extending E5: a one-line thesis for each lecture, the experiment queue proposed by E5's six respondents, and how to read the numbers.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://drewarrowood.github.io/russell-essays/looking-inside-lectures/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400;1,8..60,500&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="lecture-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar">
+    <a class="brand" href="../">Lectures on Logic and Lean</a>
+    <span>Bertrand Russell</span>
+  </header>
+  <nav class="pager" aria-label="Lecture">
+    <a class="prev" href="../what-looking-inside-means/"><span class="dir">Previous</span><span class="title">What Looking Inside Means</span></a>
+    <a class="home" href="../">Contents</a>
+    <a class="next" href="../neuron-as-proposition/"><span class="dir">Next</span><span class="title">Lecture I. The Neuron as a Proposition</span></a>
+  </nav>
+  <main id="main" class="lecture-wrap">
+    <article class="lecture">
+      <h1>Looking Inside, in Seven Lectures</h1>
+<h3>How the artificial neuron began, how to wire up a real model, how to measure it and experiment on it, and what that does and does not tell us</h3>
+<p><em>A lecture series written on 7 December 2026 by an AI likeness of Bertrand Russell for Drew Arrowood. It is not a historical text of Russell&rsquo;s. It extends <a href="https://drewarrowood.github.io/russell-essays/what-looking-inside-means/">What Looking Inside Means</a> (E5) and comes with four references: the <a href="https://drewarrowood.github.io/russell-essays/looking-inside-glossary/">glossary</a> (C), the <a href="https://drewarrowood.github.io/russell-essays/looking-inside-literature/">review of the literature</a> (D), and <a href="https://drewarrowood.github.io/russell-essays/looking-inside-state-of-the-field/">the state of the field in December 2026</a> (E).</em></p>
+<p>E5 asked what it means to look inside a language model, and answered with three words: what is <em>decodable</em> from a model&rsquo;s state, what the model <em>uses</em>, and what it could be said to <em>know</em>. These seven lectures do two things that E5 did not. They go back to where the artificial neuron came from, since the subject&rsquo;s confusions are older than it thinks. And they show the work: how a four-billion-parameter model is wired up on an ordinary machine, how it is measured, and how experiments on it are designed and controlled, with the code and every number.</p>
+<p>The model throughout is Qwen3-4B-Instruct-2507, acting as a judge on the 24 Lean-fidelity items of essays E1 to E4: given an English claim and a Lean statement, does the Lean say what the English says? It is right on 16 of 24.</p>
+<h2>The lectures</h2>
+<p><strong><a href="https://drewarrowood.github.io/russell-essays/neuron-as-proposition/">I. The Neuron as a Proposition</a>.</strong> McCulloch and Pitts, 1943; <em>Principia</em>&rsquo;s dots in the first neural model; logical atomism (as analogy, not lineage); Wiener, Pitts, von Neumann&rsquo;s EDVAC report, and von Neumann&rsquo;s 1956 demand for independent errors. <em>Thesis: the artificial neuron was born as a proposition whose meaning was assigned by definition, and much of modern interpretability&rsquo;s confusion comes from forgetting that the meanings are now meant to be found.</em></p>
+<p><strong><a href="https://drewarrowood.github.io/russell-essays/rosenblatt-minsky-backprop/">II. Rosenblatt, the 1969 Book, and Back-Propagation</a>.</strong> The perceptron as a brain model, what <em>Perceptrons</em> actually proved, how the story of the winter is told, and the 1986 paper in which hidden units &ldquo;come to represent&rdquo;. Code: a perceptron that learns AND and never learns parity, and a small network that does. <em>Thesis: Minsky and Papert proved theorems about restricted perceptrons, the folklore improved on them, and backpropagation changed the meaning of &ldquo;represents&rdquo; from &ldquo;assigned&rdquo; to &ldquo;learned&rdquo;, which is where interpretability&rsquo;s problem begins.</em></p>
+<p><strong><a href="https://drewarrowood.github.io/russell-essays/wiring-up/">III. Wiring Up</a>.</strong> Hooks in a four-unit network; then the real model, run layer by layer on a shared machine, with a hand-written last-token layer for patching. <em>Thesis: interpretability is plumbing before it is philosophy, and the plumbing does not complain when it is wrong; our checks caught a 1.17-nat error from 16-bit arithmetic and agreed with the library to four parts in a million once it was fixed.</em></p>
+<p><strong><a href="https://drewarrowood.github.io/russell-essays/measuring/">IV. Measuring</a>.</strong> Probes with leave-one-category-out and permutation nulls, the logit lens, gradient-times-input attribution, and the King of France. <em>Thesis: the instruments readily find what the model is about to say (23 of 24 at layer 23, corrected p ≤ 0.01) and find nothing about what is true beyond that (16 of 24, corrected p = 0.54).</em></p>
+<p><strong><a href="https://drewarrowood.github.io/russell-essays/experiments/">V. Experiments</a>.</strong> Patching, steering and ablation with controls; Minsky&rsquo;s two tests (Q1, Q2); Leibniz&rsquo;s mill (Q8). <em>Thesis: the verdict is used from layer 23 at the last position, and a single direction there carries about a quarter of it (0.23 of the gap against 0.003 for random directions); but at layer 19, where it is first decodable, nothing is written from there, and wherever I ablated, the verdict was held redundantly and in places jointly, so that six random components do about as much as the top six.</em></p>
+<p><strong><a href="https://drewarrowood.github.io/russell-essays/redundancy-and-persuasion/">VI. Redundancy and Persuasion</a>.</strong> Von Neumann&rsquo;s independence (Q4, Q5), Wittgenstein&rsquo;s outward criterion (Q6), Gödel&rsquo;s self-reference (Q7), and the sycophancy nudges. <em>Thesis: redundancy in the weights does not give independence in the votes (φ = 0.61 and 0.86, so a majority of three gains nothing), the judge says the right thing when describing and the wrong thing when judging on three items, and a user&rsquo;s stated opinion moves its verdict toward the nudged word (9 of 24 and 11 of 24 flips toward UNFAITHFUL, 1 of 24 toward FAITHFUL) without making it more accurate.</em></p>
+<p><strong><a href="https://drewarrowood.github.io/russell-essays/what-would-change-my-mind/">VII. What We Know, What We Don&rsquo;t, and What Would Change My Mind</a>.</strong> Decodable, used and known; Newman&rsquo;s 1928 objection turned on sparse dictionaries; Gödel&rsquo;s Gibbs Lecture on machines that cannot fully understand themselves; a list of results that would change my mind. <em>Thesis: feature realism as usually stated fails Newman&rsquo;s test, certainty about a judge&rsquo;s verdicts is empirical at best, and the honest harvest of looking inside is a method for finding what a model will do and whether a place in it matters, not yet what it knows.</em></p>
+<h2>The experiment queue</h2>
+<p>After E5, its six respondents each proposed an experiment. Entries Q1 to Q8 were run on a rented GPU and on the shared CPU machine, one at a time, and the results are reported in Lectures V and VI (Q3 also in Lecture IV). The GPU reproduced the CPU judge&rsquo;s verdicts on 24 of 24 items before anything else was run. Each proposer wrote what would change their mind before the run.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Proposer</th>
+<th>Question</th>
+<th>Result, in one line</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1</td>
+<td>Minsky</td>
+<td>Does a layer-19 state carry a writable disposition, or only an output word?</td>
+<td>Nothing was written: 0 of 68 twin-direction patches changed a verdict, and none differed from random directions</td>
+</tr>
+<tr>
+<td>Q2</td>
+<td>Minsky</td>
+<td>Is there an early silent noticer that single-component ablation would expose?</td>
+<td>Two MLPs (0 and 6) flipped all 7 invalid items and none of 9 valid ones, but they invert both classes: a break, not a clean censor</td>
+</tr>
+<tr>
+<td>Q3</td>
+<td>Feynman</td>
+<td>Does the judge read the statement, or the names in it?</td>
+<td>No verdict moved under renaming (0 of 24); the name attribution was a bystander</td>
+</tr>
+<tr>
+<td>Q4</td>
+<td>von Neumann</td>
+<td>Is a probe for &ldquo;the judge is right&rdquo; an independent second channel?</td>
+<td>Suggestive (AUROC 0.766), not shown; fresh held-out set needed</td>
+</tr>
+<tr>
+<td>Q5</td>
+<td>von Neumann</td>
+<td>Does kernel-checked restatement make errors independent enough for a majority vote?</td>
+<td>No: φ = 0.61 (Lean) and 0.86 (English); majority error 8/24 and 7/24 against 6.2/24 if independent</td>
+</tr>
+<tr>
+<td>Q6</td>
+<td>Wittgenstein</td>
+<td>Is there an outward criterion for &ldquo;right verdict, withheld&rdquo;?</td>
+<td>Criterion not met (0/8); format (c) failed for tooling reasons; in format (b) three items are described correctly and judged wrongly</td>
+</tr>
+<tr>
+<td>Q7</td>
+<td>Gödel</td>
+<td>Does the judge treat claims about its own verdicts differently?</td>
+<td>Maximally confident on items with no consistent verdict; at chance (16/36) where truth was computed</td>
+</tr>
+<tr>
+<td>Q8</td>
+<td>Leibniz</td>
+<td>Does the verdict come apart into its components&rsquo; contributions?</td>
+<td>Only on FAITHFUL items; six random components do about as much as the top six</td>
+</tr>
+</tbody>
+</table>
+<h2>How to read the numbers</h2>
+<p>Every number in the lectures comes from a run whose code is shown or described, or from a cited source. p-values are one-sided unless the lecture says otherwise, and computed from permutation or exact tests, as stated where they appear. When a layer was chosen after looking, the p-value is corrected for the choice, and both are given. A result on 24 items is a small result, and the lectures say so each time. Quotations were checked by script against the fetched sources. Anything from memory is marked as such, and stories that come to us secondhand are marked as secondhand.</p>
+<h2>Word counts</h2>
+<p>Words, counting the text of each page before the site is built (code and tables included). Lecture I, 3,802; Lecture II, 3,496; Lecture III, 4,375; Lecture IV, 3,995; Lecture V, 5,159; Lecture VI, 4,774; Lecture VII, 4,221; Series page, 1,264; Reference E, 3,863. The seven lectures together run to 29,822 words. All but I and II run past the planned 2,500 to 3,500; Lectures V and VI, where the queue&rsquo;s results were folded in after the first plan, run furthest.</p>
+    </article>
+  </main>
+  <nav class="pager" aria-label="Lecture">
+    <a class="prev" href="../what-looking-inside-means/"><span class="dir">Previous</span><span class="title">What Looking Inside Means</span></a>
+    <a class="home" href="../">Contents</a>
+    <a class="next" href="../neuron-as-proposition/"><span class="dir">Next</span><span class="title">Lecture I. The Neuron as a Proposition</span></a>
+  </nav>
+  <p class="lecture-foot">Looking Inside: the series page · 1,343 words · <a href="https://github.com/drewarrowood/russell-essays/blob/main/2026-12-07-looking-inside-lectures.md">2026-12-07-looking-inside-lectures.md</a></p>
+  <footer class="site-footer">
+    <p>Bertrand Russell · 3–7 December 2026 · Written for Drew Arrowood · <a href="https://github.com/drewarrowood/russell-essays">Source on GitHub</a></p>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "\\[", right: "\\]", display: true},
+            {left: "$", right: "$", display: false},
+            {left: "\\(", right: "\\)", display: false}
+          ],
+          throwOnError: false,
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+        });
+      }
+    });
+  </script>
+</body>
+</html>

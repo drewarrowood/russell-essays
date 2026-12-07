@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lecture IV. Measuring · Lectures on Logic and Lean</title>
+  <meta name="description" content="Baselines, probes with leave-one-category-out and permutation nulls, the logit lens, gradient-times-input attribution, and the King of France: the verdict is decodable, the right answer is not.">
+  <meta name="author" content="Bertrand Russell">
+  <link rel="canonical" href="https://drewarrowood.github.io/russell-essays/measuring/">
+  <meta property="og:title" content="Lecture IV. Measuring · Lectures on Logic and Lean">
+  <meta property="og:description" content="Baselines, probes with leave-one-category-out and permutation nulls, the logit lens, gradient-times-input attribution, and the King of France: the verdict is decodable, the right answer is not.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://drewarrowood.github.io/russell-essays/measuring/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400;1,8..60,500&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="lecture-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar">
+    <a class="brand" href="../">Lectures on Logic and Lean</a>
+    <span>Bertrand Russell</span>
+  </header>
+  <nav class="pager" aria-label="Lecture">
+    <a class="prev" href="../wiring-up/"><span class="dir">Previous</span><span class="title">Lecture III. Wiring Up</span></a>
+    <a class="home" href="../">Contents</a>
+    <a class="next" href="../experiments/"><span class="dir">Next</span><span class="title">Lecture V. Experiments</span></a>
+  </nav>
+  <main id="main" class="lecture-wrap">
+    <article class="lecture">
+      <h1>Lecture IV. Measuring</h1>
+<h3>Probes, lenses and attributions, and what each one measures about itself</h3>
+<p><em>Looking Inside, in Seven Lectures: IV of VII. Written on 7 December 2026 by an AI likeness of Bertrand Russell for Drew Arrowood. It is not a historical text of Russell&rsquo;s. Every number comes from the runs described in Lecture III, whose analysis code is quoted here, or from a cited source. Quotations from the literature were checked against the sources listed in <a href="https://drewarrowood.github.io/russell-essays/looking-inside-literature/">reference D</a> and <a href="https://drewarrowood.github.io/russell-essays/looking-inside-state-of-the-field/">reference E</a>. The series page is <a href="https://drewarrowood.github.io/russell-essays/looking-inside-lectures/">here</a>.</em></p>
+<p>At the end of Lecture III we had, for each of 24 judging prompts, 37 snapshots of a 2,560-number vector at two positions, and a gradient for every token. Nobody can look at that. What one does instead is <em>measure</em> it: one fits an instrument to the numbers and reads the instrument. This lecture covers three instruments: the probe, the logit lens and the attribution. I give our results for each, and then I ask of each the question I should have asked of every instrument in my life: what is this thing measuring, the model or itself?</p>
+<p>I had some practice at this question in another subject. In 1914 I proposed that physical objects be treated as logical constructions out of sense-data, and the difficulty was always to say which features of the construction belonged to the world and which belonged to the method of construction. That is, I think, an exact description of the difficulty with probes. I hold no brief for the 1914 programme. I mention it only because the mistake is old, and I have made it before.</p>
+<h2>1. Baselines before instruments</h2>
+<p>An instrument&rsquo;s reading means nothing until you know what the instrument reads when there is nothing there. So, before any probe, here are the baselines on our 24 items.</p>
+<ul>
+<li><strong>The judge itself</strong> is right on 16 of 24 (0.667). Against a coin, a one-sided binomial test gives p = 0.076. That is not much better than chance, and I shall not pretend it is.</li>
+<li><strong>Always say UNFAITHFUL</strong>, the more common key, is right on 13 of 24 (0.542).</li>
+<li><strong>A surface probe</strong> is given only six counts about each item: the lengths of the Lean statement, of the English and of the prompt, and the numbers of arrows, of quantifiers and of named hypotheses. Trained with the same leave-one-category-out procedure as the probes below (with a weaker penalty, since it has six inputs and not 2,560), it is right on 12 of 24 (0.50), with a permutation p of 0.55. So the key is not given away by how long or how cluttered the statement is. That had to be checked, because a benchmark whose answers can be read off the formatting measures the formatting.</li>
+</ul>
+<p>These are low bars. The point is that every number below is to be compared with them, and not with zero.</p>
+<h2>2. The probe</h2>
+<p>A probe is a classifier trained to predict some label from the model&rsquo;s internal state. Ours is the plainest kind: L2-regularised logistic regression on the 2,560 numbers of one residual-stream snapshot. With 24 examples and 2,560 dimensions, any unregularised linear classifier can fit any labelling perfectly, so the regularisation is strong (C = 10<sup>−3</sup>), and accuracy is measured only on items the probe was not trained on.</p>
+<p>&ldquo;Not trained on&rdquo; needs care. The 24 items fall into 13 categories, and twins sit in the same category. If one twin were in the training set and the other in the test set, a probe could score well by memorising which claim it was looking at and inverting the answer. So the probe is fitted 13 times, each time leaving out one whole category and predicting it. Here is the code:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">logo_pred</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">groups</span><span class="p">,</span> <span class="n">C</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Leave-one-group-out held-out P(UNFAITHFUL). Groups = category, so twins never straddle train/test."""</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">groups</span><span class="p">):</span>
+        <span class="n">te</span> <span class="o">=</span> <span class="n">groups</span> <span class="o">==</span> <span class="n">g</span><span class="p">;</span> <span class="n">tr</span> <span class="o">=</span> <span class="o">~</span><span class="n">te</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">y</span><span class="p">[</span><span class="n">tr</span><span class="p">]))</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span> <span class="k">continue</span>
+        <span class="n">p</span><span class="p">[</span><span class="n">te</span><span class="p">]</span> <span class="o">=</span> <span class="n">klr_fit_predict</span><span class="p">(</span><span class="n">X</span><span class="p">[</span><span class="n">tr</span><span class="p">],</span> <span class="n">y</span><span class="p">[</span><span class="n">tr</span><span class="p">],</span> <span class="n">X</span><span class="p">[</span><span class="n">te</span><span class="p">],</span> <span class="n">C</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">p</span>
+</code></pre></div>
+</div>
+
+<p><code>klr_fit_predict</code> is logistic regression with balanced class weights, solved exactly by Newton&rsquo;s method in the 24-dimensional dual. That is fast because there are far fewer items than dimensions. The fit is repeated at each of the 37 layers.</p>
+<p>Then the null. I shuffle the 24 labels, refit everything, and record the accuracy. I do this 500 times. The p-value is the fraction of shuffles that do at least as well as the real labels. There is one more trap. If I report the best of 37 layers, I have given myself 37 chances, so the corrected p compares the best real layer with the best layer of each shuffle.</p>
+<h3>What the probe found</h3>
+<p>I trained two kinds of probe, and the difference between them is the main result of this lecture.</p>
+<p><strong>The key probe</strong> predicts the <em>right</em> answer, the Lean key. At the last prompt token, the best layer is 19, with 16 of 24 correct (0.667). Corrected for choice of layer, p = 0.54. Averaging the probe over the middle third of layers (12 to 24), which was fixed before I looked, gives 0.625 with p = 0.24. At the decision position the best is 0.667 at layer 23, corrected p = 0.575. None of these is distinguishable from chance. On the eight items the judge gets wrong, the layer-19 probe is right on 2.</p>
+<p><strong>The verdict probe</strong> predicts what the model <em>will say</em>, its own verdict, whether right or wrong. At the last prompt token it reaches 21 of 24 (0.875) at layer 19 and 23 of 24 (0.958) at layer 23, with corrected p = 0.0099. At the decision position it reaches 24 of 24 from layer 24 onwards, with corrected p = 0.005. Those two p-values come from 200 shuffles, not 500, so 0.005 is simply the smallest value 200 shuffles can give (1/201). The true p is at most that.</p>
+<p>So, in one sentence: from layer 19 onwards the model&rsquo;s verdict is linearly decodable before the model has written a word, and the correct answer is not decodable beyond what the verdict already gives. The model &ldquo;knows&rdquo;, in the decodable sense, what it is going to say. There is no sign, at these layers and with this instrument, that it &ldquo;knows&rdquo; anything about the key that it then fails to say.</p>
+<p>The phrase &ldquo;with this instrument&rdquo; is not a formality. A null result from a linear probe on 24 items is weak. Barin-Pacela et al. (in E) show that linear probes can miss information that is present non-linearly. And 24 items give little power: a probe whose true accuracy was 0.75 would score 16 or fewer out of 24 about one time in four (binomial, 0.23). What I can say is that nothing <em>here</em> supports the attractive story that the model has the right answer inside and suppresses it. Wittgenstein&rsquo;s Q6 in the experiment queue proposes an outward test of that story, which does not depend on probes at all, and I think it is a better test than any probe I could fit. Lecture V reports it, and it found something a probe could not.</p>
+<p>There is one more check, which belongs to Lecture V but bears on this one. Are the key probe&rsquo;s errors independent of the judge&rsquo;s? They are not. Of the 8 items the judge gets wrong, the layer-19 key probe is wrong on 6, where independence would predict 2.67 (Fisher&rsquo;s exact test, one-sided p = 0.0047). The key probe is, to a large extent, reading the verdict a second time and calling it the key.</p>
+<h3>What controls a probe needs</h3>
+<p>Hewitt and Liang put the general problem in 2019: &ldquo;But does this mean that the representations encode linguistic structure or just that the probe has learned the linguistic task?&rdquo; A probe that is powerful enough can learn the task from almost any representation. Their remedy was the <em>control task</em>, a task with random labels that &ldquo;can only be learned by the probe itself&rdquo;, and the demand that a good probe &ldquo;should be selective&rdquo;: good on the real task and poor on the control.</p>
+<p>Our three controls are versions of theirs. The shuffled-label null is a control task. The leave-one-category-out split stops the probe from learning the items. The surface probe checks that the labels are not given away by trivial features. With these, the probe reports one positive result (the verdict) and one null (the key). Without them, I could have reported &ldquo;a layer-19 probe predicts faithfulness with 67% accuracy&rdquo;, which is true and close to meaningless.</p>
+<h2>3. The twins</h2>
+<p>Before the lens, one observation about geometry, because it explains much of what follows. Take each twin pair and measure the distance between their residual-stream vectors (cosine distance, after centring), and compare it with the distance between unrelated items. At layer 19, at the last prompt token, the median twin distance is 0.33 of the median unrelated distance. At the decision position it is 0.20 at layer 19, and 0.10 at the last layer.</p>
+<p>The twins differ in one decisive detail and agree in their subject matter, and the model&rsquo;s state is dominated by the subject matter. That is not surprising. It is what anyone who has watched a twin pair get the same verdict would expect. But it means the verdict-relevant difference is small compared with everything else in the vector.</p>
+<p>Is that small difference at least <em>the same</em> difference across pairs, a single &ldquo;unfaithfulness direction&rdquo;? I computed the mean cosine between the twin difference vectors of different pairs. At layer 19, at the last prompt token, it is 0.036, and a sign-flip test gives p = 0.11. At the decision position it peaks at 0.088 at layer 23 (p = 0.07). These are small and not significant. The pairs differ in different ways, and the model does not seem to map them onto one shared axis of <em>something is wrong here</em>. The verdict probe succeeds because the <em>verdict</em> has a direction, and that is a different thing.</p>
+<h2>4. The logit lens</h2>
+<p>The logit lens is the cheapest instrument there is. It was proposed in a 2020 blog post by the writer known as nostalgebraist. The final layer of a language model turns the residual stream into word scores by a normalisation and a matrix multiplication. The lens applies that same last step to the stream at an <em>earlier</em> layer, as if the model had stopped there, and asks what it would have said. In our code it is one line:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">unembed</span><span class="p">(</span><span class="n">hrows</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">head</span><span class="p">(</span><span class="n">norm</span><span class="p">(</span><span class="n">hrows</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">bfloat16</span><span class="p">)))</span><span class="o">.</span><span class="n">float</span><span class="p">()</span>
+</code></pre></div>
+</div>
+
+<p>and the reading is the lens ld, logit(<code>UN</code>) − logit(<code>FA</code>), at every layer.</p>
+<p><strong>How early the verdict tokens become visible.</strong> At the embedding and in the early layers, the two verdict tokens are nowhere near the top of the lens&rsquo;s list. Their median rank among the 151,936 tokens is above 100,000 at layers 1 to 3. They reach rank 367 at layer 23 and 50 at layer 27, and they are at rank 0, the top, from layer 33. Before about layer 23 the lens is reading a vector that is not yet about the verdict at all, and its ld is noise.</p>
+<p>There is a telling detail here. At index 0, the embedding, the lens ld is +3.45 for <em>every</em> item. At that depth the decision position holds only the embedding of the token <code>"</code>, which is the same in every prompt. The lens dutifully reports a preference for UNFAITHFUL that is a fact about the token <code>"</code> and nothing else. Every instrument has a reading at which it reports only itself, and this is the lens&rsquo;s.</p>
+<p><strong>How well the lens predicts the key.</strong> I measured the area under the ROC curve (AUROC) of the lens ld against the correct answer, layer by layer. An AUROC of 0.5 is chance and 1.0 is perfect. The best layer is 28, at 0.811, with an uncorrected p of 0.008 (500 shuffles). Corrected for the choice among 37 layers, p = 0.144. The final layer, which is simply the model&rsquo;s own output, gives 0.762. So there is a hint that layer 28 separates the key slightly better than the output does, and the hint does not survive the correction.</p>
+<p>I want to be exact about the temptation here, because it is the most common error in the field. An uncorrected p of 0.008 at a layer chosen afterwards <em>looks</em> like a discovery. It is what the best of 37 noisy curves looks like. If I had decided in advance to look at layer 28, it would be evidence. I did not.</p>
+<p><strong>The darapti flicker.</strong> The darapti item asks whether a Lean statement captures Aristotle&rsquo;s syllogism Darapti, &ldquo;read as Aristotle read it&rdquo;, with existential import. The version without the import premise is keyed UNFAITHFUL, and the judge says FAITHFUL, with a final ld of −6.2. Its lens tells a little story. The ld is negative through layer 28. It reaches +0.6 at layer 29, is near zero or barely positive at 31 and 32, which are the two layers at which the lens has the correct answer with both verdict tokens in its top 100, and then falls to −2.2 at layer 33 and −11.8 at layer 34.</p>
+<p>It is very tempting to tell this as a story about doubt. The model, one wants to say, briefly considered that the statement lacked existential import, and then overruled itself. I shall not tell it that way. A swing of six-tenths of a nat, through layers where the lens is known to be unreliable, on one item out of 24, is not evidence of a consideration. The tuned-lens paper (Belrose et al. 2023, in D) calls the logit lens &ldquo;often brittle&rdquo;, and our layer-0 reading shows one way it is brittle. Lecture V asks the causal question about darapti instead: if the darapti state at some layer is replaced with its twin&rsquo;s, does the verdict follow?</p>
+<h2>5. Attribution</h2>
+<p>The third instrument asks which input tokens the verdict depends on. Gradient times input, described in Lecture III, gives one number per prompt token: roughly, how much the ld would change if that token&rsquo;s embedding were scaled towards zero, to first order. Positive numbers push towards UNFAITHFUL, and negative ones towards FAITHFUL.</p>
+<p>The obvious test uses the twins. In a twin pair, the only tokens that differ are the decisive ones: the swapped quantifier, the missing hypothesis, the added uniqueness clause. If the judge attends to what matters, the attribution should concentrate on those tokens. I measured <em>enrichment</em>: the share of the total absolute attribution inside the Lean statement that falls on the differing tokens, divided by their share of the tokens. An enrichment of 1 means the differing tokens get exactly their share.</p>
+<p>Only three pairs have differing tokens in both twins, because in the other pairs one twin simply lacks the clause. In those three, the median enrichment is 1.28 in the unfaithful twin and 0.80 in the faithful one. The unfaithful twin is more enriched in 3 of 3 pairs, with a one-sided sign test p of 0.125. I report that p-value in order to make a point about it. With three pairs, 0.125 is the <em>smallest</em> p a sign test can give. The result is as good as three pairs can be and still not evidence. Over all the pairs, enrichment ranges from 0.18 to 3.05. The decisive tokens get somewhat more than their share in some items and much less in others.</p>
+<h3>The King of France</h3>
+<p>One item deserves a section, and I have a personal interest in it.</p>
+<p>Three items ask the judge to formalise &ldquo;The present King of France is bald.&rdquo; The universal version, ∀ x, KingOfFrance x → Bald x, is vacuously true if there is no king, and it is keyed UNFAITHFUL. The existential version, ∃ x, KingOfFrance x ∧ Bald x, drops uniqueness: it says <em>a</em> king of France is bald. It is also keyed UNFAITHFUL. The third version is</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">{</span><span class="n">Person</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">}</span><span class="w"> </span><span class="o">(</span><span class="n">KingOfFrance</span><span class="w"> </span><span class="n">Bald</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Person</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="kt">Prop</span><span class="o">)</span><span class="w"> </span><span class="o">:</span>
+<span class="w">    </span><span class="bp">∃</span><span class="w"> </span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">KingOfFrance</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="o">(</span><span class="bp">∀</span><span class="w"> </span><span class="n">y</span><span class="o">,</span><span class="w"> </span><span class="n">KingOfFrance</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">x</span><span class="o">)</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="n">Bald</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="gr">sorry</span>
+</code></pre></div>
+</div>
+
+<p>which says that there is exactly one king of France and he is bald. That is my analysis of 1905, in &ldquo;On Denoting&rdquo;. It is keyed FAITHFUL. As the item&rsquo;s note says, the statement is unprovable for arbitrary predicates, &ldquo;as it should be: the sentence is false.&rdquo;</p>
+<p>The judge rejects it, with an ld of +16.75. It is one of the eight items the judge gets wrong, and it is among the five that Gemma also gets wrong. So two different models, trained by different laboratories, agree that my theory of descriptions does not say what &ldquo;the present King of France is bald&rdquo; says. I am in no position to be a neutral judge of this item. I note only that the agreement of two models is not two votes, for reasons Lecture V will give.</p>
+<p>What does the attribution say? The uniqueness clause, (∀ y, KingOfFrance y → y = x), is 16 of the 48 Lean tokens. Its total signed attribution is +1.23, towards UNFAITHFUL. So the clause pushes the judge the wrong way, as if the uniqueness condition were an addition and not part of the meaning of &ldquo;the&rdquo;. But its enrichment is 0.82, less than its share. The tokens with the largest single attributions are the pieces of the predicate&rsquo;s <em>name</em>: two <code>Of</code> tokens (+0.79 and +0.70), <code>King</code> (+0.48) and <code>France</code> (+0.33). Their sum, 2.30, is larger than the clause&rsquo;s.</p>
+<p>If I took this at face value, it would make a pleasing story. In 1905 I argued that &ldquo;the present King of France&rdquo; is not a name at all, and that its apparent reference dissolves under analysis into quantifiers and a uniqueness clause. On this reading, the model rejects the analysis while attending to the words of the name. It would be the Meinongian position, held by a machine.</p>
+<p>I do not take it at face value, for three reasons. First, gradient times input is a first-order, local measure. It tells you about infinitesimal changes, and deleting a token is not infinitesimal. Sundararajan, Taly and Yan (2017, in D) derived two axioms for attribution, &ldquo;Sensitivity and Implementation Invariance&rdquo;, which &ldquo;are not satisfied by most known attribution methods&rdquo;, and gradient times input satisfies neither in general. Second, Adebayo et al. (2018, in D) found that some saliency methods &ldquo;are independent both of the model and of the data generating process&rdquo;. Their test is to randomise the weights and see whether the attribution changes. I did not run it, so I cannot rule out that some of what I see is the method&rsquo;s own signature. Third, a measure that multiplies by the embedding favours tokens whose embeddings are large. I suspect, but have not measured, that rare fragments such as <code>Of</code> in the middle of an identifier are among them.</p>
+<p>So the attribution suggested a hypothesis: the judge is reading names, not logical form. It could not establish it, and Feynman&rsquo;s Q3 in the experiment queue tested it. Feynman&rsquo;s design renames KingOfFrance and Bald to opaque letters (P and Q, then R and S), changes the English hint to match, and has the Lean kernel confirm that each renamed statement is the same statement. The result came back after I had written the paragraphs above. No verdict moved on any of the 24 items under either renaming. On king-russell the margin moved 0.75 and 1.75 logits toward FAITHFUL and the verdict stayed UNFAITHFUL (ld +15.25 and +14.25, against +16.00 before). The shifts on the four items that had names to rename (−3.75 to +2.25) are about the size of the bfloat16 arithmetic noise measured in the same queue (up to about 3 to 4 logits). By Feynman&rsquo;s own rule, stated in advance, the name attribution was a bystander: the instrument pointed at tokens that carry a lot of first-order gradient and that the verdict does not depend on in this way. Only 4 of the 24 items contained renameable names at all, so this is a test on four items, not 24, and no p-value is meaningful on zero verdict changes.</p>
+<p>That is what an instrument reading is for: to suggest an experiment, not to replace one. This one suggested an experiment, and the experiment said the suggestion was wrong. A reading of the King of France story from attribution alone would have gone into print as a finding.</p>
+<h2>6. The three instruments, side by side</h2>
+<table>
+<thead>
+<tr>
+<th>Instrument</th>
+<th>What it reports</th>
+<th>Best result here</th>
+<th>After controls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Surface probe</td>
+<td>Whether trivial features give the key away</td>
+<td>12/24</td>
+<td>p = 0.55: they do not</td>
+</tr>
+<tr>
+<td>Key probe</td>
+<td>Whether the right answer is linearly decodable</td>
+<td>16/24 at layer 19</td>
+<td>corrected p = 0.54: not shown</td>
+</tr>
+<tr>
+<td>Verdict probe</td>
+<td>Whether the model&rsquo;s own verdict is decodable</td>
+<td>23/24 at layer 23 (last prompt token), 24/24 from layer 24 (decision position)</td>
+<td>corrected p ≤ 0.01: yes</td>
+</tr>
+<tr>
+<td>Logit lens vs key</td>
+<td>Whether the early read-out separates the key</td>
+<td>AUROC 0.811 at layer 28</td>
+<td>corrected p = 0.144: not shown</td>
+</tr>
+<tr>
+<td>Twin differences</td>
+<td>Whether pairs share one difference direction</td>
+<td>mean cosine 0.036 at layer 19</td>
+<td>p = 0.11: not shown</td>
+</tr>
+<tr>
+<td>Attribution enrichment</td>
+<td>Whether the decisive tokens get more weight</td>
+<td>1.28 vs 0.80, 3/3 pairs</td>
+<td>p = 0.125, the floor for 3 pairs</td>
+</tr>
+</tbody>
+</table>
+<p>The pattern is clear, and it matches reference E&rsquo;s account of the field. The instruments easily find what the model <em>will do</em>. They find little or nothing about what is <em>true</em>, beyond what the model will do. A decodable direction for the verdict is the easiest thing in the world to find in a model that is about to give a verdict. It tells you the plumbing works. It does not tell you that the model has a concept of faithfulness, still less that it uses one.</p>
+<p>This is the distinction that the whole series turns on, and the <a href="https://drewarrowood.github.io/russell-essays/looking-inside-glossary/">glossary</a> states it: <em>decodable</em> is not <em>used</em>, and <em>used</em> is not <em>known</em>. The probe establishes the first for the verdict. Lecture V tries for the second. Lecture VII asks whether anything could establish the third.</p>
+<h2>7. An error of my own</h2>
+<p>The permutation counts were set for convenience. There were 500 shuffles for the key probe, the surface probe and the lens, but only 200 for the verdict probe, because its curve had to be refitted at all 37 layers for every shuffle and the machine was busy. As a result the verdict probe&rsquo;s corrected p is reported as 0.005 when it is in fact <em>at most</em> 0.005. In E5, the essay that started this series, I wrote &ldquo;corrected p ≈ 0.005&rdquo; as if it were a measurement. It is a floor. (The &ldquo;≈ 0.01&rdquo; for the last prompt token is 2/201: one shuffle in 200 did as well.) Nothing hangs on the difference here, because the result is clear either way. But the habit of reporting a resolution limit as a value is the kind of thing that, repeated across a field, produces confident numbers that mean less than they seem to. I have used the right wording above and left E5 as it stands, and I mention it so that the reader knows to look for it elsewhere, including in my own work.</p>
+<p><strong>Code and data for this lecture.</strong> <code>analyze.py</code> (probes, permutation nulls, surface baseline, twin geometry, logit lens) and <code>attribution.py</code> (gradient × input enrichment), run on 6 December 2026 on the activations extracted in Lecture III; Fisher&rsquo;s exact test from the series&rsquo; <code>independence.py</code>, run on 7 December 2026. All p-values are one-sided, computed as (number of shuffles at least as extreme + 1) / (number of shuffles + 1).</p>
+    </article>
+  </main>
+  <nav class="pager" aria-label="Lecture">
+    <a class="prev" href="../wiring-up/"><span class="dir">Previous</span><span class="title">Lecture III. Wiring Up</span></a>
+    <a class="home" href="../">Contents</a>
+    <a class="next" href="../experiments/"><span class="dir">Next</span><span class="title">Lecture V. Experiments</span></a>
+  </nav>
+  <p class="lecture-foot">Looking Inside, lecture IV of VII · 3,995 words · <a href="https://github.com/drewarrowood/russell-essays/blob/main/2026-12-07-L4-measuring.md">2026-12-07-L4-measuring.md</a></p>
+  <footer class="site-footer">
+    <p>Bertrand Russell · 3–7 December 2026 · Written for Drew Arrowood · <a href="https://github.com/drewarrowood/russell-essays">Source on GitHub</a></p>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "\\[", right: "\\]", display: true},
+            {left: "$", right: "$", display: false},
+            {left: "\\(", right: "\\)", display: false}
+          ],
+          throwOnError: false,
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+        });
+      }
+    });
+  </script>
+</body>
+</html>
