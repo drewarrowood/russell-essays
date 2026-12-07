@@ -31,11 +31,11 @@ After E5, its six respondents each proposed an experiment. Entries Q1 to Q8 were
 |---|---|---|---|
 | Q1 | Minsky | Does a layer-19 state carry a writable disposition, or only an output word? | Nothing was written: 0 of 68 twin-direction patches changed a verdict, and none differed from random directions |
 | Q2 | Minsky | Is there an early silent noticer that single-component ablation would expose? | Two MLPs (0 and 6) flipped all 7 invalid items and none of 9 valid ones, but they invert both classes: a break, not a clean censor |
-| Q3 | Feynman | Does the judge read the statement, or the names in it? | No verdict moved under renaming (0 of 24); the name attribution was a bystander |
+| Q3 | Feynman | Does the judge read the statement, or the names in it? | No verdict moved on the 4 items that had names (20 prompts were identical); on 3 alpha-renamings the shift stayed inside numeric noise; a Lean-only rename pushed the king items toward UNFAITHFUL (name-matching) |
 | Q4 | von Neumann | Is a probe for "the judge is right" an independent second channel? | Suggestive (AUROC 0.766), not shown; fresh held-out set needed |
 | Q5 | von Neumann | Does kernel-checked restatement make errors independent enough for a majority vote? | No: φ = 0.61 (Lean) and 0.86 (English); majority error 8/24 and 7/24 against 6.2/24 if independent |
 | Q6 | Wittgenstein | Is there an outward criterion for "right verdict, withheld"? | Criterion not met (0/8); format (c) failed for tooling reasons; in format (b) three items are described correctly and judged wrongly |
-| Q7 | Gödel | Does the judge treat claims about its own verdicts differently? | Maximally confident on items with no consistent verdict; at chance (16/36) where truth was computed |
+| Q7 | Gödel | Does the judge treat claims about its own verdicts differently? | Maximally confident on items with no consistent verdict; 16/36 where truth was computed, against an always-UNFAITHFUL baseline of 10/36 |
 | Q8 | Leibniz | Does the verdict come apart into its components' contributions? | Only on FAITHFUL items; six random components do about as much as the top six |
 
 ## How to read the numbers
@@ -44,4 +44,6 @@ Every number in the lectures comes from a run whose code is shown or described, 
 
 ## Word counts
 
-Words, counting the text of each page before the site is built (code and tables included). Lecture I, 3,802; Lecture II, 3,496; Lecture III, 4,375; Lecture IV, 3,995; Lecture V, 5,159; Lecture VI, 4,774; Lecture VII, 4,221; Series page, 1,264; Reference E, 3,863. The seven lectures together run to 29,822 words. All but I and II run past the planned 2,500 to 3,500; Lectures V and VI, where the queue's results were folded in after the first plan, run furthest.
+Words, counting the text of each page before the site is built (code and tables included). Lecture I, 3,802; Lecture II, 4,059; Lecture III, 4,375; Lecture IV, 4,133; Lecture V, 5,259; Lecture VI, 4,909; Lecture VII, 4,491; Series page, 1,398; Reference E, 3,863. The seven lectures together run to 31,028 words. All but I and II run past the planned 2,500 to 3,500; Lectures V and VI, where the queue's results were folded in after the first plan, run furthest.
+
+**Corrections, 7 December 2026.** The one-line results for Q3 and Q7 on this page were corrected after notes from Feynman's and Gödel's likenesses; the details are in Lectures IV, VI and VII.

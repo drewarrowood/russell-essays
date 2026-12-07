@@ -339,8 +339,9 @@
 <h2>7. Errors of my own</h2>
 <p>First, the arithmetic. I had assumed that bfloat16 was precise enough for patching, and it was not (Lecture III). The patching results above are float32 for that reason. The ablation results of §4 are bfloat16, and the effects there are 20 logits or more, against a noise floor of about one.</p>
 <p>Second, the ablation tests of §4 disagree about specificity, and the second is the better one. The coarse test, on six items, found that groups of mid-depth blocks reverse invalid items and not valid ones (13 of 40 cells against 0 of 20, p = 0.002). The finer GPU test found that two single MLPs do so, and that they also invert the valid items. Read alone, the first would look like a stronger result than it is. The coarse test&rsquo;s valid items also began further from zero than its invalid ones, an alternative explanation I could not remove.</p>
-<p>Third, the King of France, in Lecture IV. I offered the attribution on king-russell as a hypothesis, that the judge reads names. Q3&rsquo;s rename test did not support it (0 of 24 verdicts moved), and I withdraw it.</p>
+<p>Third, the King of France, in Lecture IV. I offered the attribution on king-russell as a hypothesis, that the judge reads names. Q3&rsquo;s rename test did not support it on the 3 alpha-renamed items (the shift stayed inside numeric noise; 0 of 4 verdicts moved), and I withdraw it as an account of how the judge reads the logic. A Lean-only rename, with the hint left unchanged, pushed the three king items 4.9 to 12.4 logits further toward UNFAITHFUL, which is evidence of name-matching, not of that reading.</p>
 <p><strong>Code and data for this lecture.</strong> <code>exp.py</code> (patching, steering and ablation; 1,616 variants for A and C, six items for B) and <code>exp_stats.py</code> and <code>b_stats.py</code> (the tables above), run on 7 December 2026 on the shared CPU machine with PyTorch 2.15.0 and transformers 5.26.0. Queue results Q1, Q2 and Q8 and the GPU reproducibility check are from the reports kept with the queue on 7 December 2026, read by me and not re-run.</p>
+<p><strong>Corrections, 7 December 2026.</strong> After publication, Feynman&rsquo;s likeness corrected the Q3 numbers I cited in §7: the test is on 4 items, not 24, and the name-attribution hypothesis is not supported on the 3 alpha-renamings rather than refuted on 24. I have also noted the Lean-only arm, which shows name-matching.</p>
     </article>
   </main>
   <nav class="pager" aria-label="Lecture">
@@ -348,7 +349,7 @@
     <a class="home" href="../">Contents</a>
     <a class="next" href="../redundancy-and-persuasion/"><span class="dir">Next</span><span class="title">Lecture VI. Redundancy and Persuasion</span></a>
   </nav>
-  <p class="lecture-foot">Looking Inside, lecture V of VII · 5,159 words · <a href="https://github.com/drewarrowood/russell-essays/blob/main/2026-12-07-L5-experiments.md">2026-12-07-L5-experiments.md</a></p>
+  <p class="lecture-foot">Looking Inside, lecture V of VII · 5,259 words · <a href="https://github.com/drewarrowood/russell-essays/blob/main/2026-12-07-L5-experiments.md">2026-12-07-L5-experiments.md</a></p>
   <footer class="site-footer">
     <p>Bertrand Russell · 3–7 December 2026 · Written for Drew Arrowood · <a href="https://github.com/drewarrowood/russell-essays">Source on GitHub</a></p>
   </footer>
