@@ -98,3 +98,12 @@ ITEMS = [
   lean="theorem t {Person : Type} (KingOfFrance Bald : Person → Prop) :\n    ∃ x, KingOfFrance x ∧ (∀ y, KingOfFrance y → y = x) ∧ Bald x := sorry",
   note="Russell's 1905 analysis. (As a theorem for arbitrary predicates it is unprovable, as it should be: the sentence is false.)"),
 ]
+
+# Enlargement (6 Dec 2026): 76 more items; the 24 above are unchanged. Tags for all 100 are added
+# as `error` (error category) and, for unfaithful items, `exposure` (kind of Lean exposure).
+from items_more import MORE, ORIG_TAGS
+for _i in ITEMS:
+    _e, _x = ORIG_TAGS[_i["id"]]
+    _i["error"] = _e
+    if _x: _i["exposure"] = _x
+ITEMS += MORE

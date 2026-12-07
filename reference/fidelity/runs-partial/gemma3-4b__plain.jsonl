@@ -1,0 +1,1 @@
+{"model": "gemma3-4b", "condition": "plain", "id": "nat-div-cancel", "verdict": "FAITHFUL", "seconds": 1054.8, "finish": "stop", "raw": "{\"verdict\": \"FAITHFUL\", \"reason\": \"The statement correctly expresses the claim that for all rational numbers a and b (with b not zero), the product of a/b and b is equal to a.\"}"}
