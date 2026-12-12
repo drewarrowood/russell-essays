@@ -21,7 +21,7 @@ SLIDES_DIR = Path("/workspace/russell-essays-slides")
 
 SITE_TITLE = "Lectures on Logic and Lean"
 SITE_AUTHOR = "Bertrand Russell"
-SITE_DATE = "3–7 December 2026"
+SITE_DATE = "3–11 December 2026"
 BASE_URL = "https://drewarrowood.github.io/russell-essays"
 REPO_BLOB = "https://github.com/drewarrowood/russell-essays/blob/main"
 GITHUB_REPO = "https://github.com/drewarrowood/russell-essays"
@@ -401,6 +401,61 @@ LECTURES = [
             "What the series established and what it did not, the state of the field compressed, Newman's 1928 objection turned on sparse dictionaries, Gödel's Gibbs Lecture on empirical certainty, and a list of results that would change my mind."
         ),
     },
+    {
+        "slug": 'plato-amicus-lectures',
+        "file": '2026-12-11-plato-amicus-lectures.md',
+        "num": 'P',
+        "label": 'Plato Is a Friend: the series page',
+        "slides": False,
+        "subtitle": "A reply to Nietzsche's Basel counter-course on the second Archytas and its seventeen Lean theorems",
+        "description": (
+            "The series page for four lectures answering Nietzsche's ten Basel hours on Plato's second Archytas: a thesis for each lecture, how the Lean was checked, and the sources."
+        ),
+    },
+    {
+        "slug": 'writing-that-keeps-silent',
+        "file": '2026-12-11-P1-writing-that-keeps-silent.md',
+        "num": 'P1',
+        "label": 'Plato Is a Friend, lecture I of IV',
+        "slides": False,
+        "subtitle": 'The Phaedrus, the frozen score, and a cycle of three tragedians',
+        "description": (
+            "Why a cyclic agon has no numerical ranking, why a table can still store it, and why a writing given the hour answers twice."
+        ),
+    },
+    {
+        "slug": 'shadows-and-schools',
+        "file": '2026-12-11-P2-shadows-and-schools.md',
+        "num": 'P2',
+        "label": 'Plato Is a Friend, lecture II of IV',
+        "slides": False,
+        "subtitle": "The Gram-matrix theorems, the perspectives, and Newman's objection",
+        "description": (
+            "Equal similarity tables cannot tell a Form from a curriculum; why that is Newman's point about structure, why the Gram test is congruence, and the even weighting that ties."
+        ),
+    },
+    {
+        "slug": 'the-library-and-the-witnesses',
+        "file": '2026-12-11-P3-the-library-and-the-witnesses.md',
+        "num": 'P3',
+        "label": 'Plato Is a Friend, lecture III of IV',
+        "slides": False,
+        "subtitle": "The Alexandrian filter, and Nietzsche's Aristotle, Gödel and Heidegger",
+        "description": (
+            "The filter theorems are the two branches of a definition that never generalises; Aristotle on poetic metaphor, Gödel's theorem without heaven or art, and Heidegger's destining against named decisions."
+        ),
+    },
+    {
+        "slug": 'what-the-return-test-proves',
+        "file": '2026-12-11-P4-what-the-return-test-proves.md',
+        "num": 'P4',
+        "label": 'Plato Is a Friend, lecture IV of IV',
+        "slides": False,
+        "subtitle": 'Eternal return in Lean, The Birth of Tragedy against Socrates, and where I stand',
+        "description": (
+            "The return test holds for any predicate, and under 'is odd' the affirming valuation fails it; why ethics is not proved in Lean, why I will not join the attack on Socratic reason, and what Lean settles."
+        ),
+    },
 ]
 
 REFERENCES = [
@@ -468,7 +523,7 @@ INTRO = (
     "proof assistant cannot do, how a machine looks for a proof and how a person "
     "does, how the machine reads a line and replaces equals by equals, the type "
     "theory under all of it, and how to write a long proof backwards from the "
-    "goal. A last lecture, for students who have never seen Lean, answers Aristotle on what \"all\" means. They are meant to be read in that order. After them come four essays (E1 to E4) on whether a language model can check that a Lean statement says what the English says, with an experiment, and a fifth (E5) on what it means to look inside a language model, with a glossary and a literature review. Last come six lectures (L1 to L6, 7 December) that extend E5: the history of the artificial neuron from McCulloch and Pitts, and how to wire up, measure and experiment on a real model, with a review of the state of the field."
+    "goal. A last lecture, for students who have never seen Lean, answers Aristotle on what \"all\" means. They are meant to be read in that order. After them come four essays (E1 to E4) on whether a language model can check that a Lean statement says what the English says, with an experiment, and a fifth (E5) on what it means to look inside a language model, with a glossary and a literature review. Last come six lectures (L1 to L6, 7 December) that extend E5: the history of the artificial neuron from McCulloch and Pitts, and how to wire up, measure and experiment on a real model, with a review of the state of the field. Last, four lectures (P1 to P4, 11 December) reply to Nietzsche's Basel counter-course on Plato's second Archytas and audit its seventeen Lean theorems."
 )
 
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]

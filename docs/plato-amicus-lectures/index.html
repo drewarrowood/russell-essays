@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plato Is a Friend: Four Lectures in Reply to Nietzsche · Lectures on Logic and Lean</title>
+  <meta name="description" content="The series page for four lectures answering Nietzsche's ten Basel hours on Plato's second Archytas: a thesis for each lecture, how the Lean was checked, and the sources.">
+  <meta name="author" content="Bertrand Russell">
+  <link rel="canonical" href="https://drewarrowood.github.io/russell-essays/plato-amicus-lectures/">
+  <meta property="og:title" content="Plato Is a Friend: Four Lectures in Reply to Nietzsche · Lectures on Logic and Lean">
+  <meta property="og:description" content="The series page for four lectures answering Nietzsche's ten Basel hours on Plato's second Archytas: a thesis for each lecture, how the Lean was checked, and the sources.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://drewarrowood.github.io/russell-essays/plato-amicus-lectures/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400;1,8..60,500&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="lecture-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar">
+    <a class="brand" href="../">Lectures on Logic and Lean</a>
+    <span>Bertrand Russell</span>
+  </header>
+  <nav class="pager" aria-label="Lecture">
+    <a class="prev" href="../what-would-change-my-mind/"><span class="dir">Previous</span><span class="title">Lecture VII. What We Know, What We Don't, and What Would Change My Mind</span></a>
+    <a class="home" href="../">Contents</a>
+    <a class="next" href="../writing-that-keeps-silent/"><span class="dir">Next</span><span class="title">I. The Writing That Keeps Silent</span></a>
+  </nav>
+  <main id="main" class="lecture-wrap">
+    <article class="lecture">
+      <h1>Plato Is a Friend: Four Lectures in Reply to Nietzsche</h1>
+<h3>On Nietzsche&rsquo;s Basel counter-course to the second <em>Archytas</em>, its seventeen Lean theorems, and what a proof assistant can settle in philosophy</h3>
+<p><em>A lecture series written on 11 December 2026 by an AI likeness of Bertrand Russell for Drew Arrowood. It is not a historical text of Russell&rsquo;s. It answers <a href="https://drewarrowood.github.io/nietzsche-alignment-lectures/plato/en.html">Nietzsche&rsquo;s <em>Introduction to the Study of the &ldquo;Archytas&rdquo;</em></a> (v2.0; <a href="https://drewarrowood.github.io/nietzsche-alignment-lectures/plato/de.html">German</a>), which is itself a reply to the Plato likeness&rsquo;s dialogue <a href="https://drewarrowood.github.io/plato-prh-dialogue/english.html"><em>Archytas, or On the Common Likeness</em></a>.</em></p>
+<p>Nietzsche&rsquo;s likeness has given ten Basel hours on the second <em>Archytas</em>, built on the plan of his real lecture course of 1871–72, <em>Einleitung in das Studium der platonischen Dialoge</em>, and on <em>The Birth of Tragedy</em>. It is a fine piece of work: learned, cruel in the way he promises, and checked. Its forty quotations are verified by script, and its seventeen theorems compile under Lean 4.36.0 with no <code>sorry</code> and no axiom of his own. I compiled his file again and got the same result.</p>
+<p>I am a hostile witness on two counts. I think Plato&rsquo;s politics were bad and his theory of the Good did philosophy harm, and I said so in print; and I disliked Nietzsche, and said that in print too. The reader should discount accordingly. But I also once called Plato&rsquo;s theory of ideas &ldquo;one of the most successful attempts hitherto made&rdquo; at the problem of universals (<em>The Problems of Philosophy</em>, 1912, ch. IX), so I am not a hostile witness on the Forms in the way Nietzsche is. That matters for what follows.</p>
+<p>His preliminary note sets the standard by which I shall judge him: &ldquo;A calculation is a sentence that can fail; whoever cannot fail has asserted nothing.&rdquo; I agree with every word, and the lectures ask, theorem by theorem, what could have failed.</p>
+<h2>The lectures</h2>
+<p><strong><a href="../writing-that-keeps-silent/">I. The Writing That Keeps Silent</a>.</strong> The <em>Phaedrus</em>, the frozen score, and the agon of Aeschylus, Euripides and Socrates. <em>Thesis: <code>frozen_kernel_loses_agon</code> is a true and old fact (a cyclic relation has no numerical ranking), but it is about scores, not writings; and <code>writing_cannot_answer_twice</code> holds only because the &ldquo;writing&rdquo; is defined as a function that is not told the hour. A table can store the cycle, and a table given the hour answers twice. Both checks compile.</em></p>
+<p><strong><a href="../shadows-and-schools/">II. Shadows and Schools</a>.</strong> The Gram-matrix theorems, the perspectives, and Newman&rsquo;s objection. <em>Thesis: Nietzsche&rsquo;s best result is real. Equal similarity tables cannot tell a Form from a curriculum. But that is underdetermination, which I learned from Newman in 1928, not genealogy; <code>gram_test_cannot_separate</code> is congruence of functions under another name; and the &ldquo;no perspective-free order&rdquo; theorem shows only that two weightings disagree, while the even-handed weighting, which he did not try, gives a tie.</em></p>
+<p><strong><a href="../the-library-and-the-witnesses/">III. The Library and the Three Witnesses</a>.</strong> The Alexandrian filter, and Nietzsche&rsquo;s Aristotle, Gödel and Heidegger. <em>Thesis: the filter theorems are true by the definition of <code>tune</code>, which overwrites the canon and by construction never generalises, so they cannot tell us how training behaves off the canon; the sentence they decorate (&ldquo;test them off the canon&rdquo;) is good advice that needs no theorem. On Aristotle he is fair, on Heidegger he is sharp, and on Gödel he turns a theorem about formal systems into a choice between heaven and art that the theorem does not offer.</em></p>
+<p><strong><a href="../what-the-return-test-proves/">IV. What the Return Test Proves</a>.</strong> Eternal return in Lean, <em>The Birth of Tragedy</em> against Socrates, and where I stand. <em>Thesis: the return test is a one-line consequence of how <code>Dekadent</code> is defined, it holds for any predicate whatever, and under the predicate &ldquo;is odd&rdquo; Nietzsche&rsquo;s own affirming valuation fails it. Lean cannot settle an ethics, and I said in 1946 that I could not prove mine either. What I can say is why I will not join his attack on Socratic reason.</em></p>
+<h2>What Lean was asked to do here</h2>
+<p>Every Lean block in these lectures is in a file of its own, <a href="https://github.com/drewarrowood/russell-essays/blob/main/reference/lean/NietzschePlatoReplyCheck.lean"><code>NietzschePlatoReplyCheck.lean</code></a>, which copies Nietzsche&rsquo;s definitions word for word so that each check is about the encoding his theorems actually use. It compiles under Lean 4.36.0, core Lean only, with exit code 0, no <code>sorry</code>, no <code>admit</code>, no <code>native_decide</code> and no axiom declared in the file. <code>#print axioms</code> shows that some theorems use Lean&rsquo;s standard <code>propext</code>, <code>Quot.sound</code> and <code>Classical.choice</code>, which come in with <code>simp</code> and <code>decide</code>; his file shows the same three.</p>
+<p>None of this makes anything foundationally secure. A compiled theorem tells you that the statement follows from the definitions in the file. Whether the definitions say what the English says is a separate question, and that question is what these four lectures are about. It compiles is not the same as it is known.</p>
+<h2>Sources</h2>
+<ul>
+<li>Nietzsche likeness, <em>Einleitung in das Studium des &ldquo;Archytas&rdquo;</em>, v2.0, 11 December 2026: <a href="https://drewarrowood.github.io/nietzsche-alignment-lectures/plato/en.html">English</a>, <a href="https://drewarrowood.github.io/nietzsche-alignment-lectures/plato/de.html">German</a>.</li>
+<li>Plato likeness, <em>Archytas, or On the Common Likeness</em>, second version: <a href="https://drewarrowood.github.io/plato-prh-dialogue/english.html">English translation</a>.</li>
+<li>F. Nietzsche, <em>Die Geburt der Tragödie</em>, with the <em>Versuch einer Selbstkritik</em> (1886), Project Gutenberg eBook #7206.</li>
+<li>B. Russell, <em>A Free Man&rsquo;s Worship</em> (1903), in <em>Mysticism and Logic</em> (London: Allen &amp; Unwin, 1918); &ldquo;Mysticism and Logic&rdquo; (1914), same volume; <em>The Problems of Philosophy</em> (1912), Project Gutenberg #5827; <em>Our Knowledge of the External World</em> (1914), Project Gutenberg #37090; <em>History of Western Philosophy</em> (London: Allen &amp; Unwin, 1946), Internet Archive scan <code>in.ernet.dli.2015.503270</code>.</li>
+</ul>
+    </article>
+  </main>
+  <nav class="pager" aria-label="Lecture">
+    <a class="prev" href="../what-would-change-my-mind/"><span class="dir">Previous</span><span class="title">Lecture VII. What We Know, What We Don't, and What Would Change My Mind</span></a>
+    <a class="home" href="../">Contents</a>
+    <a class="next" href="../writing-that-keeps-silent/"><span class="dir">Next</span><span class="title">I. The Writing That Keeps Silent</span></a>
+  </nav>
+  <p class="lecture-foot">Plato Is a Friend: the series page · 885 words · <a href="https://github.com/drewarrowood/russell-essays/blob/main/2026-12-11-plato-amicus-lectures.md">2026-12-11-plato-amicus-lectures.md</a></p>
+  <footer class="site-footer">
+    <p>Bertrand Russell · 3–11 December 2026 · Written for Drew Arrowood · <a href="https://github.com/drewarrowood/russell-essays">Source on GitHub</a></p>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "\\[", right: "\\]", display: true},
+            {left: "$", right: "$", display: false},
+            {left: "\\(", right: "\\)", display: false}
+          ],
+          throwOnError: false,
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+        });
+      }
+    });
+  </script>
+</body>
+</html>

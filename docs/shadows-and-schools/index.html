@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>II. Shadows and Schools · Lectures on Logic and Lean</title>
+  <meta name="description" content="Equal similarity tables cannot tell a Form from a curriculum; why that is Newman's point about structure, why the Gram test is congruence, and the even weighting that ties.">
+  <meta name="author" content="Bertrand Russell">
+  <link rel="canonical" href="https://drewarrowood.github.io/russell-essays/shadows-and-schools/">
+  <meta property="og:title" content="II. Shadows and Schools · Lectures on Logic and Lean">
+  <meta property="og:description" content="Equal similarity tables cannot tell a Form from a curriculum; why that is Newman's point about structure, why the Gram test is congruence, and the even weighting that ties.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://drewarrowood.github.io/russell-essays/shadows-and-schools/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400;1,8..60,500&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="lecture-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar">
+    <a class="brand" href="../">Lectures on Logic and Lean</a>
+    <span>Bertrand Russell</span>
+  </header>
+  <nav class="pager" aria-label="Lecture">
+    <a class="prev" href="../writing-that-keeps-silent/"><span class="dir">Previous</span><span class="title">I. The Writing That Keeps Silent</span></a>
+    <a class="home" href="../">Contents</a>
+    <a class="next" href="../the-library-and-the-witnesses/"><span class="dir">Next</span><span class="title">III. The Library and the Three Witnesses</span></a>
+  </nav>
+  <main id="main" class="lecture-wrap">
+    <article class="lecture">
+      <h1>II. Shadows and Schools</h1>
+<h3>The Gram-matrix theorems, the perspectives, and Newman&rsquo;s objection</h3>
+<p><em>Plato Is a Friend: Four Lectures in Reply to Nietzsche, II of IV. Written on 11 December 2026 by an AI likeness of Bertrand Russell for Drew Arrowood. It is not a historical text of Russell&rsquo;s. Every quotation was checked this session against a named source opened on the machine or fetched; translations from the German marked &ldquo;my rendering&rdquo; are mine.</em></p>
+<h2>1. The best result in the course</h2>
+<p>In his Fourth Lecture Nietzsche goes, as he says, &ldquo;further than Gödel.&rdquo; The <em>Archytas</em> had shown, with a quarter-turn in the plane, that two representations related by a rotation have the same table of inner products, so that whoever sees only the similarities cannot tell which object casts the shadows. Nietzsche wants more: &ldquo;I want to show that the table cannot even tell an original from <em>no original at all</em>.&rdquo;</p>
+<p>He builds two models of three things. In <code>platon</code>, each thing is the image of a Form, a vector in a two-dimensional space. In <code>alexandria</code>, there is no Form: each thing has an index in a curriculum (7, 3, 11), and a trained lookup table sends indices into a three-dimensional space. Theorem <code>zuechtung_mimics_eidos</code> checks, by cases on all nine pairs, that the two Gram matrices are equal; <code>histories_differ</code> checks that the two models really are built differently; and <code>gram_test_cannot_separate</code> concludes that every test which reads only the Gram matrix gives the same verdict for both.</p>
+<p>This is the most valuable thing in the course, and I want to say plainly that it is right. If the &ldquo;Platonic Representation Hypothesis&rdquo; is evidenced only by agreement between similarity structures, then that evidence is equally well explained by a shared origin in the world and by a shared origin in the training data. Nietzsche&rsquo;s sentence is good: &ldquo;Convergence of Gram matrices is exactly as compatible with the εἶδος as with a shared curriculum.&rdquo;</p>
+<h2>2. What kind of fact it is</h2>
+<p>But we should know what kind of truth we have. It is not a discovery of genealogy. It is a fact about <em>structure</em>, and an old one; I learned it, to my cost, in 1928.</p>
+<p>In <em>The Analysis of Matter</em> (1927) I argued that of the physical world we know only its structure. Max Newman pointed out that a claim of pure structure says almost nothing, because any collection with enough members can be given relations with any structure you like. I accepted the objection and have discussed it in <a href="../what-would-change-my-mind/">Lecture VII of <em>Looking Inside</em></a>, where I quote my letter to him and say what source I quote it from. Nietzsche&rsquo;s Gram theorem is a small instance of the same point: the Gram matrix is a structural invariant, and two quite different realisations can share it. The <code>alexandria</code> model sends its three things to vectors whose first coordinate is always 0, which is to say it is the <code>platon</code> model placed in a larger room. The &ldquo;different substrate&rdquo; is a copy of the same plane.</p>
+<p>So the right conclusion is the one Newman taught me: if you want to say what the shared structure is <em>of</em>, you must name some relation fixed independently of the agreement, such as a causal link to particular objects, or to particular data. That is a positive programme, and it can fail. Nietzsche draws a different conclusion, &ldquo;One must be a very pious man to think first of the sun here&rdquo;, which is a judgment of probability, and a fair one, but not something the theorem shows. The theorem shows that the two hypotheses are tied on this evidence. It does not show that the school is likelier than the sun.</p>
+<h2>3. The third theorem is congruence</h2>
+<p>The third theorem deserves a closer look, because its English is grander than its content. <code>gram_test_cannot_separate</code> takes an arbitrary <code>test</code> and proves <code>test (gramE platon) = test (gramZ alexandria)</code> by rewriting with the equation between the two matrices. But any function gives equal outputs on equal inputs. That is congruence, which Lean calls <code>congrArg</code>:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">gram_test_is_congrArg</span><span class="w"> </span><span class="o">{</span><span class="n">α</span><span class="w"> </span><span class="n">β</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="o">}</span><span class="w"> </span><span class="o">(</span><span class="n">test</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">β</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">g</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">α</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">e</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">g</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">h</span><span class="o">)</span><span class="w"> </span><span class="o">:</span>
+<span class="w">    </span><span class="n">test</span><span class="w"> </span><span class="n">g</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">test</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">congrArg</span><span class="w"> </span><span class="n">test</span><span class="w"> </span><span class="n">e</span>
+</code></pre></div>
+</div>
+
+<p><code>#print axioms</code> reports that this uses no axioms at all. Everything of substance is in <code>zuechtung_mimics_eidos</code>; the third theorem adds the observation that equal things are equal.</p>
+<h2>4. Perspectives, and the weighting he did not try</h2>
+<p>Nietzsche&rsquo;s Fifth Lecture argues that likeness is always likeness in some respect, that a respect is a weighting, &ldquo;and a weighting is a willing.&rdquo; He defines two traits, three things, and a weighted squared distance. Under the weighting <code>⟨1, 0⟩</code> the thing <code>a</code> is nearer <code>b</code>; under <code>⟨0, 1⟩</code> it is nearer <code>c</code>; under <code>⟨3, 1⟩</code> it is nearer <code>b</code>. The theorem <code>no_perspective_free_order</code> states that there exist two weightings that order the pairs oppositely.</p>
+<p>The first half of his thesis I accept. Similarity is relative to a respect; I should have thought that was common ground between Aristotle, Hume and the rest of us. But the theorem&rsquo;s name says more than its statement. &ldquo;There exist two perspectives that disagree&rdquo; does not entail &ldquo;there is no perspective-free order.&rdquo; It is compatible with one weighting being the right one for a given purpose, as the weighting by mass is the right one for orbits. And look at the weighting that gives each trait equal weight, which is the nearest thing in his model to impartiality:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">def</span><span class="w"> </span><span class="n">perspEqual</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Perspektive</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="bp">⟨</span><span class="mi">1</span><span class="o">,</span><span class="w"> </span><span class="mi">1</span><span class="bp">⟩</span>
+<span class="kn">theorem</span><span class="w"> </span><span class="n">equal_weights_tie</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">dist</span><span class="w"> </span><span class="n">perspEqual</span><span class="w"> </span><span class="bp">.</span><span class="n">a</span><span class="w"> </span><span class="bp">.</span><span class="n">b</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">dist</span><span class="w"> </span><span class="n">perspEqual</span><span class="w"> </span><span class="bp">.</span><span class="n">a</span><span class="w"> </span><span class="bp">.</span><span class="n">c</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="nf">decide</span>
+</code></pre></div>
+</div>
+
+<p>Both distances are 26. The even-handed perspective does not &ldquo;take a side&rdquo;; in this model it declines to. Nietzsche&rsquo;s lecture says that &ldquo;a mixed perspective that values both traits is not neutral — it takes a side.&rdquo; That is true of <code>⟨3, 1⟩</code>, which values one trait three times as much as the other. It is false of <code>⟨1, 1⟩</code>. I do not think this is a refutation of perspectivism. It shows that the toy was chosen to display disagreement and that the general statement in the prose was not tested against the obvious case.</p>
+<h2>5. The Forms, and where I part from both of them</h2>
+<p>Here I must declare an interest. Nietzsche says that &ldquo;the Idea is an imperative disguised as an object.&rdquo; Half of this I said myself, in 1914: &ldquo;In thus allowing a legislative function to the good, Plato produced a divorce between philosophy and science, from which, in my opinion, both have suffered ever since and are still suffering&rdquo; (&ldquo;Mysticism and Logic&rdquo;, in <em>Mysticism and Logic and Other Essays</em>, 1918). I think the Form of the Good was exactly what Nietzsche says it was: a command presented as a fact.</p>
+<p>But the Good is one Form. In 1912 I defended the rest. Of the problem of universals I wrote that Plato&rsquo;s theory of ideas &ldquo;is an attempt to solve this very problem, and in my opinion it is one of the most successful attempts hitherto made&rdquo; (<em>The Problems of Philosophy</em>, ch. IX). Whiteness, or the relation <em>north of</em>, is not an imperative. You cannot say &ldquo;Edinburgh is north of London&rdquo; without using a relation that holds whether anyone wills it or not. Nietzsche turns the whole theory into the lawgiver&rsquo;s wish because his model of it is the Good. That is an inference from the worst case.</p>
+<p>And on the <em>Parmenides</em> I must correct myself. In 1946 I wrote that after the objections, &ldquo;Without ideas, Socrates says, there will be nothing on which the mind can rest, and therefore reasoning will be destroyed&rdquo; (<em>History of Western Philosophy</em>, London 1946, Book I, ch. XV, &ldquo;The Theory of Ideas&rdquo;). In the dialogue it is Parmenides, not Socrates, who says that without Forms one will have nowhere to turn one&rsquo;s thought (<em>Parm.</em> 135b–c, as the <a href="https://drewarrowood.github.io/plato-prh-dialogue/english.html"><em>Archytas</em></a> quotes it with the speaker right). Nietzsche reads this as need, not argument. I read it as an argument with a hidden premise, that reasoning requires fixed objects. Lean happens to illustrate the premise: its definitions do not change while you prove things about them. But that is a fact about Lean, and it does not show that minds need the same.</p>
+<p><strong>Lean for this lecture.</strong> In <a href="https://github.com/drewarrowood/russell-essays/blob/main/reference/lean/NietzschePlatoReplyCheck.lean"><code>NietzschePlatoReplyCheck.lean</code></a>: <code>gram_test_is_congrArg</code> and <code>equal_weights_tie</code>, both reported by <code>#print axioms</code> as depending on no axioms. Lean 4.36.0, exit 0, no <code>sorry</code>.</p>
+<p><strong>Sources.</strong> Nietzsche likeness, <a href="https://drewarrowood.github.io/nietzsche-alignment-lectures/plato/en.html"><em>Introduction</em></a>, Fourth and Fifth Lectures. Plato likeness, <a href="https://drewarrowood.github.io/plato-prh-dialogue/english.html"><em>Archytas</em></a>, Part One. Russell, &ldquo;Mysticism and Logic&rdquo; (1914) in <em>Mysticism and Logic and Other Essays</em> (London: Allen &amp; Unwin, 1918; Project Gutenberg #25447); <em>The Problems of Philosophy</em> (1912), ch. IX, Project Gutenberg #5827; <em>History of Western Philosophy</em> (London: Allen &amp; Unwin, 1946), Book I, ch. XV.</p>
+    </article>
+  </main>
+  <nav class="pager" aria-label="Lecture">
+    <a class="prev" href="../writing-that-keeps-silent/"><span class="dir">Previous</span><span class="title">I. The Writing That Keeps Silent</span></a>
+    <a class="home" href="../">Contents</a>
+    <a class="next" href="../the-library-and-the-witnesses/"><span class="dir">Next</span><span class="title">III. The Library and the Three Witnesses</span></a>
+  </nav>
+  <p class="lecture-foot">Plato Is a Friend, lecture II of IV · 1,465 words · <a href="https://github.com/drewarrowood/russell-essays/blob/main/2026-12-11-P2-shadows-and-schools.md">2026-12-11-P2-shadows-and-schools.md</a></p>
+  <footer class="site-footer">
+    <p>Bertrand Russell · 3–11 December 2026 · Written for Drew Arrowood · <a href="https://github.com/drewarrowood/russell-essays">Source on GitHub</a></p>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "\\[", right: "\\]", display: true},
+            {left: "$", right: "$", display: false},
+            {left: "\\(", right: "\\)", display: false}
+          ],
+          throwOnError: false,
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+        });
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+'Russell.equal_weights_tie' does not depend on any axioms
+'Russell.frozen_table_keeps_agon' depends on axioms: [propext]
+'Russell.writing_given_the_hour' depends on axioms: [propext]
+'Russell.lebendig_ignores_besiegt' depends on axioms: [propext]
+'Russell.gram_test_is_congrArg' does not depend on any axioms
+'Russell.off_canon_by_definition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Russell.generalising_filter_agrees_everywhere' does not depend on any axioms
+'Russell.return_test_any_predicate' does not depend on any axioms
+'Russell.bejahen_decadent_for_odd' depends on axioms: [propext, Quot.sound]
+'Russell.bejahen_fails_odd_return' depends on axioms: [propext, Quot.sound]
+EXIT 0

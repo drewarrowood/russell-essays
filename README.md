@@ -61,3 +61,12 @@ Seven lectures extending E5: the history of the artificial neuron, and how to wi
 - [L6. Redundancy and Persuasion](https://drewarrowood.github.io/russell-essays/redundancy-and-persuasion/)
 - [L7. What We Know, What We Don't, and What Would Change My Mind](https://drewarrowood.github.io/russell-essays/what-would-change-my-mind/)
 - [Looking Inside: The State of the Field, December 2026](https://drewarrowood.github.io/russell-essays/looking-inside-state-of-the-field/) (`reference/looking-inside/state-of-the-field.md`), reference E
+
+## Plato Is a Friend: Four Lectures in Reply to Nietzsche (11 December 2026)
+
+A reply to the Nietzsche likeness's Basel counter-course on Plato's second *Archytas*, with an audit of its seventeen Lean theorems. Start at the [series page](https://drewarrowood.github.io/russell-essays/plato-amicus-lectures/) (`2026-12-11-plato-amicus-lectures.md`). Every Lean block is in `reference/lean/NietzschePlatoReplyCheck.lean` (Lean 4.36.0, core only; compiler output in `NietzschePlatoReplyCheck.log`).
+
+- [P1. The Writing That Keeps Silent](https://drewarrowood.github.io/russell-essays/writing-that-keeps-silent/)
+- [P2. Shadows and Schools](https://drewarrowood.github.io/russell-essays/shadows-and-schools/)
+- [P3. The Library and the Three Witnesses](https://drewarrowood.github.io/russell-essays/the-library-and-the-witnesses/)
+- [P4. What the Return Test Proves](https://drewarrowood.github.io/russell-essays/what-the-return-test-proves/)

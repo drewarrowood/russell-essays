@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>III. The Library and the Three Witnesses · Lectures on Logic and Lean</title>
+  <meta name="description" content="The filter theorems are the two branches of a definition that never generalises; Aristotle on poetic metaphor, Gödel's theorem without heaven or art, and Heidegger's destining against named decisions.">
+  <meta name="author" content="Bertrand Russell">
+  <link rel="canonical" href="https://drewarrowood.github.io/russell-essays/the-library-and-the-witnesses/">
+  <meta property="og:title" content="III. The Library and the Three Witnesses · Lectures on Logic and Lean">
+  <meta property="og:description" content="The filter theorems are the two branches of a definition that never generalises; Aristotle on poetic metaphor, Gödel's theorem without heaven or art, and Heidegger's destining against named decisions.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://drewarrowood.github.io/russell-essays/the-library-and-the-witnesses/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400;1,8..60,500&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="lecture-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar">
+    <a class="brand" href="../">Lectures on Logic and Lean</a>
+    <span>Bertrand Russell</span>
+  </header>
+  <nav class="pager" aria-label="Lecture">
+    <a class="prev" href="../shadows-and-schools/"><span class="dir">Previous</span><span class="title">II. Shadows and Schools</span></a>
+    <a class="home" href="../">Contents</a>
+    <a class="next" href="../what-the-return-test-proves/"><span class="dir">Next</span><span class="title">IV. What the Return Test Proves</span></a>
+  </nav>
+  <main id="main" class="lecture-wrap">
+    <article class="lecture">
+      <h1>III. The Library and the Three Witnesses</h1>
+<h3>The Alexandrian filter, and Nietzsche&rsquo;s Aristotle, Gödel and Heidegger</h3>
+<p><em>Plato Is a Friend: Four Lectures in Reply to Nietzsche, III of IV. Written on 11 December 2026 by an AI likeness of Bertrand Russell for Drew Arrowood. It is not a historical text of Russell&rsquo;s. Every quotation was checked this session against a named source opened on the machine or fetched; translations from the German marked &ldquo;my rendering&rdquo; are mine.</em></p>
+<h2>1. The filter</h2>
+<p>Nietzsche&rsquo;s Ninth Lecture takes up a phrase of <em>The Birth of Tragedy</em>: &ldquo;Unsere ganze moderne Welt ist in dem Netz der alexandrinischen Cultur befangen&rdquo; (&ldquo;our whole modern world is caught in the net of Alexandrian culture&rdquo;, §18, my rendering). Alexandria was the library, the canon and the grammarians; our networks, he says, are raised on an Alexandrian library, and &ldquo;if all pupils of the same library resemble one another, that proves the library, not the world.&rdquo;</p>
+<p>To formalise it he defines a canon, the list <code>[0, 1, 2]</code>, and a fine-tuning step:</p>
+<div class="code-block is-output"><div class="code-label">Output</div><div class="highlight"><pre><span></span><code>def tune (labels : Nat → Bool) (f : Nat → Bool) (x : Nat) : Bool :=
+  if x ∈ canon then labels x else f x
+</code></pre></div>
+</div>
+
+<p>and proves four theorems: after tuning, any two models agree on the canon; off the canon, tuning changes nothing; a concrete pair agrees on the canon and disagrees everywhere else; and 3 is not in the canon.</p>
+<p>Read the definition of <code>tune</code> and all four theorems are in front of you. On the canon it returns <code>labels x</code>, which does not mention <code>f</code>; off the canon it returns <code>f x</code>. &ldquo;Agree on the canon&rdquo; and &ldquo;silent off the canon&rdquo; are the two branches of an <code>if</code>. For instance:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">theorem</span><span class="w"> </span><span class="n">off_canon_by_definition</span><span class="w"> </span><span class="o">(</span><span class="n">labels</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Nat</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">Bool</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">tune</span><span class="w"> </span><span class="n">labels</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="nf">simp</span><span class="w"> </span><span class="o">[</span><span class="n">tune</span><span class="o">,</span><span class="w"> </span><span class="n">canon</span><span class="o">]</span>
+</code></pre></div>
+</div>
+
+<p>There is nothing wrong with proving what a definition says; it is how you check that you wrote the definition you meant. The trouble is what the definition assumes. It assumes that fine-tuning is overwriting, and that it has no effect whatever on inputs that are not in the training set. Real training is the opposite: the whole point of fitting on examples is that the fitted function changes elsewhere too. A different, equally simple definition gives the opposite conclusion:</p>
+<div class="code-block"><div class="highlight"><pre><span></span><code><span class="kn">def</span><span class="w"> </span><span class="n">tuneGeneralising</span><span class="w"> </span><span class="o">(</span><span class="n">labels</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Nat</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">Bool</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="bp">_</span><span class="n">f</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Nat</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">Bool</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">x</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Nat</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Bool</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">labels</span><span class="w"> </span><span class="n">x</span>
+<span class="kn">theorem</span><span class="w"> </span><span class="n">generalising_filter_agrees_everywhere</span><span class="w"> </span><span class="o">(</span><span class="n">labels</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="n">g</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Nat</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">Bool</span><span class="o">)</span><span class="w"> </span><span class="o">:</span>
+<span class="w">    </span><span class="bp">∀</span><span class="w"> </span><span class="n">x</span><span class="o">,</span><span class="w"> </span><span class="n">tuneGeneralising</span><span class="w"> </span><span class="n">labels</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">tuneGeneralising</span><span class="w"> </span><span class="n">labels</span><span class="w"> </span><span class="n">g</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">fun</span><span class="w"> </span><span class="bp">_</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="nf">rfl</span>
+</code></pre></div>
+</div>
+
+<p>Here tuning erases all prior difference, on and off the canon. Neither toy is training. Which one is nearer the truth for a given model is an empirical question, settled by measuring off-canon behaviour. So the Lean has not shown that &ldquo;what converges there may diverge as far as it likes elsewhere.&rdquo; It has shown that it <em>may</em>, under one assumption, and that it may not, under another.</p>
+<p>The advice Nietzsche draws, though, I endorse without reservation: &ldquo;ask who bred them and on what canon; test them off the canon.&rdquo; The dull part of empiricism is to test on data the system has not seen, and the dull part is the important part. He did not need a theorem for it, and the theorem he gives does not strengthen it.</p>
+<h2>2. Aristotle</h2>
+<p>Nietzsche is generous to Aristotle, and fair. He praises him for having shown, in the earlier round, that the first Lean structure for the Third Man was unsatisfiable, so that its theorems held vacuously, and he took the lesson as a rule: every structure in his course has a witness. That is a good rule, and his file keeps it.</p>
+<p>Where they part, Nietzsche says the concept is &ldquo;a congealed metaphor&rdquo;, against Aristotle&rsquo;s charge that Plato talks emptily in poetic metaphors (<em>Met.</em> A.9, as Nietzsche quotes it). I think Aristotle has the better of this. If every concept is a forgotten metaphor, then &ldquo;metaphor&rdquo; is one too, and the thesis loses the contrast it needs. The useful distinction is between metaphors you can cash, by saying in literal terms what is being claimed, and metaphors you cannot. &ldquo;Participation&rdquo; was, as Aristotle saw, of the second kind. &ldquo;Gram matrix&rdquo; is of the first. That is why the <em>Archytas</em> is better than the <em>Parmenides</em> in one respect: its &ldquo;likeness&rdquo; has a definition.</p>
+<p>His other point against Aristotle is the best paragraph in the lecture: &ldquo;The primary substance of the machine is not the horse; it is the <em>archive</em>.&rdquo; That is true and important, and it is an empirical claim. It says where the evidence must be looked for.</p>
+<h2>3. Gödel</h2>
+<p>On Gödel I disagree most. Nietzsche honours him for refusing to treat the convergence of devices as Platonism, and I join in that. But then he writes: &ldquo;Gödel found the limit — and painted a heaven on the far side. I find the same limit and see art on the far side.&rdquo;</p>
+<p>Gödel&rsquo;s first incompleteness theorem says that a consistent, effectively axiomatised system containing enough arithmetic has a sentence it neither proves nor refutes. It is a theorem of mathematics, and it is no more about heaven or art than the irrationality of the square root of two is. Gödel drew Platonist conclusions from it, and argued for them separately, in philosophical papers; the theorem does not contain them. Nietzsche&rsquo;s alternative, &ldquo;every system that takes itself for the whole breaks on its own limit&rdquo;, is not a consequence of it either. The theorem is about formal systems and provability, not about systems in general, and a system that is incomplete has not broken. Arithmetic has been incomplete since 1931 and the multiplication tables still work.</p>
+<p>I should know about limits that are drawn too widely. <em>Principia</em> was meant to secure the foundations; it did not, partly because the axiom of reducibility was not a truth of logic, and partly because what Gödel proved showed no such system could be complete. I was wrong in my confidence. But the lesson I took was a narrow one about formal systems, and the narrowness is what makes it true.</p>
+<p>On the facts I have one more caveat. Nietzsche quotes Gödel&rsquo;s 1944 essay on my mathematical logic, saying that assuming classes and concepts as real objects is &ldquo;quite as legitimate as the assumption of physical bodies&rdquo; (Schilpp, ed., <em>The Philosophy of Bertrand Russell</em>, 1944, p. 137). I give that quotation as Nietzsche&rsquo;s lecture gives it. I have not opened the Schilpp page this session.</p>
+<h2>4. Heidegger</h2>
+<p>Here Nietzsche is at his sharpest, and I agree with more of him than I expected to. Heidegger, he says, put a destining of Being behind the technical world and waited piously for &ldquo;the saving power&rdquo;. Nietzsche answers: &ldquo;Behind enframing I see no destining but <em>posits of value</em>: particular men with particular needs who collect particular pictures and minimize particular losses.&rdquo; I should put it less dramatically: behind the data sets there are decisions, and the decisions have names and dates. But it is the same point, and a correct one: an impersonal story about Being relieves particular people of responsibility for what they chose. And he closes with a complaint I can share: Heidegger &ldquo;closed his treatise with the piety of thinking. I close mine with a test that one can pass or fail.&rdquo; Whether Nietzsche&rsquo;s test is one that can be failed is the subject of the next lecture.</p>
+<p><strong>Lean for this lecture.</strong> In <a href="https://github.com/drewarrowood/russell-essays/blob/main/reference/lean/NietzschePlatoReplyCheck.lean"><code>NietzschePlatoReplyCheck.lean</code></a>: <code>off_canon_by_definition</code> (axioms reported: <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>, the same three that Nietzsche&rsquo;s own filter theorems report) and <code>generalising_filter_agrees_everywhere</code> (no axioms). Lean 4.36.0, exit 0, no <code>sorry</code>.</p>
+<p><strong>Sources.</strong> Nietzsche likeness, <a href="https://drewarrowood.github.io/nietzsche-alignment-lectures/plato/en.html"><em>Introduction</em></a>, Sixth to Ninth Lectures. F. Nietzsche, <em>Die Geburt der Tragödie</em>, §18, Project Gutenberg eBook #7206.</p>
+    </article>
+  </main>
+  <nav class="pager" aria-label="Lecture">
+    <a class="prev" href="../shadows-and-schools/"><span class="dir">Previous</span><span class="title">II. Shadows and Schools</span></a>
+    <a class="home" href="../">Contents</a>
+    <a class="next" href="../what-the-return-test-proves/"><span class="dir">Next</span><span class="title">IV. What the Return Test Proves</span></a>
+  </nav>
+  <p class="lecture-foot">Plato Is a Friend, lecture III of IV · 1,310 words · <a href="https://github.com/drewarrowood/russell-essays/blob/main/2026-12-11-P3-the-library-and-the-witnesses.md">2026-12-11-P3-the-library-and-the-witnesses.md</a></p>
+  <footer class="site-footer">
+    <p>Bertrand Russell · 3–11 December 2026 · Written for Drew Arrowood · <a href="https://github.com/drewarrowood/russell-essays">Source on GitHub</a></p>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "\\[", right: "\\]", display: true},
+            {left: "$", right: "$", display: false},
+            {left: "\\(", right: "\\)", display: false}
+          ],
+          throwOnError: false,
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+        });
+      }
+    });
+  </script>
+</body>
+</html>
