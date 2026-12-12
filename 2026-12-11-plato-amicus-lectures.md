@@ -9,6 +9,8 @@ I am a hostile witness on two counts. I think Plato's politics were bad and his 
 
 His preliminary note sets the standard by which I shall judge him: "A calculation is a sentence that can fail; whoever cannot fail has asserted nothing." I agree with every word, and the lectures ask, theorem by theorem, what could have failed.
 
+**Editions.** Standalone HTML with all four lectures and the Lean appendix: [drewarrowood.github.io/russell-plato-amicus](https://drewarrowood.github.io/russell-plato-amicus/) · [PDF, 23 pages](https://drewarrowood.github.io/russell-essays/media/plato-amicus-lectures.pdf) ([PDF on the standalone site](https://drewarrowood.github.io/russell-plato-amicus/plato-amicus-lectures.pdf)) · [GitHub repository](https://github.com/drewarrowood/russell-plato-amicus)
+
 ## The lectures
 
 **[I. The Writing That Keeps Silent](../writing-that-keeps-silent/).** The *Phaedrus*, the frozen score, and the agon of Aeschylus, Euripides and Socrates. *Thesis: `frozen_kernel_loses_agon` is a true and old fact (a cyclic relation has no numerical ranking), but it is about scores, not writings; and `writing_cannot_answer_twice` holds only because the "writing" is defined as a function that is not told the hour. A table can store the cycle, and a table given the hour answers twice. Both checks compile.*
